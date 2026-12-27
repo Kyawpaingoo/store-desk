@@ -1,0 +1,66 @@
+# Decisions
+
+Agreed on 27 December 2026. Where this file and [project-spec.md](project-spec.md) differ, this file wins.
+
+## Choices
+
+| Topic | Decision |
+| --- | --- |
+| ORM | Prisma replaces Drizzle. `prisma`, `@prisma/client` and `@prisma/adapter-pg` are pinned to 7.10.1, because Better Auth's adapter supports Prisma 5 to 7. Move to 8 once it supports it |
+| Scheduled jobs | GitHub Actions schedules. Vercel describes Cron Jobs as a legacy feature |
+| `InventoryLevel` reads | One listed exception to the deprecation ban, in one file, until the upgrade to API version 2027-01 |
+| Accounts | Created by a script. Public sign-up is disabled |
+| Demo reset | Restores Shopify quantities, then reseeds the demo database |
+| UI | shadcn/ui and Tailwind 4, light and dark |
+| Client data | TanStack Query for client loading and polling |
+| Repo | Public GitHub repo, branch `main` |
+| Hosting | Vercel Hobby and Neon Free |
+| Name | "StockDesk" in the app. The folder and package stay `storedesk` |
+| TypeScript | 5.9, until the lint and Next.js tooling supports 7 |
+
+## Behaviour the spec left open
+
+- **More than 200 edits:** split into batches of up to 200, each with its own `client_request_id`, sent in order with one combined progress bar.
+- **Resume, retry and resolve:** the batch creator or any manager. Every signed-in user can view a batch.
+- **Untracked variants:** shown with the status "Not tracked". They cannot be edited, and the server refuses them too.
+- **Insert-only tables:** only the demo reset may delete from them, and only when `DEMO_MODE=true`.
+
+## Spec adjustments
+
+### Jobs run in short chunks
+
+Vercel Hobby functions stop at 300 seconds. Imports and reconciliations run as start, poll and process chunks. `sync_runs` gets extra columns for the bulk operation ID, the position reached and a heartbeat. The Settings page or the GitHub workflow asks for the next chunk. Another request can take over a run whose heartbeat has gone stale.
+
+### Scheduled routes
+
+`/api/cron/reconcile` and `/api/cron/sales` use `POST`, because they change data. `/api/cron/demo-reset` is added. All need `Authorization: Bearer <CRON_SECRET>`.
+
+GitHub schedules run only from the default branch, can start late, and may be switched off in public repos after 60 days without activity. State this in the README.
+
+### Retry keys
+
+| Situation | Key |
+| --- | --- |
+| Timeout, network error, 5xx, or a claim that expired | Same key |
+| Shopify rejected the line, then the user presses Retry | New key |
+| The user resolves a conflict | New line, new batch, new key |
+
+Shopify returns the original result for a repeated key, so retrying a definite rejection with the same key could return the same rejection.
+
+### Lost responses
+
+If a line is sent again after an unknown result and Shopify reports a stale number, read the current number. If it already equals `to_quantity`, mark the line `applied`. Otherwise mark it `conflict`.
+
+### Webhooks
+
+- A webhook caused by our own save is not recorded as a change by "Shopify".
+- Shopify removes subscriptions created through the API after 8 failed deliveries in a row. Reconciliation checks that they still exist and creates any that are missing.
+
+### Environments
+
+Two Vercel projects use the same repo, one for staging and one for production. Extra variables: `DIRECT_URL` for migrations and `DEMO_MODE`.
+
+## Open
+
+- The free Shopify theme for the Version 3 label.
+- Whether the name "StockDesk" is free to use.
