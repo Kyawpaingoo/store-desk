@@ -1,18 +1,18 @@
 import type { ReactNode } from "react";
 
-interface StockMessageProps {
+interface MessageProps {
   title: string;
   text: string;
   isError?: boolean;
   children?: ReactNode;
 }
 
-export function StockMessage({
+export function Message({
   title,
   text,
   isError = false,
   children,
-}: StockMessageProps) {
+}: MessageProps) {
   return (
     <section
       role={isError ? "alert" : undefined}

@@ -40,7 +40,9 @@ function run(args: string[]) {
         variants.filter((match) => match.sku === sku),
       findVariantByItem: async (id) =>
         variants.find((match) => match.inventoryItemId === id) ?? null,
-      listLocations: async () => [{ id: locationId, name: locationName }],
+      listLocations: async () => [
+        { id: locationId, name: locationName, active: true },
+      ],
       readStockOfItems: async () => [
         {
           inventoryItemId: itemId,

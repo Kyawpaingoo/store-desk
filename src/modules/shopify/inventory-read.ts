@@ -4,7 +4,12 @@
 import "server-only";
 import { z } from "zod";
 import { graphql } from "./graphql-document";
-import type { StockPosition, StockReading } from "./shopify-client";
+import type {
+  ImportedLevel,
+  ImportedVariant,
+  StockPosition,
+  StockReading,
+} from "./shopify-client";
 import { inventoryItemIdSchema, locationIdSchema } from "./stock-change";
 import type { ShopifyTransport } from "./transport";
 
@@ -35,6 +40,44 @@ const STOCK_OF_ITEMS = graphql`
             }
             quantities(names: ["available"]) {
               quantity
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+// A bulk query ignores page sizes, so every location of a variant is exported. Without
+// includeInactive, a location where the item is no longer stocked is left out.
+export const IMPORT_QUERY = graphql`
+  query StockImport {
+    productVariants {
+      edges {
+        node {
+          id
+          sku
+          title
+          product {
+            id
+            title
+          }
+          inventoryItem {
+            id
+            tracked
+            inventoryLevels {
+              edges {
+                node {
+                  id
+                  updatedAt
+                  location {
+                    id
+                  }
+                  quantities(names: ["available"]) {
+                    quantity
+                  }
+                }
+              }
             }
           }
         }
@@ -76,6 +119,59 @@ const stockOfItemsSchema = z.object({
       .nullable(),
   ),
 });
+
+const variantIdSchema = z
+  .string()
+  .regex(/^gid:\/\/shopify\/ProductVariant\/\d+$/);
+
+const importRowSchema = z.union([
+  z
+    .object({
+      id: variantIdSchema,
+      sku: z.string().nullable(),
+      title: z.string(),
+      product: z.object({
+        id: z.string().regex(/^gid:\/\/shopify\/Product\/\d+$/),
+        title: z.string(),
+      }),
+      inventoryItem: z.object({
+        id: inventoryItemIdSchema,
+        tracked: z.boolean(),
+      }),
+    })
+    .transform(({ id, sku, title, product, inventoryItem }) => ({
+      variant: {
+        variantId: id,
+        inventoryItemId: inventoryItem.id,
+        productId: product.id,
+        sku: sku ?? "",
+        productTitle: product.title,
+        variantTitle: title,
+        tracked: inventoryItem.tracked,
+      } satisfies ImportedVariant,
+    })),
+  z
+    .object({
+      // Shopify names the variant here, although the levels hang under its inventory item.
+      __parentId: variantIdSchema,
+      updatedAt: z.iso.datetime(),
+      location: z.object({ id: locationIdSchema }),
+      quantities: quantitiesSchema,
+    })
+    .transform(({ __parentId, updatedAt, location, quantities }) => ({
+      level: {
+        variantId: __parentId,
+        locationId: location.id,
+        available: quantities[0].quantity,
+        updatedAt: new Date(updatedAt),
+      } satisfies ImportedLevel,
+    })),
+]);
+
+/** Null when the row is neither a variant nor a stock level. */
+export function parseImportRow(row: unknown) {
+  return importRowSchema.safeParse(row).data ?? null;
+}
 
 export async function readStockAtLocation(
   send: ShopifyTransport,

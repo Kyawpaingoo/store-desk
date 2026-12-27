@@ -25,7 +25,18 @@ Public sign-up is disabled. Accounts are only created with the script, which ask
 - Every run writes the same data. It replaces the variants, locations, stock levels and batches in `storedesk_grid`, and keeps the user accounts.
 - It refuses a host that is not local, unless `DEMO_MODE=true`.
 
-To use it, set `DATABASE_URL` in the shell to the same address ending in `/storedesk_grid`, then run `bun run user:create` once and `bun run dev`.
+To use it, first comment out the `SHOPIFY_*` lines in `.env.local`, so the app cannot reach your store. Set `DATABASE_URL` in the shell to the same address ending in `/storedesk_grid`, then run `bun run user:create` once and `bun run dev`.
+
+## Shopify
+
+Follow [the setup guide](docs/guides/shopify-setup.md) to connect a development store. Then sign in as a manager, open **Settings** and import the catalogue.
+
+| Command | Purpose |
+| --- | --- |
+| `bun run shopify:token` | Checks the connection and the granted scopes. Read-only |
+| `bun run shopify:import-check` | Reads the whole catalogue and prints counts. Saves nothing |
+| `bun run shopify:smoke` | Plans one stock change. Writes to the store only with `--apply` |
+| `bun run shopify:check` | Checks our GraphQL against the pinned Shopify version |
 
 ## Checks
 

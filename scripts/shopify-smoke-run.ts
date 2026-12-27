@@ -1,11 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { parseArgs } from "node:util";
-import type {
-  CatalogLocation,
-  CatalogVariant,
-} from "@/modules/shopify/catalog-read";
+import type { CatalogVariant } from "@/modules/shopify/catalog-read";
 import type { ItemStock } from "@/modules/shopify/inventory-read";
-import type { ShopifyClient } from "@/modules/shopify/shopify-client";
+import type { ShopLocation, ShopifyClient } from "@/modules/shopify/shopify-client";
 import { MAX_QUANTITY } from "@/modules/shopify/stock-change";
 
 const LISTED_VARIANTS = 10;
@@ -25,7 +22,7 @@ export interface SmokeDeps {
     listVariants(first: number): Promise<CatalogVariant[]>;
     findVariantsBySku(sku: string): Promise<CatalogVariant[]>;
     findVariantByItem(inventoryItemId: string): Promise<CatalogVariant | null>;
-    listLocations(): Promise<CatalogLocation[]>;
+    listLocations(): Promise<ShopLocation[]>;
     readStockOfItems(inventoryItemIds: string[]): Promise<ItemStock[]>;
   };
   print(line: string): void;
@@ -215,7 +212,7 @@ async function findVariant(
   return variant;
 }
 
-function findLocation(locations: CatalogLocation[], wanted: string) {
+function findLocation(locations: ShopLocation[], wanted: string) {
   const matches = locations.filter(
     ({ id, name }) => name === wanted || numericId(id) === wanted,
   );
@@ -231,7 +228,7 @@ function findLocation(locations: CatalogLocation[], wanted: string) {
 
 function changeCommand(
   variant: CatalogVariant,
-  location: CatalogLocation,
+  location: ShopLocation,
   from: number,
   to: number,
 ) {

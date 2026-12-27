@@ -9,13 +9,15 @@ import { requirePageSession } from "@/lib/session";
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="flex h-dvh flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-6 border-b px-4">
+      <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:gap-6 sm:px-4">
         <Link href="/" className="font-semibold tracking-tight">
           StockDesk
         </Link>
-        <MainNav />
+        <Suspense fallback={<MainNav />}>
+          <Navigation />
+        </Suspense>
         <div className="ml-auto">
-          <Suspense fallback={<Skeleton className="h-8 w-56" />}>
+          <Suspense fallback={<Skeleton className="h-8 w-20 sm:w-56" />}>
             <Account />
           </Suspense>
         </div>
@@ -25,12 +27,17 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   );
 }
 
+async function Navigation() {
+  const { user } = await requirePageSession();
+  return <MainNav isManager={user.role === "manager"} />;
+}
+
 async function Account() {
   const { user } = await requirePageSession();
 
   return (
     <div className="flex items-center gap-3">
-      <p className="max-w-64 truncate text-sm text-muted-foreground">
+      <p className="max-w-64 truncate text-sm text-muted-foreground max-sm:sr-only">
         <span className="sr-only">Signed in as </span>
         {user.name} ({user.role})
       </p>

@@ -27,6 +27,7 @@ model User {
   accounts      Account[]
   stockBatches  StockBatch[]
   activity      ActivityEvent[]
+  syncRuns      SyncRun[]
 
   @@map("users")
 }
@@ -106,6 +107,9 @@ model Variant {
   variantTitle           String           @map("variant_title")
   tracked                Boolean
   deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  // When StockDesk last wrote what Shopify holds. Every write must set it: an import skips a row
+  // written after its snapshot, and otherwise treats a row missing from its file as deleted.
+  syncedAt               DateTime?        @map("synced_at") @db.Timestamptz(3)
   stockLevels            StockLevel[]
   batchLines             StockBatchLine[]
 
@@ -121,6 +125,8 @@ model Location {
   shopifyLocationId String           @unique @map("shopify_location_id")
   name              String
   active            Boolean
+  // Same rule as on Variant.
+  syncedAt          DateTime?        @map("synced_at") @db.Timestamptz(3)
   stockLevels       StockLevel[]
   batchLines        StockBatchLine[]
 
@@ -235,16 +241,33 @@ enum SyncStatus {
 model SyncRun {
   id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   type            SyncType
+  // Null when a scheduled job started the run.
+  startedById     String?    @map("started_by") @db.Uuid
+  startedBy       User?      @relation(fields: [startedById], references: [id], onDelete: Restrict)
   status          SyncStatus @default(running)
   startedAt       DateTime   @default(now()) @map("started_at") @db.Timestamptz(3)
+  // The request that may write to the run. Another one takes over when the heartbeat stops.
+  claimId         String?    @map("claim_id") @db.Uuid
   heartbeatAt     DateTime   @default(now()) @map("heartbeat_at") @db.Timestamptz(3)
   finishedAt      DateTime?  @map("finished_at") @db.Timestamptz(3)
+  // Our clock, just before the bulk operation was first asked for, so never after its snapshot.
+  // Never cleared or moved: a later time would let the file overwrite newer rows.
+  requestedAt     DateTime?  @map("requested_at") @db.Timestamptz(3)
   bulkOperationId String?    @map("bulk_operation_id")
+  // Shopify's clock. Null until the bulk operation has finished.
+  snapshotAt      DateTime?  @map("snapshot_at") @db.Timestamptz(3)
+  // Rows in the result file, as counted by Shopify.
+  rowCount        Int?       @map("row_count")
+  rowsRead        Int        @default(0) @map("rows_read")
   // How far into the bulk operation's result file the run has got.
   position        BigInt     @default(0)
   rowsChanged     Int        @default(0) @map("rows_changed")
+  // Unexpected errors since the run last moved forward.
+  failedAttempts  Int        @default(0) @map("failed_attempts")
+  // Text for the user: why the run failed or, while it is running, what it is waiting for.
   error           String?
 
+  @@index([startedById])
   @@map("sync_runs")
 }
 
@@ -258,6 +281,7 @@ enum ActorType {
 
 enum ActivityType {
   import_completed
+  import_failed
   batch_saved
   stock_applied
   stock_conflict

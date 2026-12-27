@@ -8,10 +8,11 @@ import {
   tableFeatures,
   type Row,
 } from "@tanstack/react-table";
+import { formatDateTime } from "@/components/format";
 import { useTimeZone } from "@/hooks/use-time-zone";
 import type { StockRow } from "@/modules/stock/stock-query";
 import { COLUMN_WIDTHS, type StockColumnId } from "./column-widths";
-import { formatAvailable, formatDateTime, stockStatus } from "./stock-format";
+import { formatAvailable, formatVariant, stockStatus } from "./stock-format";
 import { StockStatusBadge } from "./stock-status-badge";
 
 interface StockColumnMeta {
@@ -42,7 +43,10 @@ export const stockColumns = helper.columns([
       getValue() || <span className="text-muted-foreground">No SKU</span>,
   }),
   helper.accessor("productTitle", settings("product", { title: "Product" })),
-  helper.accessor("variantTitle", settings("variant", { title: "Variant" })),
+  helper.accessor(formatVariant, {
+    ...settings("variant", { title: "Variant" }),
+    cell: ({ getValue }) => getValue() ?? <NoValue label="No options" />,
+  }),
   helper.accessor(formatAvailable, {
     ...settings("available", { title: "Available", numeric: true }),
     cell: ({ getValue }) => getValue() ?? <NoValue label="No quantity" />,

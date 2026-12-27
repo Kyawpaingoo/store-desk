@@ -7,14 +7,14 @@ import {
 } from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
 import { useRef } from "react";
+import { formatCount } from "@/components/format";
+import { Message } from "@/components/message";
 import type { StockLocation, StockRow } from "@/modules/stock/stock-query";
 import { StockActionButton } from "./stock-action-button";
 import { describeStockError, LOCATION_NOT_FOUND } from "./stock-error";
 import { StockFilters } from "./stock-filters";
-import { formatCount } from "./stock-format";
 import { StockGrid } from "./stock-grid";
 import { stockListOptions } from "./stock-list";
-import { StockMessage } from "./stock-message";
 import { StockGridSkeleton } from "./stock-skeleton";
 import {
   hasStockFilters,
@@ -54,7 +54,7 @@ export function StockScreen({ locations }: { locations: StockLocation[] }) {
           onSortChange={(sort) => changeView(sort, "push")}
         />
       ) : (
-        <StockMessage {...messageProps(LOCATION_NOT_FOUND)} isError />
+        <Message {...messageProps(LOCATION_NOT_FOUND)} isError />
       )}
     </>
   );
@@ -141,19 +141,19 @@ function StockListContent({
   if (list.data === undefined) {
     const message = describeStockError(list.error);
     return (
-      <StockMessage {...messageProps(message)} isError>
+      <Message {...messageProps(message)} isError>
         <StockActionButton
           action={message.action}
           onLoad={onRetry}
           onRestart={onRestart}
         />
-      </StockMessage>
+      </Message>
     );
   }
 
   if (list.data.length === 0) {
     return hasStockFilters(view) ? (
-      <StockMessage
+      <Message
         title="No stock matches these filters"
         text="Change the search or the quantity, or clear the filters."
       />
@@ -179,7 +179,7 @@ function StockListContent({
 
 function NoStockYet() {
   return (
-    <StockMessage
+    <Message
       title="No stock imported yet"
       text="Products and stock levels appear here after the first import from Shopify."
     />

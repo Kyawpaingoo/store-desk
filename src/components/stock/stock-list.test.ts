@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import type { StockRow } from "@/modules/stock/stock-query";
-import { NETWORK_ERROR } from "./stock-error";
+import { NETWORK_ERROR } from "@/components/request";
 import { joinPages, stockListOptions } from "./stock-list";
 import type { StockView } from "./stock-view";
 

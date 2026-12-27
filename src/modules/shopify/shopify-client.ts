@@ -45,10 +45,84 @@ export interface ShopInfo {
   scopes: string[];
 }
 
+export interface ShopLocation {
+  id: string;
+  name: string;
+  active: boolean;
+}
+
+export type StartImportResult =
+  | { status: "started"; operationId: string }
+  /** Shopify already runs as many bulk queries for this app as it allows. Try again later. */
+  | { status: "busy" }
+  | { status: "access_denied"; message: string }
+  | { status: "rejected"; code: string }
+  /** The query may be running. Start again with the same run ID to find it. */
+  | { status: "unknown"; reason: UnknownReason };
+
+export type UnfinishedImport =
+  | { status: "running"; rowCount: number }
+  | { status: "failed"; code: string }
+  | { status: "cancelled" }
+  /** Shopify keeps a result for seven days. */
+  | { status: "expired" }
+  | { status: "not_found" };
+
+export type ImportStatus =
+  | UnfinishedImport
+  | {
+      status: "completed";
+      /** Shopify read the numbers between these two times. */
+      startedAt: Date;
+      completedAt: Date;
+      /** Variants and stock levels together. */
+      rowCount: number;
+    };
+
+export interface ImportedVariant {
+  variantId: string;
+  inventoryItemId: string;
+  productId: string;
+  /** Empty when Shopify has none. */
+  sku: string;
+  productTitle: string;
+  variantTitle: string;
+  tracked: boolean;
+}
+
+export interface ImportedLevel extends StockReading {
+  /** Shopify writes a variant before its levels, but it can be in an earlier chunk. */
+  variantId: string;
+  locationId: string;
+}
+
+export interface ImportChunk {
+  status: "read";
+  variants: ImportedVariant[];
+  levels: ImportedLevel[];
+  /** How many bytes of the file are done. Always the start of a line, or the end of the file. */
+  position: number;
+  fileSize: number;
+  done: boolean;
+}
+
 export interface ShopifyClient {
   getShop(): Promise<ShopInfo>;
   /** Null when the item does not exist or is not stocked at the location. */
   readStock(position: StockPosition): Promise<StockReading | null>;
   /** Throws only for invalid input. Every answer or failure from Shopify is a result. */
   setStock(change: StockChange): Promise<SetStockResult>;
+  /** Includes inactive locations. */
+  listLocations(): Promise<ShopLocation[]>;
+  /**
+   * Starts one bulk query per run. The same run ID, a UUID, returns the query it already
+   * started. Two calls at the same moment can still start two.
+   */
+  startImport(runId: string): Promise<StartImportResult>;
+  readImportStatus(operationId: string): Promise<ImportStatus>;
+  /** Reads up to 500 rows from a position. Start at 0, then pass the last position returned. */
+  readImportChunk(
+    operationId: string,
+    position: number,
+  ): Promise<ImportChunk | UnfinishedImport>;
 }

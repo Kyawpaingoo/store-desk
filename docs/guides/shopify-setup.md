@@ -130,6 +130,8 @@ For a SKU that several variants share, use `--item <inventory item ID>` instead 
 
 `bun run shopify:check` compares every Shopify operation in the code with the 2026-10 schema and fails on deprecated fields. It only reads.
 
+`bun run shopify:import-check` asks Shopify for the whole catalogue, the way an import does, and prints the counts. It changes no store data and saves nothing. It needs bulk queries, from stage 4.
+
 **Check:** the admin shows the new quantity, and the inventory history for that variant names your app.
 
 Tell Claude "Shopify staging is ready" when this passes. You do not need to share any values.

@@ -3,15 +3,19 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const PAGES = [{ href: "/", label: "Stock" }] as const;
+const PAGES = [
+  { href: "/", label: "Stock", managerOnly: false },
+  { href: "/settings", label: "Settings", managerOnly: true },
+] as const;
 
-export function MainNav() {
+export function MainNav({ isManager = false }: { isManager?: boolean }) {
   const pathname = usePathname();
+  const pages = PAGES.filter((page) => isManager || !page.managerOnly);
 
   return (
     <nav aria-label="Main">
       <ul className="flex items-center gap-1 text-sm">
-        {PAGES.map(({ href, label }) => (
+        {pages.map(({ href, label }) => (
           <li key={href}>
             <Link
               href={href}

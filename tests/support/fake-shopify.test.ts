@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { beforeEach, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { FakeShopify } from "./fake-shopify";
 
 const position = {
@@ -148,4 +148,118 @@ test("invalid input is refused like the real client does", async () => {
     shopify.setStock({ ...change(), changeFromQuantity: null as never }),
   ).rejects.toThrow("Invalid stock change: changeFromQuantity");
   expect(shopify.writes).toHaveLength(0);
+});
+
+describe("import", () => {
+  const runId = randomUUID();
+  const operationId = "gid://shopify/BulkOperation/1";
+  const started = { status: "started", operationId };
+
+  beforeEach(() => {
+    shopify = new FakeShopify([], () => at);
+    shopify.addLocations(
+      { id: "gid://shopify/Location/1", name: "Warehouse", active: true },
+      { id: "gid://shopify/Location/2", name: "Shop", active: true },
+    );
+  });
+
+  test("a large file takes several chunks and loses nothing", async () => {
+    shopify.fillCatalog(700);
+    await shopify.startImport(runId);
+
+    const counts: number[] = [];
+    const variants = new Set<string>();
+    let position = 0;
+    for (let done = false; !done; ) {
+      const chunk = await shopify.readImportChunk(operationId, position);
+      if (chunk.status !== "read") throw new Error(chunk.status);
+      chunk.variants.forEach(({ variantId }) => variants.add(variantId));
+      expect(chunk.levels.every((level) => variants.has(level.variantId))).toBe(true);
+      counts.push(chunk.variants.length + chunk.levels.length);
+      ({ position, done } = chunk);
+    }
+
+    expect(counts).toEqual([500, 500, 500, 500, 100]);
+    expect(variants.size).toBe(700);
+  });
+
+  test("the file holds the numbers from the start of the query", async () => {
+    shopify.fillCatalog(1);
+    await shopify.startImport(runId);
+    const item = "gid://shopify/InventoryItem/1";
+    shopify.changeInShopify(
+      { inventoryItemId: item, locationId: "gid://shopify/Location/1" },
+      99,
+    );
+
+    expect(await shopify.readImportChunk(operationId, 0)).toMatchObject({
+      levels: [{ available: 1 }, { available: 2 }],
+    });
+  });
+
+  test("a repeated start runs one query, also after a lost answer", async () => {
+    shopify.failNextStart("timeout_before_starting", "timeout_after_starting");
+    const lost = { status: "unknown", reason: "timeout" };
+
+    expect(await shopify.startImport(runId)).toEqual(lost);
+    expect(shopify.startedImports).toBe(0);
+    expect(await shopify.startImport(runId)).toEqual(lost);
+    expect(await shopify.startImport(runId)).toEqual(started);
+    expect(await shopify.startImport(runId)).toEqual(started);
+    expect(shopify.startedImports).toBe(1);
+  });
+
+  test("a slow query runs before it completes", async () => {
+    shopify.planNextImport({ runningReads: 2 });
+    await shopify.startImport(runId);
+
+    const running = { status: "running" };
+    expect(await shopify.readImportStatus(operationId)).toMatchObject(running);
+    expect(await shopify.readImportChunk(operationId, 0)).toMatchObject(running);
+    expect(await shopify.readImportStatus(operationId)).toMatchObject({
+      status: "completed",
+      rowCount: 0,
+    });
+    expect(await shopify.readImportChunk(operationId, 0)).toMatchObject({
+      status: "read",
+      done: true,
+    });
+  });
+
+  test.each([
+    [{ failed: "TIMEOUT" }, { status: "failed", code: "TIMEOUT" }],
+    ["cancelled" as const, { status: "cancelled" }],
+    ["expired" as const, { status: "expired" }],
+  ])("a query can end as %j", async (end, status) => {
+    shopify.planNextImport({ end });
+    await shopify.startImport(runId);
+
+    expect(await shopify.readImportStatus(operationId)).toEqual(status);
+    expect(await shopify.readImportChunk(operationId, 0)).toEqual(status);
+  });
+
+  test("a start can be refused, and an unknown query is not found", async () => {
+    shopify.failNextStart("busy", "access_denied");
+
+    expect(await shopify.startImport(runId)).toEqual({ status: "busy" });
+    expect(await shopify.startImport(runId)).toMatchObject({
+      status: "access_denied",
+    });
+    expect(await shopify.readImportStatus(operationId)).toEqual({
+      status: "not_found",
+    });
+  });
+
+  test("a failed chunk can be read again", async () => {
+    shopify.fillCatalog(1);
+    await shopify.startImport(runId);
+    shopify.failNextChunk("timeout");
+
+    await expect(shopify.readImportChunk(operationId, 0)).rejects.toMatchObject({
+      reason: "timeout",
+    });
+    expect(await shopify.readImportChunk(operationId, 0)).toMatchObject({
+      done: true,
+    });
+  });
 });

@@ -1,14 +1,4 @@
-export class StockRequestError extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-  ) {
-    super(`Stock request failed with ${code}.`);
-    this.name = "StockRequestError";
-  }
-}
-
-export const NETWORK_ERROR = "NETWORK_ERROR";
+import { NETWORK_ERROR, RequestError } from "@/components/request";
 
 export interface StockErrorMessage {
   title: string;
@@ -16,15 +6,8 @@ export interface StockErrorMessage {
   action: "retry" | "restart" | "signIn" | "none";
 }
 
-export function isTemporaryError(error: Error) {
-  return (
-    error instanceof StockRequestError &&
-    (error.code === NETWORK_ERROR || error.status >= 500)
-  );
-}
-
 export function describeStockError(error: Error): StockErrorMessage {
-  if (error instanceof StockRequestError) {
+  if (error instanceof RequestError) {
     if (error.status === 401) {
       return {
         title: "Your session has ended",

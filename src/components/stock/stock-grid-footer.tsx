@@ -1,7 +1,7 @@
 import { useRef } from "react";
+import { formatCount } from "@/components/format";
 import { StockActionButton, type StockAction } from "./stock-action-button";
 import { describeStockError } from "./stock-error";
-import { formatCount } from "./stock-format";
 
 export interface LoadMoreResult {
   hasNextPage: boolean;

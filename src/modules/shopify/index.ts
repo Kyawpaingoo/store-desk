@@ -1,6 +1,9 @@
 import "server-only";
 import { env } from "@/lib/env";
+import { readImportStatus, startImport } from "./bulk-import";
+import { listLocations } from "./catalog-read";
 import { shopifyConfigFrom } from "./config";
+import { readImportChunk } from "./import-chunk";
 import { readStockAtLocation } from "./inventory-read";
 import { writeStock } from "./inventory-write";
 import { readShop } from "./shop-read";
@@ -20,5 +23,10 @@ export function createShopifyClient(send: ShopifyTransport): ShopifyClient {
     getShop: () => readShop(send),
     readStock: (position) => readStockAtLocation(send, position),
     setStock: (change) => writeStock(send, change),
+    listLocations: () => listLocations(send),
+    startImport: (runId) => startImport(send, runId),
+    readImportStatus: (operationId) => readImportStatus(send, operationId),
+    readImportChunk: (operationId, position) =>
+      readImportChunk(send, operationId, position),
   };
 }

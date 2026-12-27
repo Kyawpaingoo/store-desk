@@ -1,11 +1,6 @@
 import { infiniteQueryOptions } from "@tanstack/react-query";
-import type { ErrorBody } from "@/lib/errors";
+import { isTemporaryError, requestJson } from "@/components/request";
 import type { StockPage, StockRow } from "@/modules/stock/stock-query";
-import {
-  isTemporaryError,
-  NETWORK_ERROR,
-  StockRequestError,
-} from "./stock-error";
 import { stockViewParams, type StockView } from "./stock-view";
 
 export function stockListOptions(view: StockView) {
@@ -34,27 +29,12 @@ export function joinPages(pages: StockPage[]): StockRow[] {
   return [...new Map(rows.map((row) => [row.variantId, row])).values()];
 }
 
-async function fetchStockPage(
+function fetchStockPage(
   view: StockView,
   cursor: string | null,
   signal: AbortSignal,
 ): Promise<StockPage> {
   const params = stockViewParams(view);
   if (cursor !== null) params.set("cursor", cursor);
-
-  const response = await fetch(`/api/stock?${params}`, { signal }).catch(() => {
-    throw new StockRequestError(0, NETWORK_ERROR);
-  });
-  if (!response.ok) {
-    throw new StockRequestError(response.status, await errorCode(response));
-  }
-  return (await response.json()) as StockPage;
-}
-
-async function errorCode(response: Response) {
-  try {
-    return ((await response.json()) as ErrorBody).error.code;
-  } catch {
-    return "UNKNOWN";
-  }
+  return requestJson(`/api/stock?${params}`, { signal });
 }

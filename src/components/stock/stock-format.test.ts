@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { formatAvailable, formatDateTime, stockStatus } from "./stock-format";
+import { formatAvailable, formatVariant, stockStatus } from "./stock-format";
 
 describe("stockStatus", () => {
   test.each([
@@ -14,6 +14,11 @@ describe("stockStatus", () => {
   });
 });
 
+test("a product without options has no variant name", () => {
+  expect(formatVariant({ variantTitle: "Default Title" })).toBeNull();
+  expect(formatVariant({ variantTitle: "M / Olive" })).toBe("M / Olive");
+});
+
 describe("formatAvailable", () => {
   test.each([
     [true, 1_000_000, "1,000,000"],
@@ -24,11 +29,4 @@ describe("formatAvailable", () => {
   ])("tracked %s with %s available gives %s", (tracked, available, expected) => {
     expect(formatAvailable({ tracked, available })).toBe(expected);
   });
-});
-
-test("formatDateTime uses the given time zone", () => {
-  const iso = "2026-11-30T20:05:00.000Z";
-
-  expect(formatDateTime(iso, "UTC")).toBe("30 Nov 2026, 20:05");
-  expect(formatDateTime(iso, "Asia/Yangon")).toBe("01 Dec 2026, 02:35");
 });

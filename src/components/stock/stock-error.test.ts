@@ -1,10 +1,10 @@
 import { expect, test } from "vitest";
 import {
-  describeStockError,
   isTemporaryError,
   NETWORK_ERROR,
-  StockRequestError,
-} from "./stock-error";
+  RequestError,
+} from "@/components/request";
+import { describeStockError } from "./stock-error";
 
 test.each([
   [401, "UNAUTHENTICATED", "signIn", false],
@@ -15,7 +15,7 @@ test.each([
   [500, "INTERNAL_ERROR", "retry", true],
   [0, NETWORK_ERROR, "retry", true],
 ])("%i %s offers %s", (status, code, action, temporary) => {
-  const error = new StockRequestError(status, code);
+  const error = new RequestError(status, code);
 
   expect(describeStockError(error).action).toBe(action);
   expect(isTemporaryError(error)).toBe(temporary);

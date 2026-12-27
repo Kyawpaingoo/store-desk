@@ -20,7 +20,8 @@ try {
       listVariants: (first) => listVariants(send, first),
       findVariantsBySku: (sku) => findVariantsBySku(send, sku),
       findVariantByItem: (id) => findVariantByItem(send, id),
-      listLocations: () => listLocations(send),
+      listLocations: async () =>
+        (await listLocations(send)).filter((location) => location.active),
       readStockOfItems: (ids) => readStockOfItems(send, ids),
     },
     print: (line) => console.log(line),

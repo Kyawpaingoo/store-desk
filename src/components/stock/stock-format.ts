@@ -1,3 +1,4 @@
+import { formatCount } from "@/components/format";
 import type { StockRow } from "@/modules/stock/stock-query";
 
 export const STOCK_STATUS_LABELS = {
@@ -17,31 +18,15 @@ export function stockStatus({ tracked, available }: Quantity): StockStatus {
   return available <= 0 ? "outOfStock" : "inStock";
 }
 
-const numberFormat = new Intl.NumberFormat("en");
+// Shopify's name for the only variant of a product without options.
+const NO_OPTIONS = "Default Title";
 
-export function formatCount(count: number) {
-  return numberFormat.format(count);
+/** Null when the product has no options to tell its variants apart. */
+export function formatVariant({ variantTitle }: Pick<StockRow, "variantTitle">) {
+  return variantTitle === NO_OPTIONS ? null : variantTitle;
 }
 
 /** Null when the number means nothing, because Shopify does not maintain it. */
 export function formatAvailable({ tracked, available }: Quantity) {
   return tracked && available !== null ? formatCount(available) : null;
-}
-
-const dateFormats = new Map<string, Intl.DateTimeFormat>();
-
-export function formatDateTime(iso: string, timeZone: string) {
-  let format = dateFormats.get(timeZone);
-  if (!format) {
-    format = new Intl.DateTimeFormat("en-GB", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone,
-    });
-    dateFormats.set(timeZone, format);
-  }
-  return format.format(new Date(iso));
 }

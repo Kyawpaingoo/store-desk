@@ -376,6 +376,12 @@ describe("sync runs", () => {
       "failed_check",
     ],
     ["a negative position", { position: -1 }, "position_check"],
+    ["negative rows read", { rowsRead: -1 }, "rows_check"],
+    [
+      "a claim on an ended run",
+      { status: "succeeded", finishedAt, claimId: MISSING_ID },
+      "claim_check",
+    ],
     ["negative rows changed", { rowsChanged: -1 }, "rows_changed_check"],
     [
       "a numeric bulk operation ID",

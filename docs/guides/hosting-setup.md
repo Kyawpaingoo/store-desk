@@ -24,6 +24,9 @@ Staging and production never share a database, store, app or secret.
    | `DATABASE_URL` | Pooled. The host contains `-pooler` |
    | `DIRECT_URL` | Direct, with pooling turned off |
 
+3. In both strings, change `sslmode=require` to `sslmode=verify-full`. The database driver is about to make `require` weaker.
+4. Do not put these strings in `.env.local`. That file is for the local Docker database. The Neon strings go into Vercel and GitHub in parts 3 and 5.
+
 **Check:** each project has its own two strings, saved in your password manager.
 
 ## 3. Vercel

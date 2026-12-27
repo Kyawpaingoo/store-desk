@@ -1,6 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import { graphql } from "./graphql-document";
+import type { ShopLocation } from "./shopify-client";
 import { inventoryItemIdSchema } from "./stock-change";
 import type { ShopifyTransport } from "./transport";
 
@@ -45,12 +46,24 @@ const VARIANT_OF_ITEM = graphql`
   }
 `;
 
+// Every location is listed, so a stock level never points at an unknown one. Shopify's name
+// for the locations of fulfilment services is "legacy".
 const LOCATIONS = graphql`
-  query Locations {
-    locations(first: 100) {
+  query Locations($after: String) {
+    locations(
+      first: 100
+      after: $after
+      includeInactive: true
+      includeLegacy: true
+    ) {
+      pageInfo {
+        hasNextPage
+        endCursor
+      }
       nodes {
         id
         name
+        isActive
       }
     }
   }
@@ -91,7 +104,13 @@ const variantOfItemSchema = z.object({
 
 const locationsSchema = z.object({
   locations: z.object({
-    nodes: z.array(z.object({ id: z.string(), name: z.string() })),
+    pageInfo: z.object({
+      hasNextPage: z.boolean(),
+      endCursor: z.string().nullable(),
+    }),
+    nodes: z.array(
+      z.object({ id: z.string(), name: z.string(), isActive: z.boolean() }),
+    ),
   }),
 });
 
@@ -102,11 +121,6 @@ export interface CatalogVariant {
   tracked: boolean;
   /** How many other inventory items have the same SKU. */
   otherItemsWithSku: number;
-}
-
-export interface CatalogLocation {
-  id: string;
-  name: string;
 }
 
 export async function listVariants(send: ShopifyTransport, first: number) {
@@ -143,13 +157,27 @@ export async function findVariantByItem(
 
 export async function listLocations(
   send: ShopifyTransport,
-): Promise<CatalogLocation[]> {
-  const { data } = await send({
+): Promise<ShopLocation[]> {
+  const locations: ShopLocation[] = [];
+  let after: string | null = null;
+  do {
+    const { data } = await readLocationPage(send, after);
+    const { nodes, pageInfo } = data.locations;
+    locations.push(
+      ...nodes.map(({ id, name, isActive }) => ({ id, name, active: isActive })),
+    );
+    after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+  } while (after !== null);
+  return locations;
+}
+
+function readLocationPage(send: ShopifyTransport, after: string | null) {
+  return send({
     document: LOCATIONS,
+    variables: { after },
     schema: locationsSchema,
     kind: "read",
   });
-  return data.locations.nodes;
 }
 
 async function readVariants(
