@@ -6,7 +6,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 | Step | Status | Evidence |
 | --- | --- | --- |
-| 1. Project setup, environment check, sign-in, roles, CI | Not started | |
+| 1. Project setup, environment check, sign-in, roles, CI | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 66, integration 16, e2e 4 passed. Review findings fixed. Not run: CI on GitHub, the hidden prompt in `user:create` |
 | 2. Database schema and generated grid data | Not started | |
 | 3. Read-only stock grid | Not started | |
 | 4. Shopify token and one real stock change | Not started | |
@@ -39,3 +39,9 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 - [Shopify setup](guides/shopify-setup.md) stages 1 to 7, for the real-store check in step 4.
 - [Hosting setup](guides/hosting-setup.md), before the first deployment.
+
+## Carry forward
+
+- Step 10: Next.js prints raw page errors to stderr next to our redacted log line. Check this when monitoring is added.
+- Version 3: add the supplier page to the public paths in `src/proxy.ts`.
+- The sample CSV files parse correctly but have not been imported into a real store yet.
