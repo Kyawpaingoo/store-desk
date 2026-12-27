@@ -1,9 +1,5 @@
 import type { FetchStatus } from "@tanstack/react-query";
-import {
-  isTemporaryError,
-  NETWORK_ERROR,
-  RequestError,
-} from "@/components/request";
+import { NETWORK_ERROR, RequestError } from "@/components/request";
 import type { SyncProgress } from "@/modules/sync/sync-progress";
 
 const POLL_MS = 3_000;
@@ -49,13 +45,6 @@ export function hasNewlyEnded(
 ) {
   if (!run || isRunning(run)) return false;
   return known?.id !== run.id || isRunning(known);
-}
-
-/** False when calling again cannot help until the user or the setup changes something. */
-export function canRetry(error: Error) {
-  if (!(error instanceof RequestError)) return false;
-  if (error.code === "SHOPIFY_NOT_CONNECTED") return false;
-  return isTemporaryError(error) || error.status === 429;
 }
 
 export interface ProcessResult {

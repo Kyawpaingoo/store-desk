@@ -205,9 +205,9 @@ describe("paging", () => {
     lastSynced: (row: StockRow) => row.lastSyncedAt,
   };
 
-  // The test container sorts text by code point, as this comparison does for these values.
+  const collator = new Intl.Collator("en");
   const compare = (a: string | number, b: string | number) =>
-    a === b ? 0 : a < b ? -1 : 1;
+    typeof a === "string" ? collator.compare(a, String(b)) : a - Number(b);
 
   test.each(
     STOCK_SORTS.flatMap((sort) =>

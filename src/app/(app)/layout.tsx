@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { MainNav } from "@/components/main-nav";
+import { MainNav, NavLinks } from "@/components/main-nav";
 import { QueryProvider } from "@/components/query-provider";
 import { SignOutButton } from "@/components/sign-out-button";
 import { StockEditsProvider } from "@/components/stock/stock-edits-provider";
@@ -16,7 +16,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-semibold tracking-tight">
               StockDesk
             </Link>
-            <Suspense fallback={<MainNav />}>
+            <Suspense fallback={<NavLinks />}>
               <Navigation />
             </Suspense>
             <div className="ml-auto">

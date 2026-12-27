@@ -1,11 +1,10 @@
 import type { StockRow } from "@/modules/stock/stock-query";
+import { NOTE_MAX_LENGTH } from "@/modules/stock-batches/stock-batch";
 import {
   readOnlyReason,
   type ListedRow,
   type ReadOnlyReason,
 } from "./stock-row";
-
-export const NOTE_MAX_LENGTH = 200;
 
 export interface StockEdit {
   locationId: string;

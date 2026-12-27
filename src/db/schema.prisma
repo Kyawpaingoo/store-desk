@@ -101,6 +101,7 @@ model Variant {
   shopifyInventoryItemId String           @unique @map("shopify_inventory_item_id")
   // The products/delete webhook identifies the product only.
   shopifyProductId       String           @map("shopify_product_id")
+  // The migrations give the SKU and both titles the en-x-icu collation, which Prisma cannot show.
   // Empty when Shopify has no SKU. A null would break the (sku, id) paging cursor.
   sku                    String
   productTitle           String           @map("product_title")

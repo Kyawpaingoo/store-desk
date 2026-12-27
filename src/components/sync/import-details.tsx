@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
-import { formatCount, formatDateTime } from "@/components/format";
+import { DateTime } from "@/components/date-time";
+import { formatCount } from "@/components/format";
 import { Progress } from "@/components/ui/progress";
-import { useTimeZone } from "@/hooks/use-time-zone";
 import type { SyncProgress } from "@/modules/sync/sync-progress";
 import { ImportStatusBadge } from "./import-status-badge";
 import { phaseText, RETRY_TEXT, rowsText } from "./import-text";
@@ -85,13 +85,5 @@ function Detail({ label, children }: { label: string; children: ReactNode }) {
       <dt className="text-muted-foreground">{label}</dt>
       <dd className="tabular-nums">{children}</dd>
     </>
-  );
-}
-
-function DateTime({ iso }: { iso: string }) {
-  const timeZone = useTimeZone();
-
-  return (
-    <time dateTime={iso}>{timeZone && formatDateTime(iso, timeZone)}</time>
   );
 }

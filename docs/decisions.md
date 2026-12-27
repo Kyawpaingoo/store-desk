@@ -23,7 +23,9 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 
 ## Behaviour the spec left open
 
-- **More than 200 edits:** split into batches of up to 200, each with its own `client_request_id`, sent in order with one combined progress bar.
+- **More than 200 edits:** one save holds the first 200. The others stay on the review page for the next save.
+- **Finding a save again:** the Saves page lists the newest 50. Opening an unfinished one continues it, if the user may.
+- **Failed lines:** Retry on each line, and one button for all of them. A failed line never retries by itself.
 - **Resume, retry and resolve:** the batch creator or any manager. Every signed-in user can view a batch.
 - **Untracked variants:** shown with the status "Not tracked". They cannot be edited, and the server refuses them too.
 - **No stock level at a location:** the variant is still listed, labelled "Not stocked here", and sorts last. It cannot be edited, because there is no number to compare with.
@@ -66,6 +68,10 @@ If a line is sent again after an unknown result and Shopify reports a stale numb
 
 - A webhook caused by our own save is not recorded as a change by "Shopify".
 - Shopify removes subscriptions created through the API after 8 failed deliveries in a row. The daily correction checks that they still exist and creates any that are missing.
+
+### Text sorting
+
+SKU and titles use the `en-x-icu` collation. Neon's default puts every capital letter before the small ones.
 
 ## Open
 

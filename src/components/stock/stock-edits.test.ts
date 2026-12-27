@@ -1,10 +1,10 @@
 import { describe, expect, test } from "vitest";
+import { NOTE_MAX_LENGTH } from "@/modules/stock-batches/stock-batch";
 import {
   editKey,
   editProblem,
   isChangedInShopify,
   NO_EDITS,
-  NOTE_MAX_LENGTH,
   stockEditsReducer,
   type StockEditsAction,
   type StockEditsState,

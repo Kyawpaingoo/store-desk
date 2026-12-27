@@ -1,8 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { NETWORK_ERROR, RequestError } from "@/components/request";
+import { canRetry, NETWORK_ERROR, RequestError } from "@/components/request";
 import type { SyncProgress } from "@/modules/sync/sync-progress";
 import {
-  canRetry,
   describeImportError,
   hasNewlyEnded,
   isRetrying,

@@ -21,17 +21,31 @@ There is one environment online: one Shopify store, one Neon database and one Ve
 
 ## 2. Vercel
 
-1. Create one project from the GitHub repository, in the region closest to the database.
-2. In the project settings, set the build command to `bun run db:deploy && bun run build`, so that migrations run before each new version.
-3. Turn off deployments for branches other than `main`. They would use the same database.
-4. Add the variables from `.env.example`, except `POSTGRES_PASSWORD`. Use the Neon strings, the store's Shopify values, and the public address as `BETTER_AUTH_URL`.
-5. Make new values for `BETTER_AUTH_SECRET` and `CRON_SECRET`. This prints a random value:
+[vercel.json](../../vercel.json) already sets the build command, the Singapore region and "deploy `main` only". Do not set these in the dashboard. Each build first runs the database migrations.
+
+1. Create one project from the GitHub repository.
+2. Open **Settings → Environment Variables**. You can paste a whole `.env` file into the first name field. Choose the Production environment.
+
+   | Variable | Value |
+   | --- | --- |
+   | `DATABASE_URL`, `DIRECT_URL` | The two Neon strings from part 1 |
+   | `BETTER_AUTH_SECRET`, `CRON_SECRET` | Two different new random values, see below |
+   | `BETTER_AUTH_URL` | The project's production address, such as `https://your-project.vercel.app`, with no slash at the end |
+   | `SHOPIFY_STORE_DOMAIN` | Such as `your-store.myshopify.com`, without `https://` |
+   | `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | The same values as in `.env.local` |
+   | `SHOPIFY_API_VERSION` | `2026-10` |
+
+   Leave out `POSTGRES_PASSWORD`. This prints a random value:
 
    ```powershell
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
+3. Open **Deployments** and redeploy the newest one. Variables only reach new deployments.
+
 **Check:** the deployment succeeds and `/api/health` answers.
+
+If the build stops with `Invalid environment`, the message names each variable that is missing or wrong.
 
 After this, every push to `main` goes live. Errors are in the project's **Logs** page.
 

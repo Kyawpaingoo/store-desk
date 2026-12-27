@@ -19,6 +19,13 @@ export function isTemporaryError(error: Error) {
   );
 }
 
+/** False when calling again cannot help until the user or the setup changes something. */
+export function canRetry(error: Error) {
+  if (!(error instanceof RequestError)) return false;
+  if (error.code === "SHOPIFY_NOT_CONNECTED") return false;
+  return isTemporaryError(error) || error.status === 429;
+}
+
 export async function requestJson<Answer>(
   url: string,
   init?: RequestInit,

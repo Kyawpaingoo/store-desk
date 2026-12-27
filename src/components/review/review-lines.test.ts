@@ -1,6 +1,11 @@
 import { expect, test } from "vitest";
 import type { StockEdit } from "@/components/stock/stock-edits";
-import { needsAttention, reviewLines, toStockSave } from "./review-lines";
+import {
+  linesToSave,
+  needsAttention,
+  reviewLines,
+  toStockSave,
+} from "./review-lines";
 
 const edit = (
   variantId: string,
@@ -52,12 +57,18 @@ test("each line has its place, its difference and its problem", () => {
   expect(lines.filter(needsAttention)).toHaveLength(3);
 });
 
-test("only lines without a problem can be saved", () => {
-  const save = toStockSave(lines, "  Monthly count ");
+test("a save holds only lines without a problem", () => {
+  const save = toStockSave(linesToSave(lines), "  Monthly count ");
   expect(save.note).toBe("Monthly count");
   expect(save.lines).toEqual([
     { variantId: "a", locationId: "l1", fromQuantity: 10, toQuantity: 7 },
     { variantId: "c", locationId: "l1", fromQuantity: 9, toQuantity: 7 },
   ]);
   expect(toStockSave(lines, "  ").note).toBeNull();
+});
+
+test("a save holds at most 200 lines", () => {
+  expect(linesToSave(Array.from({ length: 230 }, () => lines[0]))).toHaveLength(
+    200,
+  );
 });

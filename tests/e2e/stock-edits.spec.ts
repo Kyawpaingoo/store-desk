@@ -132,7 +132,9 @@ test("edits stay between pages and views until they are removed", async ({
 
   await review(page).click();
   await page.getByLabel("Note (optional)").fill("Monthly count");
-  await expect(page.getByText("Saving is not available yet")).toBeVisible();
+  await expect(
+    page.getByRole("button", { name: "Save 2 changes to Shopify" }),
+  ).toBeVisible();
   await page.goBack();
   await expect(review(page)).toHaveText("Review changes (2)");
   await review(page).click();

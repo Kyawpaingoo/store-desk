@@ -5,11 +5,21 @@ import { usePathname } from "next/navigation";
 
 const PAGES = [
   { href: "/", label: "Stock", managerOnly: false },
+  { href: "/batches", label: "Saves", managerOnly: false },
   { href: "/settings", label: "Settings", managerOnly: true },
 ] as const;
 
-export function MainNav({ isManager = false }: { isManager?: boolean }) {
-  const pathname = usePathname();
+export function MainNav({ isManager }: { isManager: boolean }) {
+  return <NavLinks isManager={isManager} pathname={usePathname()} />;
+}
+
+interface NavLinksProps {
+  isManager?: boolean;
+  /** Null while the page is still loading. */
+  pathname?: string | null;
+}
+
+export function NavLinks({ isManager = false, pathname = null }: NavLinksProps) {
   const pages = PAGES.filter((page) => isManager || !page.managerOnly);
 
   return (
@@ -19,7 +29,7 @@ export function MainNav({ isManager = false }: { isManager?: boolean }) {
           <li key={href}>
             <Link
               href={href}
-              aria-current={pathname === href ? "page" : undefined}
+              aria-current={isOpen(href, pathname) ? "page" : undefined}
               className="rounded-md px-2.5 py-1.5 text-muted-foreground hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:font-medium aria-[current=page]:text-foreground"
             >
               {label}
@@ -29,4 +39,9 @@ export function MainNav({ isManager = false }: { isManager?: boolean }) {
       </ul>
     </nav>
   );
+}
+
+function isOpen(href: string, pathname: string | null) {
+  if (pathname === null) return false;
+  return pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
 }

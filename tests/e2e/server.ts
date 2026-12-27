@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { startTestDatabase } from "../support/database";
 import { testEnv } from "../support/test-env";
+import { startFakeStore } from "./fake-store";
 import { generateStock } from "./stock-data";
 import { manager, staff } from "./users";
 
@@ -13,8 +14,7 @@ const appUrl = process.env.E2E_BASE_URL;
 if (!appUrl) throw new Error("E2E_BASE_URL is not set.");
 
 const database = await startTestDatabase();
-const env = testEnv(database.url, appUrl);
-Object.assign(process.env, env);
+Object.assign(process.env, testEnv(database.url, appUrl));
 
 const { createUser } = await import("@/lib/create-user");
 const { prisma } = await import("@/db/client");
@@ -26,10 +26,21 @@ await prisma.variant.createMany({ data: variants });
 await prisma.stockLevel.createMany({ data: stockLevels });
 await prisma.$disconnect();
 
+const store = startFakeStore({ locations, variants, stockLevels });
+
 const server = spawn(
   "node",
   ["node_modules/next/dist/bin/next", "start", "--port", new URL(appUrl).port],
-  { env: { ...process.env, NODE_ENV: "production" }, stdio: "inherit" },
+  {
+    env: {
+      ...process.env,
+      ...store.env,
+      NODE_ENV: "production",
+      // The app itself has no switch for a fake store, so a deployment cannot turn one on.
+      NODE_OPTIONS: "--import ./tests/e2e/redirect-shopify.mjs",
+    },
+    stdio: "inherit",
+  },
 );
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {

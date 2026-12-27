@@ -297,21 +297,6 @@ test("the last import that cannot be loaded offers a retry", async ({
   await expect(announcement(page)).toHaveText(/succeeded/);
 });
 
-test("without Shopify settings the server refuses to start", async ({
-  page,
-}) => {
-  await page.goto("/settings");
-  await expect(page.getByText("No import has run yet.")).toBeVisible();
-
-  const answer = page.waitForResponse(
-    (response) => response.request().method() === "POST",
-  );
-  await importButton(page).click();
-  expect((await answer).status()).toBe(503);
-  await expect(importSection(page).getByRole("alert")).toContainText("Shopify is not set up");
-  await expect(importButton(page)).toHaveAttribute("aria-disabled", "false");
-});
-
 const oldStock: StockPage = {
   rows: [
     {

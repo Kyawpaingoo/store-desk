@@ -8,7 +8,6 @@ import { formatCount } from "@/components/format";
 import { Message } from "@/components/message";
 import { DiscardEditsButton } from "@/components/stock/discard-edits-button";
 import { isRefused } from "@/components/stock/stock-check";
-import { NOTE_MAX_LENGTH } from "@/components/stock/stock-edits";
 import {
   useStockEdits,
   useStockEditsDispatch,
@@ -18,8 +17,9 @@ import { StockRefusal } from "@/components/stock/stock-refusal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { NOTE_MAX_LENGTH } from "@/modules/stock-batches/stock-batch";
 import type { StockLocation } from "@/modules/stock/stock-query";
-import { needsAttention, reviewLines, toStockSave } from "./review-lines";
+import { needsAttention, reviewLines } from "./review-lines";
 import { ReviewSave } from "./review-save";
 import { ReviewTable } from "./review-table";
 
@@ -110,10 +110,7 @@ export function ReviewScreen({ locations }: { locations: StockLocation[] }) {
               all lines.
             </p>
           </div>
-          <ReviewSave
-            save={toStockSave(lines, note)}
-            lineCount={lines.length}
-          />
+          <ReviewSave lines={lines} note={note} />
         </>
       )}
     </section>

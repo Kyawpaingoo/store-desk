@@ -1,10 +1,8 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useRouter } from "next/navigation";
-import { requestJson } from "@/components/request";
+import { canRetry, requestJson } from "@/components/request";
 import {
-  canRetry,
   hasNewlyEnded,
   isRunning,
   newestRun,
@@ -18,6 +16,7 @@ import type {
   SyncAnswer,
   SyncProgress,
 } from "@/modules/sync/sync-progress";
+import { useDropOldStock } from "./use-drop-old-stock";
 
 const LATEST_KEY = ["import", "latest"];
 const START_KEY = ["import", "start"];
@@ -26,7 +25,7 @@ const processKey = (runId: string | undefined) => ["import", "process", runId];
 /** Reads the latest import and, while one is running, asks the server for the next piece of work. */
 export function useImport() {
   const client = useQueryClient();
-  const router = useRouter();
+  const dropOldStock = useDropOldStock();
 
   const readKnown = () => client.getQueryData<SyncProgress | null>(LATEST_KEY);
 
@@ -39,14 +38,6 @@ export function useImport() {
 
   function saveAnswer(incoming: SyncProgress | null) {
     client.setQueryData<SyncProgress | null>(LATEST_KEY, keepNewest(incoming));
-  }
-
-  function dropOldStock() {
-    client.removeQueries({ queryKey: ["stock"], type: "inactive" });
-    // The user may have gone to the grid while the last call was still running.
-    void client.invalidateQueries({ queryKey: ["stock"] });
-    // The router keeps visited pages for the Back button.
-    router.refresh();
   }
 
   const latest = useQuery({

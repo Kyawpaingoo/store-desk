@@ -5,6 +5,7 @@ import {
   type StockEdit,
   type StockEdits,
 } from "@/components/stock/stock-edits";
+import { BATCH_MAX_LINES } from "@/modules/stock-batches/stock-batch";
 import type { StockLocation } from "@/modules/stock/stock-query";
 
 export interface ReviewLine {
@@ -17,7 +18,6 @@ export interface ReviewLine {
   isChanged: boolean;
 }
 
-/** The input for saving. It holds only lines that can be saved. */
 export interface StockSave {
   note: string | null;
   lines: {
@@ -51,16 +51,21 @@ export function needsAttention({ problem, isChanged }: ReviewLine) {
   return problem !== null || isChanged;
 }
 
+/** The lines of the next save. The others stay on the page. */
+export function linesToSave(lines: ReviewLine[]) {
+  return lines
+    .filter(({ problem }) => problem === null)
+    .slice(0, BATCH_MAX_LINES);
+}
+
 export function toStockSave(lines: ReviewLine[], note: string): StockSave {
   return {
     note: note.trim() || null,
-    lines: lines
-      .filter(({ problem }) => problem === null)
-      .map(({ edit }) => ({
-        variantId: edit.row.variantId,
-        locationId: edit.locationId,
-        fromQuantity: edit.fromQuantity,
-        toQuantity: edit.toQuantity,
-      })),
+    lines: lines.map(({ edit }) => ({
+      variantId: edit.row.variantId,
+      locationId: edit.locationId,
+      fromQuantity: edit.fromQuantity,
+      toQuantity: edit.toQuantity,
+    })),
   };
 }
