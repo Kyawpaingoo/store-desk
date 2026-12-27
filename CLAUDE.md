@@ -40,7 +40,6 @@ Use bun, never npm, yarn or pnpm, to install or run scripts.
 | `bun run test:unit` | Vitest unit tests |
 | `bun run test:integration` | Vitest with PostgreSQL in Docker |
 | `bun run test:e2e` | Playwright with the fake Shopify client |
-| `bun run db:seed:grid` | Rebuilds the local `storedesk_grid` database with 10,000 generated variants |
 | `bun run shopify:token` | Checks the store connection. Read-only |
 | `bun run shopify:smoke` | Plans one stock change. Writes only with `--apply`, which needs the user's go-ahead |
 | `bun run shopify:import-check` | Runs the bulk query against the store and prints counts. Changes no store data |
@@ -49,10 +48,11 @@ Use bun, never npm, yarn or pnpm, to install or run scripts.
 
 ## Workflow
 
-- Build the 18 steps in spec section 10 in order. Agents in `.claude/agents/` run one after another, not in parallel.
-- Within a step: owning agents build, `tester` verifies, `reviewer` reviews, findings are fixed, then one local commit.
+- Build the 18 steps in spec section 10 in order, one commit per step.
+- Prefer the simplest thing that works for about 200 variants. Do not build for scale or for a second environment.
+- Work directly. Use the agents in `.claude/agents/` only when the user asks, except `reviewer`, which runs once at the end of each version.
 - Pause for the user's review at the end of each version.
 - Never push, deploy or change a real Shopify store without the user's go-ahead.
 - Never print, log or commit secrets. Real values live in `.env.local`.
 
-A step is done when its tests pass, `reviewer` has no open findings, and `docs/progress.md` records the evidence. Anything not run is recorded as not run.
+A step is done when its tests pass and `docs/progress.md` records the evidence. Anything not run is recorded as not run.

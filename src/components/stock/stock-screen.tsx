@@ -1,191 +1,87 @@
 "use client";
 
-import {
-  useInfiniteQuery,
-  useQueryClient,
-  type UseInfiniteQueryResult,
-} from "@tanstack/react-query";
 import { useSearchParams } from "next/navigation";
-import { useRef } from "react";
-import { formatCount } from "@/components/format";
 import { Message } from "@/components/message";
-import type { StockLocation, StockRow } from "@/modules/stock/stock-query";
-import { StockActionButton } from "./stock-action-button";
-import { describeStockError, LOCATION_NOT_FOUND } from "./stock-error";
+import type { StockLocation } from "@/modules/stock/stock-query";
+import { EditedStockList } from "./edited-stock-list";
+import { LOCATION_NOT_FOUND } from "./stock-error";
 import { StockFilters } from "./stock-filters";
-import { StockGrid } from "./stock-grid";
-import { stockListOptions } from "./stock-list";
-import { StockGridSkeleton } from "./stock-skeleton";
+import { NoStockYet, StockList } from "./stock-list-section";
 import {
-  hasStockFilters,
+  readEditedOnly,
   readStockView,
-  stockViewParams,
+  stockPageParams,
   type StockView,
 } from "./stock-view";
 
-export function StockScreen({ locations }: { locations: StockLocation[] }) {
-  const searchParams = useSearchParams();
-  const view = readStockView((name) => searchParams.get(name), locations);
+interface Address {
+  view: StockView;
+  editedOnly: boolean;
+}
 
-  function changeView(change: Partial<StockView>, history: "push" | "replace") {
+export function StockScreen({ locations }: { locations: StockLocation[] }) {
+  const { view, editedOnly } = readAddress(useSearchParams());
+
+  function readAddress(params: Pick<URLSearchParams, "get">): Address {
+    const read = (name: string) => params.get(name);
+    return {
+      view: readStockView(read, locations),
+      editedOnly: readEditedOnly(read),
+    };
+  }
+
+  function changeAddress(
+    change: (address: Address) => Address,
+    history: "push" | "replace",
+  ) {
     // The address is current even when React has not rendered the last change yet.
-    const address = new URLSearchParams(window.location.search);
-    const current = readStockView((name) => address.get(name), locations);
-    const params = stockViewParams({ ...current, ...change }).toString();
-    if (params === stockViewParams(current).toString()) return;
+    const current = readAddress(new URLSearchParams(window.location.search));
+    const next = change(current);
+    const params = stockPageParams(next.view, next.editedOnly).toString();
+    if (
+      params === stockPageParams(current.view, current.editedOnly).toString()
+    ) {
+      return;
+    }
 
     if (history === "push") window.history.pushState(null, "", `?${params}`);
     else window.history.replaceState(null, "", `?${params}`);
   }
 
+  function changeView(change: Partial<StockView>, history: "push" | "replace") {
+    changeAddress(
+      (address) => ({ ...address, view: { ...address.view, ...change } }),
+      history,
+    );
+  }
+
   if (locations.length === 0) return <NoStockYet />;
 
+  const List = editedOnly ? EditedStockList : StockList;
   return (
     <>
       <StockFilters
         view={view}
         locations={locations}
+        editedOnly={editedOnly}
         onLocationChange={(location) => changeView({ location }, "push")}
         onFilterChange={(change) => changeView(change, "replace")}
+        onEditedOnlyChange={(isChecked) =>
+          changeAddress(
+            (address) => ({ ...address, editedOnly: isChecked }),
+            "replace",
+          )
+        }
       />
       {locations.some(({ id }) => id === view.location) ? (
-        <StockList
-          view={view}
-          onSortChange={(sort) => changeView(sort, "push")}
-        />
+        <List view={view} onSortChange={(sort) => changeView(sort, "push")} />
       ) : (
-        <Message {...messageProps(LOCATION_NOT_FOUND)} isError />
+        <Message
+          title={LOCATION_NOT_FOUND.title}
+          text={LOCATION_NOT_FOUND.text}
+          isError
+        />
       )}
     </>
   );
-}
-
-interface StockListProps {
-  view: StockView;
-  onSortChange: (sort: Pick<StockView, "sort" | "direction">) => void;
-}
-
-function StockList({ view, onSortChange }: StockListProps) {
-  const queryClient = useQueryClient();
-  const listRef = useRef<HTMLElement>(null);
-  const options = stockListOptions(view);
-  const list = useInfiniteQuery(options);
-
-  const rowCount = list.data?.length ?? 0;
-
-  // The pressed button disappears while the list loads, so the focus moves to the list first.
-  function retry() {
-    listRef.current?.focus();
-    void list.refetch();
-  }
-
-  function restart() {
-    listRef.current?.focus();
-    void queryClient.resetQueries({ queryKey: options.queryKey, exact: true });
-  }
-
-  function statusText() {
-    if (list.isPending || isOldEmptyResult(list)) return "Loading stock...";
-    if (list.isPlaceholderData) return "Updating...";
-    if (list.data === undefined) return "";
-    const rows = `${formatCount(rowCount)} ${rowCount === 1 ? "row" : "rows"}`;
-    return list.hasNextPage ? `${rows} loaded. Scroll for more.` : rows;
-  }
-
-  return (
-    <section
-      ref={listRef}
-      aria-label="Stock list"
-      tabIndex={-1}
-      className="flex min-h-72 flex-col gap-3 outline-offset-4 outline-foreground focus-visible:outline-2"
-    >
-      <p
-        role="status"
-        className="min-h-5 text-sm text-muted-foreground tabular-nums"
-      >
-        {statusText()}
-      </p>
-      <StockListContent
-        list={list}
-        view={view}
-        onRetry={retry}
-        onRestart={restart}
-        onSortChange={onSortChange}
-      />
-    </section>
-  );
-}
-
-type StockListResult = UseInfiniteQueryResult<StockRow[]>;
-
-/** The last view had no rows. That says nothing about this view, which is still loading. */
-function isOldEmptyResult({ isPlaceholderData, data }: StockListResult) {
-  return isPlaceholderData && data?.length === 0;
-}
-
-interface StockListContentProps extends StockListProps {
-  list: StockListResult;
-  onRetry: () => void;
-  onRestart: () => void;
-}
-
-function StockListContent({
-  list,
-  view,
-  onRetry,
-  onRestart,
-  onSortChange,
-}: StockListContentProps) {
-  if (list.isPending || isOldEmptyResult(list)) return <StockGridSkeleton />;
-
-  if (list.data === undefined) {
-    const message = describeStockError(list.error);
-    return (
-      <Message {...messageProps(message)} isError>
-        <StockActionButton
-          action={message.action}
-          onLoad={onRetry}
-          onRestart={onRestart}
-        />
-      </Message>
-    );
-  }
-
-  if (list.data.length === 0) {
-    return hasStockFilters(view) ? (
-      <Message
-        title="No stock matches these filters"
-        text="Change the search or the quantity, or clear the filters."
-      />
-    ) : (
-      <NoStockYet />
-    );
-  }
-
-  return (
-    <StockGrid
-      rows={list.data}
-      view={view}
-      isUpdating={list.isPlaceholderData}
-      hasMore={list.hasNextPage}
-      isLoadingMore={list.isFetchingNextPage}
-      loadMoreError={list.isFetchNextPageError ? list.error : null}
-      onLoadMore={() => list.fetchNextPage({ cancelRefetch: false })}
-      onRestart={onRestart}
-      onSortChange={onSortChange}
-    />
-  );
-}
-
-function NoStockYet() {
-  return (
-    <Message
-      title="No stock imported yet"
-      text="Products and stock levels appear here after the first import from Shopify."
-    />
-  );
-}
-
-function messageProps({ title, text }: { title: string; text: string }) {
-  return { title, text };
 }

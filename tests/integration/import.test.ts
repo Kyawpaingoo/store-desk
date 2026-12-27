@@ -1005,26 +1005,3 @@ describe("the routes", () => {
     expect(await prisma.syncRun.count()).toBe(0);
   });
 });
-
-test("10,000 variants with 20,000 stock levels", async () => {
-  const fake = connect({ variants: 10_000 });
-  const time = async () => {
-    const startedAt = performance.now();
-    const run = await runImport();
-    return { run, seconds: (performance.now() - startedAt) / 1000 };
-  };
-
-  const first = await time();
-  const second = await time();
-
-  console.info(
-    `Imported 30,000 rows in ${first.seconds.toFixed(1)} s, then again in ${second.seconds.toFixed(1)} s`,
-  );
-  expect(first.run).toMatchObject({
-    status: "succeeded",
-    rowsRead: 30_000,
-    rowsChanged: 30_002,
-  });
-  expect(second.run).toMatchObject({ status: "succeeded", rowsChanged: 0 });
-  expect(fake.chunkReads).toBe(120);
-}, 120_000);

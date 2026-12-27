@@ -10,9 +10,9 @@ import {
 } from "@tanstack/react-table";
 import { formatDateTime } from "@/components/format";
 import { useTimeZone } from "@/hooks/use-time-zone";
-import type { StockRow } from "@/modules/stock/stock-query";
 import { COLUMN_WIDTHS, type StockColumnId } from "./column-widths";
 import { formatAvailable, formatVariant, stockStatus } from "./stock-format";
+import type { ListedRow } from "./stock-row";
 import { StockStatusBadge } from "./stock-status-badge";
 
 interface StockColumnMeta {
@@ -28,9 +28,9 @@ export const stockFeatures = tableFeatures({
   columnMeta: metaHelper<StockColumnMeta>(),
 });
 
-export type StockTableRow = Row<typeof stockFeatures, StockRow>;
+export type StockTableRow = Row<typeof stockFeatures, ListedRow>;
 
-const helper = createColumnHelper<typeof stockFeatures, StockRow>();
+const helper = createColumnHelper<typeof stockFeatures, ListedRow>();
 
 function settings(id: StockColumnId, meta: StockColumnMeta) {
   return { id, header: meta.title, meta, ...COLUMN_WIDTHS[id] };
@@ -55,7 +55,7 @@ export const stockColumns = helper.columns([
     ...settings("lastSynced", { title: "Last synced" }),
     cell: ({ getValue }) => <LastSynced iso={getValue()} />,
   }),
-  helper.accessor(stockStatus, {
+  helper.accessor((row) => stockStatus(row), {
     ...settings("status", { title: "Status" }),
     enableSorting: false,
     cell: ({ getValue }) => <StockStatusBadge status={getValue()} />,

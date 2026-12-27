@@ -1,8 +1,8 @@
-import { execFileSync, spawn } from "node:child_process";
+import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { gridDatabaseUrl } from "@/db/seed/target";
 import { startTestDatabase } from "../support/database";
 import { testEnv } from "../support/test-env";
+import { generateStock } from "./stock-data";
 import { manager, staff } from "./users";
 
 if (!existsSync(".next/BUILD_ID")) {
@@ -13,18 +13,17 @@ const appUrl = process.env.E2E_BASE_URL;
 if (!appUrl) throw new Error("E2E_BASE_URL is not set.");
 
 const database = await startTestDatabase();
-const gridUrl = gridDatabaseUrl({ DIRECT_URL: database.url });
-execFileSync("bun", ["src/db/seed/run-grid.ts"], {
-  env: { ...process.env, DIRECT_URL: gridUrl },
-  stdio: "inherit",
-});
-const env = testEnv(gridUrl, appUrl);
+const env = testEnv(database.url, appUrl);
 Object.assign(process.env, env);
 
 const { createUser } = await import("@/lib/create-user");
 const { prisma } = await import("@/db/client");
 await createUser(staff);
 await createUser(manager);
+const { locations, variants, stockLevels } = generateStock();
+await prisma.location.createMany({ data: locations });
+await prisma.variant.createMany({ data: variants });
+await prisma.stockLevel.createMany({ data: stockLevels });
 await prisma.$disconnect();
 
 const server = spawn(

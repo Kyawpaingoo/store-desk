@@ -57,6 +57,19 @@ export function stockViewParams(view: StockView) {
   return params;
 }
 
+const EDITED_PARAM = "edited";
+
+/** Only in the page address. The server does not know the edits. */
+export function readEditedOnly(readParam: ReadParam) {
+  return readParam(EDITED_PARAM) === "1";
+}
+
+export function stockPageParams(view: StockView, editedOnly: boolean) {
+  const params = stockViewParams(view);
+  if (editedOnly) params.set(EDITED_PARAM, "1");
+  return params;
+}
+
 export function hasStockFilters({ search, maxQuantity }: StockView) {
   return search !== "" || maxQuantity !== undefined;
 }

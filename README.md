@@ -17,16 +17,6 @@ You need Bun, Node.js 24 or later, and Docker.
 
 Public sign-up is disabled. Accounts are only created with the script, which asks for the password. For automation, set `USER_PASSWORD` instead.
 
-## Generated grid data
-
-`bun run db:seed:grid` fills a separate database, `storedesk_grid`, with 10,000 variants in 2 locations, to test the grid at size. It creates the database on the server in `DIRECT_URL` when needed, and applies the migrations.
-
-- The data is generated. It does not come from a shop, and it is never sent to Shopify. Do not run the app with real Shopify credentials against this database.
-- Every run writes the same data. It replaces the variants, locations, stock levels and batches in `storedesk_grid`, and keeps the user accounts.
-- It refuses a host that is not local, unless `DEMO_MODE=true`.
-
-To use it, first comment out the `SHOPIFY_*` lines in `.env.local`, so the app cannot reach your store. Set `DATABASE_URL` in the shell to the same address ending in `/storedesk_grid`, then run `bun run user:create` once and `bun run dev`.
-
 ## Shopify
 
 Follow [the setup guide](docs/guides/shopify-setup.md) to connect a development store. Then sign in as a manager, open **Settings** and import the catalogue.

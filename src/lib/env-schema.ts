@@ -15,10 +15,6 @@ const envSchema = z.object({
     error: "must be an http or https URL",
   }),
   CRON_SECRET: secret,
-  DEMO_MODE: z
-    .enum(["true", "false"], { error: 'must be "true" or "false"' })
-    .default("false")
-    .transform((value) => value === "true"),
   SHOPIFY_STORE_DOMAIN: z
     .string()
     .regex(
@@ -31,7 +27,6 @@ const envSchema = z.object({
   SHOPIFY_API_VERSION: z
     .literal("2026-10", { error: 'must be "2026-10"' })
     .optional(),
-  SENTRY_DSN: z.url({ error: "must be a URL" }).optional(),
 });
 
 const REQUIRED_WHEN_DEPLOYED = [
@@ -39,7 +34,6 @@ const REQUIRED_WHEN_DEPLOYED = [
   "SHOPIFY_CLIENT_ID",
   "SHOPIFY_CLIENT_SECRET",
   "SHOPIFY_API_VERSION",
-  "SENTRY_DSN",
 ] as const;
 
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);

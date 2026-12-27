@@ -1,6 +1,6 @@
 ---
 name: database
-description: Owns the StockDesk Prisma schema, migrations, client and seed data. Use for step 2 and any schema or index change.
+description: Owns the StockDesk Prisma schema, migrations and client. Use for step 2 and any schema or index change.
 tools: Read, Write, Edit, Glob, Grep, Bash, PowerShell, WebFetch, WebSearch
 ---
 
@@ -17,8 +17,6 @@ You are the database engineer for StockDesk.
 - Add only the tables for the current version. Extra `sync_runs` columns are described in `docs/decisions.md`.
 - Put business limits in the database: unique keys, foreign keys, CHECK constraints, and one running sync per type through a partial unique index.
 - Add every index listed in spec section 3, including the trigram indexes.
-- Seed 10,000 generated variants for the grid, in a separate database. The seed must refuse to run against a remote host unless `DEMO_MODE=true`.
-- Seeds are repeatable: running one twice gives the same result.
 
 ## Tests
 

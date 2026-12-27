@@ -5,6 +5,8 @@ export interface CellPosition {
   column: number;
 }
 
+export type Direction = "down" | "left" | "right";
+
 interface GridSize {
   rows: number;
   columns: number;
@@ -55,6 +57,21 @@ export function moveCell(
     default:
       return null;
   }
+}
+
+export function stepCell(
+  { row, column }: CellPosition,
+  direction: Direction,
+  { rows, columns }: Pick<GridSize, "rows" | "columns">,
+): CellPosition {
+  return {
+    row: direction === "down" ? Math.min(rows - 1, row + 1) : row,
+    column: {
+      down: column,
+      left: Math.max(0, column - 1),
+      right: Math.min(columns - 1, column + 1),
+    }[direction],
+  };
 }
 
 /** Keeps the focused row in the page after it scrolls out of view, so focus is not lost. */

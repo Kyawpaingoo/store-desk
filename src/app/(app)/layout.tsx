@@ -3,27 +3,32 @@ import { Suspense } from "react";
 import { MainNav } from "@/components/main-nav";
 import { QueryProvider } from "@/components/query-provider";
 import { SignOutButton } from "@/components/sign-out-button";
+import { StockEditsProvider } from "@/components/stock/stock-edits-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requirePageSession } from "@/lib/session";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
-    <div className="flex h-dvh flex-col">
-      <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:gap-6 sm:px-4">
-        <Link href="/" className="font-semibold tracking-tight">
-          StockDesk
-        </Link>
-        <Suspense fallback={<MainNav />}>
-          <Navigation />
-        </Suspense>
-        <div className="ml-auto">
-          <Suspense fallback={<Skeleton className="h-8 w-20 sm:w-56" />}>
-            <Account />
-          </Suspense>
+    <QueryProvider>
+      <StockEditsProvider>
+        <div className="flex h-dvh flex-col">
+          <header className="flex h-12 shrink-0 items-center gap-3 border-b px-3 sm:gap-6 sm:px-4">
+            <Link href="/" className="font-semibold tracking-tight">
+              StockDesk
+            </Link>
+            <Suspense fallback={<MainNav />}>
+              <Navigation />
+            </Suspense>
+            <div className="ml-auto">
+              <Suspense fallback={<Skeleton className="h-8 w-20 sm:w-56" />}>
+                <Account />
+              </Suspense>
+            </div>
+          </header>
+          {children}
         </div>
-      </header>
-      <QueryProvider>{children}</QueryProvider>
-    </div>
+      </StockEditsProvider>
+    </QueryProvider>
   );
 }
 

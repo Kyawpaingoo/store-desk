@@ -17,7 +17,6 @@ const deployed = {
   SHOPIFY_CLIENT_ID: "client-id",
   SHOPIFY_CLIENT_SECRET: "client-secret",
   SHOPIFY_API_VERSION: "2026-10",
-  SENTRY_DSN: "https://key@sentry.example/1",
 };
 
 function messageFrom(source: Record<string, string | undefined>) {
@@ -30,11 +29,11 @@ function messageFrom(source: Record<string, string | undefined>) {
 }
 
 describe("local", () => {
-  test("Shopify and Sentry are optional", () => {
-    expect(parseEnv(local)).toMatchObject({ DEMO_MODE: false });
+  test("Shopify is optional", () => {
+    expect(() => parseEnv(local)).not.toThrow();
   });
 
-  test("they stay optional for a production build on a loopback address", () => {
+  test("it stays optional for a production build on a loopback address", () => {
     expect(() => parseEnv({ ...local, NODE_ENV: "production" })).not.toThrow();
   });
 });
@@ -49,7 +48,6 @@ describe("deployed", () => {
     "SHOPIFY_CLIENT_ID",
     "SHOPIFY_CLIENT_SECRET",
     "SHOPIFY_API_VERSION",
-    "SENTRY_DSN",
   ])("%s is required", (name) => {
     expect(messageFrom({ ...deployed, [name]: undefined })).toBe(
       `Invalid environment: ${name} is missing`,
@@ -80,7 +78,6 @@ describe("on Vercel", () => {
 
       expect(message).toContain("BETTER_AUTH_URL must be the public address");
       expect(message).toContain("SHOPIFY_CLIENT_SECRET is missing");
-      expect(message).toContain("SENTRY_DSN is missing");
     },
   );
 });
@@ -104,13 +101,12 @@ test("invalid values are never printed", () => {
     ...local,
     DATABASE_URL: "mysql://root:hunter2@db",
     BETTER_AUTH_SECRET: "short-secret",
-    DEMO_MODE: "maybe",
     SHOPIFY_API_VERSION: "2020-01",
   });
 
   expect(message).toContain("DATABASE_URL must be a PostgreSQL URL");
   expect(message).toContain("BETTER_AUTH_SECRET must be at least");
-  for (const value of ["hunter2", "short-secret", "maybe", "2020-01"]) {
+  for (const value of ["hunter2", "short-secret", "2020-01"]) {
     expect(message).not.toContain(value);
   }
 });

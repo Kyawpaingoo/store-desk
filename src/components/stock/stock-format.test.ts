@@ -1,5 +1,10 @@
 import { describe, expect, test } from "vitest";
-import { formatAvailable, formatVariant, stockStatus } from "./stock-format";
+import {
+  formatAvailable,
+  formatDifference,
+  formatVariant,
+  stockStatus,
+} from "./stock-format";
 
 describe("stockStatus", () => {
   test.each([
@@ -14,6 +19,11 @@ describe("stockStatus", () => {
   });
 });
 
+test("the difference always has a sign", () => {
+  expect(formatDifference(1200)).toBe("+1,200");
+  expect(formatDifference(-3)).toBe("\u22123");
+});
+
 test("a product without options has no variant name", () => {
   expect(formatVariant({ variantTitle: "Default Title" })).toBeNull();
   expect(formatVariant({ variantTitle: "M / Olive" })).toBe("M / Olive");
@@ -26,7 +36,10 @@ describe("formatAvailable", () => {
     [true, -4, "-4"],
     [true, null, null],
     [false, 12, null],
-  ])("tracked %s with %s available gives %s", (tracked, available, expected) => {
-    expect(formatAvailable({ tracked, available })).toBe(expected);
-  });
+  ])(
+    "tracked %s with %s available gives %s",
+    (tracked, available, expected) => {
+      expect(formatAvailable({ tracked, available })).toBe(expected);
+    },
+  );
 });

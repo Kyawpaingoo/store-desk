@@ -4,7 +4,7 @@ Version 7.10.1, pinned exactly. The public docs now default to Prisma 8, which h
 
 ## Setup
 
-- `prisma.config.ts` holds the schema path, migrations path, seed command and database URL.
+- `prisma.config.ts` holds the schema path, migrations path and database URL.
 - Generator `prisma-client` with an explicit `output`. Generated code is not committed, edited or linted.
 - One shared client in `src/db/client.ts`, using `@prisma/adapter-pg`. Never create another in app code.
 - `DATABASE_URL` is Neon's pooled URL, for the app. `DIRECT_URL` is the direct URL, for migrations.

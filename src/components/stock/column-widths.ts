@@ -14,9 +14,9 @@ export const COLUMN_WIDTHS: Record<StockColumnId, WidthLimits> = {
   sku: { size: 230, minSize: 100, maxSize: 400 },
   product: { size: 300, minSize: 100, maxSize: 600 },
   variant: { size: 180, minSize: 90, maxSize: 600 },
-  available: { size: 120, minSize: 100, maxSize: 240 },
+  available: { size: 170, minSize: 100, maxSize: 240 },
   lastSynced: { size: 180, minSize: 120, maxSize: 300 },
-  status: { size: 170, minSize: 100, maxSize: 300 },
+  status: { size: 230, minSize: 100, maxSize: 300 },
 };
 
 const storedSchema = z.record(z.string(), z.unknown());

@@ -1,6 +1,6 @@
 # Decisions
 
-Agreed on 27 December 2026. Where this file and [project-spec.md](project-spec.md) differ, this file wins.
+Agreed on 27 December 2026, and simplified the same day. Where this file and [project-spec.md](project-spec.md) differ, this file wins.
 
 ## Choices
 
@@ -10,7 +10,10 @@ Agreed on 27 December 2026. Where this file and [project-spec.md](project-spec.m
 | Scheduled jobs | GitHub Actions schedules. Vercel describes Cron Jobs as a legacy feature |
 | `InventoryLevel` reads | One listed exception to the deprecation ban, in one file, until the upgrade to API version 2027-01 |
 | Accounts | Created by a script. Public sign-up is disabled |
-| Demo reset | Restores Shopify quantities, then reseeds the demo database |
+| Size | Built for the store's 200 or so variants. No 10,000-row dataset or speed targets for one |
+| Environments | One online: one Shopify store, one Neon database, one Vercel project. Local work uses Docker |
+| Left out | Demo reset, demo accounts and Sentry. Vercel's logs are enough to start with |
+| Way of working | Built directly, with tests for the parts that can lose or overwrite stock. One review at the end of each version |
 | UI | shadcn/ui and Tailwind 4, light and dark |
 | Client data | TanStack Query for client loading and polling |
 | Repo | Public GitHub repo, branch `main` |
@@ -25,17 +28,20 @@ Agreed on 27 December 2026. Where this file and [project-spec.md](project-spec.m
 - **Untracked variants:** shown with the status "Not tracked". They cannot be edited, and the server refuses them too.
 - **No stock level at a location:** the variant is still listed, labelled "Not stocked here", and sorts last. It cannot be edited, because there is no number to compare with.
 - **Untracked or unstocked numbers:** they mean nothing, so the quantity filter never matches them and sorting by Available puts them last in both directions.
-- **Insert-only tables:** only the demo reset may delete from them, and only when `DEMO_MODE=true`.
+- **Insert-only tables:** nothing deletes from them.
+- **15-second check:** the grid loads its list again. There is no `GET /api/stock/changes`.
+- **Edits:** kept in the browser tab until saved. An edit keeps the number the user first saw, also when the cell is edited again.
+- **Pasting:** one column only. A refused value stays with its own row, and the grid lists what was not filled.
 
 ## Spec adjustments
 
 ### Jobs run in short chunks
 
-Vercel Hobby functions stop at 300 seconds. Imports and reconciliations run as start, poll and process chunks. `sync_runs` gets extra columns for the bulk operation ID, the position reached and a heartbeat. The Settings page or the GitHub workflow asks for the next chunk. Another request can take over a run whose heartbeat has gone stale.
+Vercel Hobby functions stop at 300 seconds. Imports run as start, poll and process chunks. The daily stock correction is an import too, started by the schedule. `sync_runs` gets extra columns for the bulk operation ID, the position reached and a heartbeat. The Settings page or the GitHub workflow asks for the next chunk. Another request can take over a run whose heartbeat has gone stale.
 
 ### Scheduled routes
 
-`/api/cron/reconcile` and `/api/cron/sales` use `POST`, because they change data. `/api/cron/demo-reset` is added. All need `Authorization: Bearer <CRON_SECRET>`.
+`/api/cron/reconcile` and `/api/cron/sales` use `POST`, because they change data. Both need `Authorization: Bearer <CRON_SECRET>`.
 
 GitHub schedules run only from the default branch, can start late, and may be switched off in public repos after 60 days without activity. State this in the README.
 
@@ -59,11 +65,7 @@ If a line is sent again after an unknown result and Shopify reports a stale numb
 ### Webhooks
 
 - A webhook caused by our own save is not recorded as a change by "Shopify".
-- Shopify removes subscriptions created through the API after 8 failed deliveries in a row. Reconciliation checks that they still exist and creates any that are missing.
-
-### Environments
-
-Two Vercel projects use the same repo, one for staging and one for production. Extra variables: `DIRECT_URL` for migrations and `DEMO_MODE`.
+- Shopify removes subscriptions created through the API after 8 failed deliveries in a row. The daily correction checks that they still exist and creates any that are missing.
 
 ## Open
 

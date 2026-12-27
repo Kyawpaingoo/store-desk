@@ -1,20 +1,19 @@
 # Shopify setup guide
 
-Follow the stages in order. Each ends with a check. Do staging first, all the way to stage 7, then repeat stages 1 to 6 for production.
+Follow the stages in order. Each ends with a check. You need one store and one app.
 
 You need a Shopify account that can use the [Dev Dashboard](https://dev.shopify.com/dashboard) and has permission to develop apps. Labels below were checked against Shopify's documentation on 27 December 2026 and may change.
 
 > **Keep secrets private.** Never paste a client secret or access token into chat, a commit, a screenshot or an issue.
 
-## 1. Create the development stores
+## 1. Create the development store
 
 1. Log in to the Dev Dashboard. If you have several organisations, pick one and use it for everything. An app can only get a token for a store in its own organisation.
 2. Select **Stores** in the left sidebar, then **Create store**, then **Dev**.
-3. Name it, for example `stockdesk-staging`. The name sets the `myshopify.com` address, which **cannot be changed later**.
+3. Name it, for example `stockdesk`. The name sets the `myshopify.com` address, which **cannot be changed later**.
 4. Choose the **Basic** plan.
 5. Leave **Test a feature preview** off.
 6. Select **Create store**, then log in to it.
-7. Later, repeat with a name such as `stockdesk-production`.
 
 **Check:** the store admin opens, and you have written down the real `.myshopify.com` address from **Settings**, then **Domains**. It can be different from the store name, for example `ab12cd-34.myshopify.com`.
 
@@ -57,11 +56,9 @@ The data includes cases StockDesk must handle: sold-out and low stock, two candl
 
 ## 3. Create the app
 
-Make one app per store.
-
 1. In the Dev Dashboard, select **Apps**, then **Create app** at the top right.
 2. Select **Start from Dev Dashboard**.
-3. Name it `StockDesk Staging`, then select **Create**.
+3. Name it `StockDesk`, then select **Create**.
 4. On the app's **Versions** page, fill in:
 
    | Field | Value |
@@ -87,7 +84,7 @@ If the app runs no bulk operation for 31 days, Shopify turns this off and you mu
 ## 5. Install the app
 
 1. Open the app. On the **Installs** card, select **Install app**.
-2. In the new tab, select the matching store. Staging app with staging store, always.
+2. In the new tab, select your store.
 3. Review the scopes and select **Install**.
 
 **Check:** the store appears on the app's **Installs** card.
@@ -108,8 +105,6 @@ If the app runs no bulk operation for 31 days, Shopify turns this off and you mu
    Write the domain without `https://` and without a slash at the end.
 
 **Check:** `git status` does not list `.env.local`.
-
-Only staging values belong on your computer. Production values go straight into the production hosting project.
 
 ## 7. Test the connection
 
@@ -134,13 +129,11 @@ For a SKU that several variants share, use `--item <inventory item ID>` instead 
 
 **Check:** the admin shows the new quantity, and the inventory history for that variant names your app.
 
-Tell Claude "Shopify staging is ready" when this passes. You do not need to share any values.
-
 ## 8. Register webhooks
 
-Do this only after staging is deployed, because Shopify needs a public HTTPS address.
+Do this only after StockDesk is deployed, because Shopify needs a public HTTPS address.
 
-1. Run `bun run shopify:webhooks -- --url https://<your-staging-address>/api/webhooks/shopify`. This script is created in build step 9.
+1. Run `bun run shopify:webhooks -- --url https://<your-address>/api/webhooks/shopify`. This script is created in build step 9.
 2. It subscribes to `inventory_levels/update`, `products/create`, `products/update` and `products/delete`, then lists what is active.
 3. Change a stock number in the Shopify admin. It should appear in StockDesk within about 15 seconds of the webhook arriving.
 4. Change a number in StockDesk. It should appear in the Shopify admin.

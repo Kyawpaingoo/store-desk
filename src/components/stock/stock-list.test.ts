@@ -77,10 +77,7 @@ describe("loading a page", () => {
   });
 
   test("an error page that is not JSON still gives the status", async () => {
-    vi.stubGlobal(
-      "fetch",
-      async () => new Response("<html>", { status: 502 }),
-    );
+    vi.stubGlobal("fetch", async () => new Response("<html>", { status: 502 }));
     await expect(load()).rejects.toMatchObject({ status: 502 });
   });
 

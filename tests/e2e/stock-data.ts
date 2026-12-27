@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
-export const VARIANT_COUNT = 10_000;
+// More than two pages of the grid.
+const VARIANT_COUNT = 480;
 
 const COLLECTIONS = [
   "Alder", "Birch", "Cedar", "Coastal", "Dune", "Ember", "Fjord", "Glen",
@@ -90,7 +91,7 @@ function availableFor(index: number, location: string) {
   return 1_000 + (amount % 9_000);
 }
 
-export function generateGridData() {
+export function generateStock() {
   const locations = LOCATIONS.map(({ name, shopifyNumber }) => ({
     id: stableUuid(`location:${name}`),
     shopifyLocationId: `gid://shopify/Location/${shopifyNumber}`,

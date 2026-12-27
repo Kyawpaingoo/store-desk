@@ -2,6 +2,7 @@
 
 import { useId, useRef, type KeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,8 +26,10 @@ export type StockFilterChange = Partial<
 interface StockFiltersProps {
   view: StockView;
   locations: StockLocation[];
+  editedOnly: boolean;
   onLocationChange: (location: string) => void;
   onFilterChange: (change: StockFilterChange) => void;
+  onEditedOnlyChange: (editedOnly: boolean) => void;
 }
 
 function parseQuantity(text: string) {
@@ -36,8 +39,10 @@ function parseQuantity(text: string) {
 export function StockFilters({
   view,
   locations,
+  editedOnly,
   onLocationChange,
   onFilterChange,
+  onEditedOnlyChange,
 }: StockFiltersProps) {
   const id = useId();
   const searchRef = useRef<HTMLInputElement>(null);
@@ -119,6 +124,14 @@ export function StockFilters({
           id={`${id}-quantity-error`}
           message={quantityError?.message}
         />
+      </div>
+      <div className="flex h-8 items-center gap-2 sm:mt-5">
+        <Checkbox
+          id={`${id}-edited`}
+          checked={editedOnly}
+          onCheckedChange={(checked) => onEditedOnlyChange(checked === true)}
+        />
+        <Label htmlFor={`${id}-edited`}>Edited rows only</Label>
       </div>
       {(search.text !== "" || quantity.text !== "") && (
         <Button variant="ghost" className="mt-5" onClick={clearFilters}>

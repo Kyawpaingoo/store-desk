@@ -66,13 +66,12 @@ test("the first page comes with the document", async ({ page }) => {
 test("scrolling reaches the end with fewer than 60 rows in the page", async ({
   page,
 }) => {
-  test.setTimeout(120_000);
   await page.setViewportSize({ width: 1280, height: 2400 });
   await openGrid(page);
 
   const result = await scroller(page).evaluate(async (element) => {
     const isAtEnd = () => element.textContent.includes("End of list.");
-    const deadline = performance.now() + 90_000;
+    const deadline = performance.now() + 20_000;
     let mostRows = 0;
     const observer = new MutationObserver(() => {
       mostRows = Math.max(mostRows, element.querySelectorAll("tr").length);
@@ -93,10 +92,10 @@ test("scrolling reaches the end with fewer than 60 rows in the page", async ({
   expect(result.mostRows).toBeGreaterThan(20);
   expect(result.mostRows).toBeLessThan(60);
 
-  // The seed deletes 25 of its 10,000 variants.
-  await expect(status(page)).toHaveText("9,975 rows");
-  await expect(grid(page)).toHaveAttribute("aria-rowcount", "9976");
-  await expect(page.locator("tr[aria-rowindex='9976']")).toBeVisible();
+  // The seed deletes one of its 480 variants.
+  await expect(status(page)).toHaveText("479 rows");
+  await expect(grid(page)).toHaveAttribute("aria-rowcount", "480");
+  await expect(page.locator("tr[aria-rowindex='480']")).toBeVisible();
 });
 
 test("sorting by a header orders the whole list and stays in the address", async ({
@@ -138,25 +137,25 @@ test("search and the quantity filter narrow the list and can be cleared", async 
 }) => {
   await openGrid(page);
 
-  await page.getByLabel("Search").pressSequentially("linen shirt");
-  await expect(status(page)).toHaveText("64 rows");
+  await page.getByLabel("Search").pressSequentially("canvas shirt");
+  await expect(status(page)).toHaveText("48 rows");
   expect(
-    (await columnTexts(page, 1)).every((text) => text.includes("Linen Shirt")),
+    (await columnTexts(page, 1)).every((text) => text.includes("Canvas Shirt")),
   ).toBe(true);
 
   const quantity = page.getByLabel("Available at or below");
   await quantity.fill("1.5");
   await expect(page.getByText("Enter a whole number.")).toBeVisible();
   await quantity.fill("5");
-  await expect(page).toHaveURL(/search=linen\+shirt&maxQuantity=5/);
-  await expect(status(page)).not.toHaveText("64 rows");
+  await expect(page).toHaveURL(/search=canvas\+shirt&maxQuantity=5/);
+  await expect(status(page)).not.toHaveText("48 rows");
   await expect(grid(page)).toHaveAttribute("aria-busy", "false");
   const available = numbers(await columnTexts(page, 3));
   expect(available.length).toBeGreaterThan(0);
   expect(Math.max(...available)).toBeLessThanOrEqual(5);
 
   await page.reload();
-  await expect(page.getByLabel("Search")).toHaveValue("linen shirt");
+  await expect(page.getByLabel("Search")).toHaveValue("canvas shirt");
   await expect(quantity).toHaveValue("5");
 
   await page.getByRole("button", { name: "Clear filters" }).click();
@@ -218,10 +217,10 @@ test("one status element announces the count, the update and an empty list", asy
     status(page).evaluate((element, first) => element === first, original);
 
   const release = await holdStockRequests(page);
-  await page.getByLabel("Search").fill("linen shirt");
+  await page.getByLabel("Search").fill("canvas shirt");
   await expect(status(page)).toHaveText("Updating...");
   release();
-  await expect(status(page)).toHaveText("64 rows");
+  await expect(status(page)).toHaveText("48 rows");
   expect(await isOriginal()).toBe(true);
 
   await page.getByLabel("Search").fill("no such product");
@@ -233,15 +232,15 @@ test("typing goes on while the last search is applied", async ({ page }) => {
   await openGrid(page);
   const search = page.getByLabel("Search");
 
-  const applied = page.waitForResponse(/search=linen$/);
-  await search.pressSequentially("linen ");
-  await expect(page).toHaveURL(/search=linen$/);
+  const applied = page.waitForResponse(/search=canvas$/);
+  await search.pressSequentially("canvas ");
+  await expect(page).toHaveURL(/search=canvas$/);
   await applied;
   await search.pressSequentially("shirt");
 
-  await expect(search).toHaveValue("linen shirt");
-  await expect(page).toHaveURL(/search=linen\+shirt$/);
-  await expect(search).toHaveValue("linen shirt");
+  await expect(search).toHaveValue("canvas shirt");
+  await expect(page).toHaveURL(/search=canvas\+shirt$/);
+  await expect(search).toHaveValue("canvas shirt");
 });
 
 test("an empty list without filters says nothing is imported yet", async ({
@@ -463,7 +462,7 @@ test.describe("signed out", () => {
   test.use({ storageState: { cookies: [], origins: [] } });
 
   test("the grid redirects to the sign-in page", async ({ page }) => {
-    await page.goto("/?search=linen");
+    await page.goto("/?search=canvas");
     await expect(page).toHaveURL("/sign-in");
   });
 });

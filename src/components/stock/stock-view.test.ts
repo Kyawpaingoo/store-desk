@@ -1,7 +1,9 @@
 import { describe, expect, test } from "vitest";
 import {
   hasStockFilters,
+  readEditedOnly,
   readStockView,
+  stockPageParams,
   stockViewParams,
   type StockView,
 } from "./stock-view";
@@ -92,4 +94,12 @@ test.each<[Partial<StockView>, boolean]>([
   [{ maxQuantity: 0 }, true],
 ])("hasStockFilters for %o is %s", (change, expected) => {
   expect(hasStockFilters({ ...defaultView, ...change })).toBe(expected);
+});
+
+test("only the page address says that the list shows edited rows", () => {
+  const params = stockPageParams(defaultView, true);
+  expect(readEditedOnly((name) => params.get(name))).toBe(true);
+  expect(stockPageParams(defaultView, false).toString()).toBe(
+    stockViewParams(defaultView).toString(),
+  );
 });
