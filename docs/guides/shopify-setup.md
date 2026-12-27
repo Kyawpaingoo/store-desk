@@ -22,12 +22,38 @@ Development stores always have a password page and cannot take real payments. Th
 
 ## 2. Add locations and products
 
-1. In the store admin, open **Settings**, then **Locations**. Make sure there are two active locations, for example "Main warehouse" and "Shop floor".
-2. Open **Products**, then **Import**, and upload the CSV from `docs/guides/assets/shopify-products.csv`. It is created in build step 5 and holds about 200 invented variants. Until then, add two or three products by hand.
-3. For each product made by hand, turn on inventory tracking and enter a quantity at **both** locations.
-4. Leave one product with tracking off, to test the "Not tracked" status.
+Two files hold 48 invented products with 200 variants. Import them in this order, because Shopify's product file cannot set stock for a store with more than one location.
 
-**Check:** **Products**, then **Inventory** shows quantities at each location.
+| File | Sets |
+| --- | --- |
+| [shopify-product.csv](assets/shopify-product.csv) | Products, variants, prices and tracking |
+| [shopify-inventory.csv](assets/shopify-inventory.csv) | Stock at both locations |
+
+**Locations**
+
+1. In the store admin, open **Settings**, then **Locations**.
+2. Rename the existing location to `Main warehouse`, then add a second one named `Shop floor`. Use these exact names, because the inventory file matches on them.
+
+**Products**
+
+1. Open **Products**, then select **Import**.
+2. Select **Add file** and choose `shopify-product.csv`.
+3. Select **Upload and continue**, check the preview, then select **Import products**.
+4. Wait for Shopify's confirmation email.
+
+**Stock**
+
+1. Open **Products**, then **Inventory**, and select **Import**.
+2. Select **Add file** and choose `shopify-inventory.csv`.
+3. Select **Upload file**, check the summary, then select **Start import**.
+
+The inventory file overwrites the stock of these sample products, so use it only on a development store.
+
+**Check:** **Products**, then **Inventory** shows quantities at both locations. For example, search for "Harbor Tee".
+
+If the inventory import rejects the file, select **Export** on the same page and choose **All locations** and all states. Copy the quantities into the **On hand (new)** column of that export and import it instead.
+
+The data includes cases StockDesk must handle: sold-out and low stock, two candles sharing one SKU, "Gift Wrapping" and "Hem Alteration" with tracking off, and "Lantern Hoodie", which can be sold when out of stock.
 
 ## 3. Create the app
 
@@ -69,7 +95,7 @@ If the app runs no bulk operation for 31 days, Shopify turns this off and you mu
 ## 6. Save the credentials
 
 1. In the app, open **Settings** and copy the **Client ID** and **Client secret**.
-2. In the project folder, copy `.env.example` to `.env.local` if you have not already. `.env.example` is created in build step 1.
+2. In the project folder, copy `.env.example` to `.env.local` if you have not already. If `.env.local` already exists, edit it and keep its other values.
 3. Fill in:
 
    ```text
@@ -130,6 +156,8 @@ Do this only after staging is deployed, because Shopify needs a public HTTPS add
 
 - [Create apps in the Dev Dashboard](https://shopify.dev/docs/apps/build/dev-dashboard/create-apps-using-dev-dashboard)
 - [Development stores](https://shopify.dev/docs/apps/build/dev-dashboard/development-stores)
+- [Product CSV files](https://help.shopify.com/en/manual/products/import-export/using-csv)
+- [Inventory CSV files](https://help.shopify.com/en/manual/products/inventory/setup/inventory-csv)
 - [Client credentials grant](https://shopify.dev/docs/apps/build/authentication-authorization/access-tokens/client-credentials-grant)
 - [Bulk queries](https://shopify.dev/docs/api/usage/bulk-operations/queries)
 - [Webhooks](https://shopify.dev/docs/apps/build/webhooks/subscribe)

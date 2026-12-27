@@ -1,0 +1,201 @@
+Title,URL handle,Description,Vendor,Type,Tags,Published on online store,Status,SKU,Option1 name,Option1 value,Option2 name,Option2 value,Price,Charge tax,Inventory tracker,Continue selling when out of stock,Weight value (grams),Weight unit for display,Requires shipping,Fulfillment service,Gift card
+Harbor Tee,harbor-tee,Invented sample product for StockDesk testing.,StockDesk Sample,T-Shirts,stockdesk-sample,true,active,HARTEE-BLA-S,Size,S,Color,Black,24.00,true,shopify,deny,750,g,true,manual,false
+,harbor-tee,,,,,,,HARTEE-BLA-M,,M,,Black,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-BLA-L,,L,,Black,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-BLA-XL,,XL,,Black,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-SAN-S,,S,,Sand,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-SAN-M,,M,,Sand,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-SAN-L,,L,,Sand,24.00,true,shopify,deny,750,g,true,manual,
+,harbor-tee,,,,,,,HARTEE-SAN-XL,,XL,,Sand,24.00,true,shopify,deny,750,g,true,manual,
+Ridge Tee,ridge-tee,Invented sample product for StockDesk testing.,StockDesk Sample,T-Shirts,stockdesk-sample,true,active,RIDTEE-NAV-S,Size,S,Color,Navy,26.00,true,shopify,deny,600,g,true,manual,false
+,ridge-tee,,,,,,,RIDTEE-NAV-M,,M,,Navy,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-NAV-L,,L,,Navy,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-NAV-XL,,XL,,Navy,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-WHI-S,,S,,White,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-WHI-M,,M,,White,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-WHI-L,,L,,White,26.00,true,shopify,deny,600,g,true,manual,
+,ridge-tee,,,,,,,RIDTEE-WHI-XL,,XL,,White,26.00,true,shopify,deny,600,g,true,manual,
+Cedar Long Sleeve,cedar-long-sleeve,Invented sample product for StockDesk testing.,StockDesk Sample,T-Shirts,stockdesk-sample,true,active,CEDLONSLE-OLI-S,Size,S,Color,Olive,32.00,true,shopify,deny,50,g,true,manual,false
+,cedar-long-sleeve,,,,,,,CEDLONSLE-OLI-M,,M,,Olive,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-OLI-L,,L,,Olive,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-OLI-XL,,XL,,Olive,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-STO-S,,S,,Stone,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-STO-M,,M,,Stone,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-STO-L,,L,,Stone,32.00,true,shopify,deny,50,g,true,manual,
+,cedar-long-sleeve,,,,,,,CEDLONSLE-STO-XL,,XL,,Stone,32.00,true,shopify,deny,50,g,true,manual,
+Coastline Polo,coastline-polo,Invented sample product for StockDesk testing.,StockDesk Sample,Shirts,stockdesk-sample,true,active,COAPOL-RUS-S,Size,S,Color,Rust,38.00,true,shopify,deny,600,g,true,manual,false
+,coastline-polo,,,,,,,COAPOL-RUS-M,,M,,Rust,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-RUS-L,,L,,Rust,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-RUS-XL,,XL,,Rust,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-CHA-S,,S,,Charcoal,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-CHA-M,,M,,Charcoal,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-CHA-L,,L,,Charcoal,38.00,true,shopify,deny,600,g,true,manual,
+,coastline-polo,,,,,,,COAPOL-CHA-XL,,XL,,Charcoal,38.00,true,shopify,deny,600,g,true,manual,
+Willow Oxford Shirt,willow-oxford-shirt,Invented sample product for StockDesk testing.,StockDesk Sample,Shirts,stockdesk-sample,true,active,WILOXFSHI-BLA-S,Size,S,Color,Black,54.00,true,shopify,deny,400,g,true,manual,false
+,willow-oxford-shirt,,,,,,,WILOXFSHI-BLA-M,,M,,Black,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-BLA-L,,L,,Black,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-BLA-XL,,XL,,Black,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-SAN-S,,S,,Sand,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-SAN-M,,M,,Sand,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-SAN-L,,L,,Sand,54.00,true,shopify,deny,400,g,true,manual,
+,willow-oxford-shirt,,,,,,,WILOXFSHI-SAN-XL,,XL,,Sand,54.00,true,shopify,deny,400,g,true,manual,
+Foundry Work Shirt,foundry-work-shirt,Invented sample product for StockDesk testing.,StockDesk Sample,Shirts,stockdesk-sample,true,active,FOUWORSHI-NAV-S,Size,S,Color,Navy,62.00,true,shopify,deny,450,g,true,manual,false
+,foundry-work-shirt,,,,,,,FOUWORSHI-NAV-M,,M,,Navy,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-NAV-L,,L,,Navy,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-NAV-XL,,XL,,Navy,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-WHI-S,,S,,White,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-WHI-M,,M,,White,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-WHI-L,,L,,White,62.00,true,shopify,deny,450,g,true,manual,
+,foundry-work-shirt,,,,,,,FOUWORSHI-WHI-XL,,XL,,White,62.00,true,shopify,deny,450,g,true,manual,
+Lantern Hoodie,lantern-hoodie,Invented sample product for StockDesk testing.,StockDesk Sample,Hoodies,stockdesk-sample,true,active,LANHOO-OLI-S,Size,S,Color,Olive,68.00,true,shopify,continue,800,g,true,manual,false
+,lantern-hoodie,,,,,,,LANHOO-OLI-M,,M,,Olive,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-OLI-L,,L,,Olive,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-OLI-XL,,XL,,Olive,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-STO-S,,S,,Stone,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-STO-M,,M,,Stone,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-STO-L,,L,,Stone,68.00,true,shopify,continue,800,g,true,manual,
+,lantern-hoodie,,,,,,,LANHOO-STO-XL,,XL,,Stone,68.00,true,shopify,continue,800,g,true,manual,
+Summit Zip Hoodie,summit-zip-hoodie,Invented sample product for StockDesk testing.,StockDesk Sample,Hoodies,stockdesk-sample,true,active,SUMZIPHOO-RUS-S,Size,S,Color,Rust,74.00,true,shopify,deny,850,g,true,manual,false
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-RUS-M,,M,,Rust,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-RUS-L,,L,,Rust,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-RUS-XL,,XL,,Rust,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-CHA-S,,S,,Charcoal,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-CHA-M,,M,,Charcoal,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-CHA-L,,L,,Charcoal,74.00,true,shopify,deny,850,g,true,manual,
+,summit-zip-hoodie,,,,,,,SUMZIPHOO-CHA-XL,,XL,,Charcoal,74.00,true,shopify,deny,850,g,true,manual,
+Drift Sweatshirt,drift-sweatshirt,Invented sample product for StockDesk testing.,StockDesk Sample,Hoodies,stockdesk-sample,true,active,DRISWE-BLA-S,Size,S,Color,Black,58.00,true,shopify,deny,600,g,true,manual,false
+,drift-sweatshirt,,,,,,,DRISWE-BLA-M,,M,,Black,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-BLA-L,,L,,Black,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-BLA-XL,,XL,,Black,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-SAN-S,,S,,Sand,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-SAN-M,,M,,Sand,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-SAN-L,,L,,Sand,58.00,true,shopify,deny,600,g,true,manual,
+,drift-sweatshirt,,,,,,,DRISWE-SAN-XL,,XL,,Sand,58.00,true,shopify,deny,600,g,true,manual,
+Meadow Cardigan,meadow-cardigan,Invented sample product for StockDesk testing.,StockDesk Sample,Knitwear,stockdesk-sample,true,active,MEACAR-NAV-S,Size,S,Color,Navy,82.00,true,shopify,deny,100,g,true,manual,false
+,meadow-cardigan,,,,,,,MEACAR-NAV-M,,M,,Navy,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-NAV-L,,L,,Navy,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-NAV-XL,,XL,,Navy,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-WHI-S,,S,,White,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-WHI-M,,M,,White,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-WHI-L,,L,,White,82.00,true,shopify,deny,100,g,true,manual,
+,meadow-cardigan,,,,,,,MEACAR-WHI-XL,,XL,,White,82.00,true,shopify,deny,100,g,true,manual,
+Quarry Sweater,quarry-sweater,Invented sample product for StockDesk testing.,StockDesk Sample,Knitwear,stockdesk-sample,true,active,QUASWE-OLI-S,Size,S,Color,Olive,88.00,true,shopify,deny,250,g,true,manual,false
+,quarry-sweater,,,,,,,QUASWE-OLI-M,,M,,Olive,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-OLI-L,,L,,Olive,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-OLI-XL,,XL,,Olive,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-STO-S,,S,,Stone,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-STO-M,,M,,Stone,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-STO-L,,L,,Stone,88.00,true,shopify,deny,250,g,true,manual,
+,quarry-sweater,,,,,,,QUASWE-STO-XL,,XL,,Stone,88.00,true,shopify,deny,250,g,true,manual,
+Trail Shorts,trail-shorts,Invented sample product for StockDesk testing.,StockDesk Sample,Bottoms,stockdesk-sample,true,active,TRASHO-RUS-S,Size,S,Color,Rust,42.00,true,shopify,deny,100,g,true,manual,false
+,trail-shorts,,,,,,,TRASHO-RUS-M,,M,,Rust,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-RUS-L,,L,,Rust,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-RUS-XL,,XL,,Rust,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-CHA-S,,S,,Charcoal,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-CHA-M,,M,,Charcoal,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-CHA-L,,L,,Charcoal,42.00,true,shopify,deny,100,g,true,manual,
+,trail-shorts,,,,,,,TRASHO-CHA-XL,,XL,,Charcoal,42.00,true,shopify,deny,100,g,true,manual,
+Canal Chinos,canal-chinos,Invented sample product for StockDesk testing.,StockDesk Sample,Bottoms,stockdesk-sample,true,active,CANCHI-BLA-S,Size,S,Color,Black,64.00,true,shopify,deny,350,g,true,manual,false
+,canal-chinos,,,,,,,CANCHI-BLA-M,,M,,Black,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-BLA-L,,L,,Black,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-BLA-XL,,XL,,Black,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-SAN-S,,S,,Sand,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-SAN-M,,M,,Sand,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-SAN-L,,L,,Sand,64.00,true,shopify,deny,350,g,true,manual,
+,canal-chinos,,,,,,,CANCHI-SAN-XL,,XL,,Sand,64.00,true,shopify,deny,350,g,true,manual,
+Mill Joggers,mill-joggers,Invented sample product for StockDesk testing.,StockDesk Sample,Bottoms,stockdesk-sample,true,active,MILJOG-NAV-S,Size,S,Color,Navy,56.00,true,shopify,deny,850,g,true,manual,false
+,mill-joggers,,,,,,,MILJOG-NAV-M,,M,,Navy,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-NAV-L,,L,,Navy,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-NAV-XL,,XL,,Navy,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-WHI-S,,S,,White,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-WHI-M,,M,,White,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-WHI-L,,L,,White,56.00,true,shopify,deny,850,g,true,manual,
+,mill-joggers,,,,,,,MILJOG-WHI-XL,,XL,,White,56.00,true,shopify,deny,850,g,true,manual,
+Breaker Jacket,breaker-jacket,Invented sample product for StockDesk testing.,StockDesk Sample,Outerwear,stockdesk-sample,true,active,BREJAC-OLI-S,Size,S,Color,Olive,128.00,true,shopify,deny,600,g,true,manual,false
+,breaker-jacket,,,,,,,BREJAC-OLI-M,,M,,Olive,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-OLI-L,,L,,Olive,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-OLI-XL,,XL,,Olive,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-STO-S,,S,,Stone,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-STO-M,,M,,Stone,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-STO-L,,L,,Stone,128.00,true,shopify,deny,600,g,true,manual,
+,breaker-jacket,,,,,,,BREJAC-STO-XL,,XL,,Stone,128.00,true,shopify,deny,600,g,true,manual,
+Northway Vest,northway-vest,Invented sample product for StockDesk testing.,StockDesk Sample,Outerwear,stockdesk-sample,true,active,NORVES-RUS-S,Size,S,Color,Rust,96.00,true,shopify,deny,300,g,true,manual,false
+,northway-vest,,,,,,,NORVES-RUS-M,,M,,Rust,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-RUS-L,,L,,Rust,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-RUS-XL,,XL,,Rust,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-CHA-S,,S,,Charcoal,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-CHA-M,,M,,Charcoal,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-CHA-L,,L,,Charcoal,96.00,true,shopify,deny,300,g,true,manual,
+,northway-vest,,,,,,,NORVES-CHA-XL,,XL,,Charcoal,96.00,true,shopify,deny,300,g,true,manual,
+Field Cap,field-cap,Invented sample product for StockDesk testing.,StockDesk Sample,Hats,stockdesk-sample,true,active,FIECAP-BLA,Color,Black,,,28.00,true,shopify,deny,650,g,true,manual,false
+,field-cap,,,,,,,FIECAP-OLI,,Olive,,,28.00,true,shopify,deny,650,g,true,manual,
+,field-cap,,,,,,,FIECAP-CLA,,Clay,,,28.00,true,shopify,deny,650,g,true,manual,
+Dockside Beanie,dockside-beanie,Invented sample product for StockDesk testing.,StockDesk Sample,Hats,stockdesk-sample,true,active,DOCBEA-BLA,Color,Black,,,24.00,true,shopify,deny,300,g,true,manual,false
+,dockside-beanie,,,,,,,DOCBEA-OLI,,Olive,,,24.00,true,shopify,deny,300,g,true,manual,
+,dockside-beanie,,,,,,,DOCBEA-CLA,,Clay,,,24.00,true,shopify,deny,300,g,true,manual,
+Market Tote,market-tote,Invented sample product for StockDesk testing.,StockDesk Sample,Bags,stockdesk-sample,true,active,MARTOT-BLA,Color,Black,,,34.00,true,shopify,deny,250,g,true,manual,false
+,market-tote,,,,,,,MARTOT-OLI,,Olive,,,34.00,true,shopify,deny,250,g,true,manual,
+,market-tote,,,,,,,MARTOT-CLA,,Clay,,,34.00,true,shopify,deny,250,g,true,manual,
+Weekend Duffel,weekend-duffel,Invented sample product for StockDesk testing.,StockDesk Sample,Bags,stockdesk-sample,true,active,WEEDUF-BLA,Color,Black,,,98.00,true,shopify,deny,300,g,true,manual,false
+,weekend-duffel,,,,,,,WEEDUF-OLI,,Olive,,,98.00,true,shopify,deny,300,g,true,manual,
+,weekend-duffel,,,,,,,WEEDUF-CLA,,Clay,,,98.00,true,shopify,deny,300,g,true,manual,
+Studio Backpack,studio-backpack,Invented sample product for StockDesk testing.,StockDesk Sample,Bags,stockdesk-sample,true,active,STUBAC-BLA,Color,Black,,,86.00,true,shopify,deny,450,g,true,manual,false
+,studio-backpack,,,,,,,STUBAC-OLI,,Olive,,,86.00,true,shopify,deny,450,g,true,manual,
+,studio-backpack,,,,,,,STUBAC-CLA,,Clay,,,86.00,true,shopify,deny,450,g,true,manual,
+Crew Socks,crew-socks,Invented sample product for StockDesk testing.,StockDesk Sample,Socks,stockdesk-sample,true,active,CRESOC-BLA,Color,Black,,,12.00,true,shopify,deny,850,g,true,manual,false
+,crew-socks,,,,,,,CRESOC-OLI,,Olive,,,12.00,true,shopify,deny,850,g,true,manual,
+,crew-socks,,,,,,,CRESOC-CLA,,Clay,,,12.00,true,shopify,deny,850,g,true,manual,
+Hiking Socks,hiking-socks,Invented sample product for StockDesk testing.,StockDesk Sample,Socks,stockdesk-sample,true,active,HIKSOC-BLA,Color,Black,,,16.00,true,shopify,deny,900,g,true,manual,false
+,hiking-socks,,,,,,,HIKSOC-OLI,,Olive,,,16.00,true,shopify,deny,900,g,true,manual,
+,hiking-socks,,,,,,,HIKSOC-CLA,,Clay,,,16.00,true,shopify,deny,900,g,true,manual,
+Canvas Belt,canvas-belt,Invented sample product for StockDesk testing.,StockDesk Sample,Belts,stockdesk-sample,true,active,CANBEL-BLA,Color,Black,,,30.00,true,shopify,deny,600,g,true,manual,false
+,canvas-belt,,,,,,,CANBEL-OLI,,Olive,,,30.00,true,shopify,deny,600,g,true,manual,
+,canvas-belt,,,,,,,CANBEL-CLA,,Clay,,,30.00,true,shopify,deny,600,g,true,manual,
+Wool Scarf,wool-scarf,Invented sample product for StockDesk testing.,StockDesk Sample,Scarves,stockdesk-sample,true,active,WOOSCA-BLA,Color,Black,,,44.00,true,shopify,deny,900,g,true,manual,false
+,wool-scarf,,,,,,,WOOSCA-OLI,,Olive,,,44.00,true,shopify,deny,900,g,true,manual,
+,wool-scarf,,,,,,,WOOSCA-CLA,,Clay,,,44.00,true,shopify,deny,900,g,true,manual,
+Bandana,bandana,Invented sample product for StockDesk testing.,StockDesk Sample,Scarves,stockdesk-sample,true,active,BAN-BLA,Color,Black,,,14.00,true,shopify,deny,300,g,true,manual,false
+,bandana,,,,,,,BAN-OLI,,Olive,,,14.00,true,shopify,deny,300,g,true,manual,
+,bandana,,,,,,,BAN-CLA,,Clay,,,14.00,true,shopify,deny,300,g,true,manual,
+Touchscreen Gloves,touchscreen-gloves,Invented sample product for StockDesk testing.,StockDesk Sample,Gloves,stockdesk-sample,true,active,TOUGLO-BLA,Color,Black,,,32.00,true,shopify,deny,800,g,true,manual,false
+,touchscreen-gloves,,,,,,,TOUGLO-OLI,,Olive,,,32.00,true,shopify,deny,800,g,true,manual,
+,touchscreen-gloves,,,,,,,TOUGLO-CLA,,Clay,,,32.00,true,shopify,deny,800,g,true,manual,
+Card Holder,card-holder,Invented sample product for StockDesk testing.,StockDesk Sample,Wallets,stockdesk-sample,true,active,CARHOL-BLA,Color,Black,,,36.00,true,shopify,deny,150,g,true,manual,false
+,card-holder,,,,,,,CARHOL-OLI,,Olive,,,36.00,true,shopify,deny,150,g,true,manual,
+,card-holder,,,,,,,CARHOL-CLA,,Clay,,,36.00,true,shopify,deny,150,g,true,manual,
+Travel Wallet,travel-wallet,Invented sample product for StockDesk testing.,StockDesk Sample,Wallets,stockdesk-sample,true,active,TRAWAL-BLA,Color,Black,,,58.00,true,shopify,deny,700,g,true,manual,false
+,travel-wallet,,,,,,,TRAWAL-OLI,,Olive,,,58.00,true,shopify,deny,700,g,true,manual,
+,travel-wallet,,,,,,,TRAWAL-CLA,,Clay,,,58.00,true,shopify,deny,700,g,true,manual,
+Key Clip,key-clip,Invented sample product for StockDesk testing.,StockDesk Sample,Small Goods,stockdesk-sample,true,active,KEYCLI-BLA,Color,Black,,,15.00,true,shopify,deny,500,g,true,manual,false
+,key-clip,,,,,,,KEYCLI-OLI,,Olive,,,15.00,true,shopify,deny,500,g,true,manual,
+,key-clip,,,,,,,KEYCLI-CLA,,Clay,,,15.00,true,shopify,deny,500,g,true,manual,
+Phone Sleeve,phone-sleeve,Invented sample product for StockDesk testing.,StockDesk Sample,Small Goods,stockdesk-sample,true,active,PHOSLE-BLA,Color,Black,,,26.00,true,shopify,deny,150,g,true,manual,false
+,phone-sleeve,,,,,,,PHOSLE-OLI,,Olive,,,26.00,true,shopify,deny,150,g,true,manual,
+,phone-sleeve,,,,,,,PHOSLE-CLA,,Clay,,,26.00,true,shopify,deny,150,g,true,manual,
+Laptop Sleeve,laptop-sleeve,Invented sample product for StockDesk testing.,StockDesk Sample,Small Goods,stockdesk-sample,true,active,LAPSLE-BLA,Color,Black,,,48.00,true,shopify,deny,250,g,true,manual,false
+,laptop-sleeve,,,,,,,LAPSLE-OLI,,Olive,,,48.00,true,shopify,deny,250,g,true,manual,
+,laptop-sleeve,,,,,,,LAPSLE-CLA,,Clay,,,48.00,true,shopify,deny,250,g,true,manual,
+Umbrella,umbrella,Invented sample product for StockDesk testing.,StockDesk Sample,Small Goods,stockdesk-sample,true,active,UMB-BLA,Color,Black,,,40.00,true,shopify,deny,150,g,true,manual,false
+,umbrella,,,,,,,UMB-OLI,,Olive,,,40.00,true,shopify,deny,150,g,true,manual,
+,umbrella,,,,,,,UMB-CLA,,Clay,,,40.00,true,shopify,deny,150,g,true,manual,
+Water Bottle,water-bottle,Invented sample product for StockDesk testing.,StockDesk Sample,Drinkware,stockdesk-sample,true,active,WATBOT-BLA,Color,Black,,,29.00,true,shopify,deny,350,g,true,manual,false
+,water-bottle,,,,,,,WATBOT-OLI,,Olive,,,29.00,true,shopify,deny,350,g,true,manual,
+,water-bottle,,,,,,,WATBOT-CLA,,Clay,,,29.00,true,shopify,deny,350,g,true,manual,
+Travel Mug,travel-mug,Invented sample product for StockDesk testing.,StockDesk Sample,Drinkware,stockdesk-sample,true,active,TRAMUG-BLA,Color,Black,,,31.00,true,shopify,deny,750,g,true,manual,false
+,travel-mug,,,,,,,TRAMUG-OLI,,Olive,,,31.00,true,shopify,deny,750,g,true,manual,
+,travel-mug,,,,,,,TRAMUG-CLA,,Clay,,,31.00,true,shopify,deny,750,g,true,manual,
+Picnic Blanket,picnic-blanket,Invented sample product for StockDesk testing.,StockDesk Sample,Home,stockdesk-sample,true,active,PICBLA-BLA,Color,Black,,,66.00,true,shopify,deny,200,g,true,manual,false
+,picnic-blanket,,,,,,,PICBLA-OLI,,Olive,,,66.00,true,shopify,deny,200,g,true,manual,
+,picnic-blanket,,,,,,,PICBLA-CLA,,Clay,,,66.00,true,shopify,deny,200,g,true,manual,
+"Soy Candle, Cedar",soy-candle-cedar,Invented sample product for StockDesk testing.,StockDesk Sample,Home,stockdesk-sample,true,active,SOYCANCED,Title,Default Title,,,22.00,true,shopify,deny,600,g,true,manual,false
+"Soy Candle, Citrus",soy-candle-citrus,Invented sample product for StockDesk testing.,StockDesk Sample,Home,stockdesk-sample,true,active,SOYCANCED,Title,Default Title,,,22.00,true,shopify,deny,300,g,true,manual,false
+Enamel Pin Set,enamel-pin-set,Invented sample product for StockDesk testing.,StockDesk Sample,Small Goods,stockdesk-sample,true,active,ENAPINSET,Title,Default Title,,,12.00,true,shopify,deny,900,g,true,manual,false
+"Notebook 8"" Ruled",notebook-8-ruled,Invented sample product for StockDesk testing.,StockDesk Sample,Stationery,stockdesk-sample,true,active,NOT8RUL,Title,Default Title,,,14.00,true,shopify,deny,350,g,true,manual,false
+Brass Pen,brass-pen,Invented sample product for StockDesk testing.,StockDesk Sample,Stationery,stockdesk-sample,true,active,BRAPEN,Title,Default Title,,,36.00,true,shopify,deny,450,g,true,manual,false
+Desk Calendar,desk-calendar,Invented sample product for StockDesk testing.,StockDesk Sample,Stationery,stockdesk-sample,true,active,DESCAL,Title,Default Title,,,18.00,true,shopify,deny,850,g,true,manual,false
+Shoe Care Kit,shoe-care-kit,Invented sample product for StockDesk testing.,StockDesk Sample,Care,stockdesk-sample,true,active,SHOCARKIT,Title,Default Title,,,27.00,true,shopify,deny,700,g,true,manual,false
+Fabric Brush,fabric-brush,Invented sample product for StockDesk testing.,StockDesk Sample,Care,stockdesk-sample,true,active,FABBRU,Title,Default Title,,,19.00,true,shopify,deny,600,g,true,manual,false
+Cedar Blocks,cedar-blocks,Invented sample product for StockDesk testing.,StockDesk Sample,Care,stockdesk-sample,true,active,CEDBLO,Title,Default Title,,,11.00,true,shopify,deny,150,g,true,manual,false
+Sticker Pack,sticker-pack,Invented sample product for StockDesk testing.,StockDesk Sample,Stationery,stockdesk-sample,true,active,STIPAC,Title,Default Title,,,6.00,true,shopify,deny,400,g,true,manual,false
+Gift Wrapping,gift-wrapping,Invented sample product for StockDesk testing.,StockDesk Sample,Services,stockdesk-sample,true,active,GIFWRA,Title,Default Title,,,5.00,true,,deny,0,g,false,manual,false
+Hem Alteration,hem-alteration,Invented sample product for StockDesk testing.,StockDesk Sample,Services,stockdesk-sample,true,active,HEMALT,Title,Default Title,,,15.00,true,,deny,0,g,false,manual,false

@@ -1,0 +1,397 @@
+Handle,Title,Option1 Name,Option1 Value,Option2 Name,Option2 Value,Option3 Name,Option3 Value,SKU,Location,On hand (current),On hand (new)
+harbor-tee,Harbor Tee,Size,S,Color,Black,,,HARTEE-BLA-S,Main warehouse,,40
+harbor-tee,Harbor Tee,Size,S,Color,Black,,,HARTEE-BLA-S,Shop floor,,23
+harbor-tee,Harbor Tee,Size,M,Color,Black,,,HARTEE-BLA-M,Main warehouse,,106
+harbor-tee,Harbor Tee,Size,M,Color,Black,,,HARTEE-BLA-M,Shop floor,,11
+harbor-tee,Harbor Tee,Size,L,Color,Black,,,HARTEE-BLA-L,Main warehouse,,169
+harbor-tee,Harbor Tee,Size,L,Color,Black,,,HARTEE-BLA-L,Shop floor,,22
+harbor-tee,Harbor Tee,Size,XL,Color,Black,,,HARTEE-BLA-XL,Main warehouse,,120
+harbor-tee,Harbor Tee,Size,XL,Color,Black,,,HARTEE-BLA-XL,Shop floor,,9
+harbor-tee,Harbor Tee,Size,S,Color,Sand,,,HARTEE-SAN-S,Main warehouse,,143
+harbor-tee,Harbor Tee,Size,S,Color,Sand,,,HARTEE-SAN-S,Shop floor,,12
+harbor-tee,Harbor Tee,Size,M,Color,Sand,,,HARTEE-SAN-M,Main warehouse,,17
+harbor-tee,Harbor Tee,Size,M,Color,Sand,,,HARTEE-SAN-M,Shop floor,,9
+harbor-tee,Harbor Tee,Size,L,Color,Sand,,,HARTEE-SAN-L,Main warehouse,,26
+harbor-tee,Harbor Tee,Size,L,Color,Sand,,,HARTEE-SAN-L,Shop floor,,13
+harbor-tee,Harbor Tee,Size,XL,Color,Sand,,,HARTEE-SAN-XL,Main warehouse,,174
+harbor-tee,Harbor Tee,Size,XL,Color,Sand,,,HARTEE-SAN-XL,Shop floor,,22
+ridge-tee,Ridge Tee,Size,S,Color,Navy,,,RIDTEE-NAV-S,Main warehouse,,3
+ridge-tee,Ridge Tee,Size,S,Color,Navy,,,RIDTEE-NAV-S,Shop floor,,1
+ridge-tee,Ridge Tee,Size,M,Color,Navy,,,RIDTEE-NAV-M,Main warehouse,,118
+ridge-tee,Ridge Tee,Size,M,Color,Navy,,,RIDTEE-NAV-M,Shop floor,,24
+ridge-tee,Ridge Tee,Size,L,Color,Navy,,,RIDTEE-NAV-L,Main warehouse,,127
+ridge-tee,Ridge Tee,Size,L,Color,Navy,,,RIDTEE-NAV-L,Shop floor,,22
+ridge-tee,Ridge Tee,Size,XL,Color,Navy,,,RIDTEE-NAV-XL,Main warehouse,,77
+ridge-tee,Ridge Tee,Size,XL,Color,Navy,,,RIDTEE-NAV-XL,Shop floor,,7
+ridge-tee,Ridge Tee,Size,S,Color,White,,,RIDTEE-WHI-S,Main warehouse,,118
+ridge-tee,Ridge Tee,Size,S,Color,White,,,RIDTEE-WHI-S,Shop floor,,22
+ridge-tee,Ridge Tee,Size,M,Color,White,,,RIDTEE-WHI-M,Main warehouse,,25
+ridge-tee,Ridge Tee,Size,M,Color,White,,,RIDTEE-WHI-M,Shop floor,,26
+ridge-tee,Ridge Tee,Size,L,Color,White,,,RIDTEE-WHI-L,Main warehouse,,57
+ridge-tee,Ridge Tee,Size,L,Color,White,,,RIDTEE-WHI-L,Shop floor,,26
+ridge-tee,Ridge Tee,Size,XL,Color,White,,,RIDTEE-WHI-XL,Main warehouse,,110
+ridge-tee,Ridge Tee,Size,XL,Color,White,,,RIDTEE-WHI-XL,Shop floor,,22
+cedar-long-sleeve,Cedar Long Sleeve,Size,S,Color,Olive,,,CEDLONSLE-OLI-S,Main warehouse,,56
+cedar-long-sleeve,Cedar Long Sleeve,Size,S,Color,Olive,,,CEDLONSLE-OLI-S,Shop floor,,14
+cedar-long-sleeve,Cedar Long Sleeve,Size,M,Color,Olive,,,CEDLONSLE-OLI-M,Main warehouse,,1
+cedar-long-sleeve,Cedar Long Sleeve,Size,M,Color,Olive,,,CEDLONSLE-OLI-M,Shop floor,,5
+cedar-long-sleeve,Cedar Long Sleeve,Size,L,Color,Olive,,,CEDLONSLE-OLI-L,Main warehouse,,81
+cedar-long-sleeve,Cedar Long Sleeve,Size,L,Color,Olive,,,CEDLONSLE-OLI-L,Shop floor,,19
+cedar-long-sleeve,Cedar Long Sleeve,Size,XL,Color,Olive,,,CEDLONSLE-OLI-XL,Main warehouse,,55
+cedar-long-sleeve,Cedar Long Sleeve,Size,XL,Color,Olive,,,CEDLONSLE-OLI-XL,Shop floor,,13
+cedar-long-sleeve,Cedar Long Sleeve,Size,S,Color,Stone,,,CEDLONSLE-STO-S,Main warehouse,,118
+cedar-long-sleeve,Cedar Long Sleeve,Size,S,Color,Stone,,,CEDLONSLE-STO-S,Shop floor,,29
+cedar-long-sleeve,Cedar Long Sleeve,Size,M,Color,Stone,,,CEDLONSLE-STO-M,Main warehouse,,45
+cedar-long-sleeve,Cedar Long Sleeve,Size,M,Color,Stone,,,CEDLONSLE-STO-M,Shop floor,,28
+cedar-long-sleeve,Cedar Long Sleeve,Size,L,Color,Stone,,,CEDLONSLE-STO-L,Main warehouse,,35
+cedar-long-sleeve,Cedar Long Sleeve,Size,L,Color,Stone,,,CEDLONSLE-STO-L,Shop floor,,7
+cedar-long-sleeve,Cedar Long Sleeve,Size,XL,Color,Stone,,,CEDLONSLE-STO-XL,Main warehouse,,118
+cedar-long-sleeve,Cedar Long Sleeve,Size,XL,Color,Stone,,,CEDLONSLE-STO-XL,Shop floor,,24
+coastline-polo,Coastline Polo,Size,S,Color,Rust,,,COAPOL-RUS-S,Main warehouse,,0
+coastline-polo,Coastline Polo,Size,S,Color,Rust,,,COAPOL-RUS-S,Shop floor,,0
+coastline-polo,Coastline Polo,Size,M,Color,Rust,,,COAPOL-RUS-M,Main warehouse,,133
+coastline-polo,Coastline Polo,Size,M,Color,Rust,,,COAPOL-RUS-M,Shop floor,,19
+coastline-polo,Coastline Polo,Size,L,Color,Rust,,,COAPOL-RUS-L,Main warehouse,,1
+coastline-polo,Coastline Polo,Size,L,Color,Rust,,,COAPOL-RUS-L,Shop floor,,2
+coastline-polo,Coastline Polo,Size,XL,Color,Rust,,,COAPOL-RUS-XL,Main warehouse,,118
+coastline-polo,Coastline Polo,Size,XL,Color,Rust,,,COAPOL-RUS-XL,Shop floor,,15
+coastline-polo,Coastline Polo,Size,S,Color,Charcoal,,,COAPOL-CHA-S,Main warehouse,,141
+coastline-polo,Coastline Polo,Size,S,Color,Charcoal,,,COAPOL-CHA-S,Shop floor,,15
+coastline-polo,Coastline Polo,Size,M,Color,Charcoal,,,COAPOL-CHA-M,Main warehouse,,138
+coastline-polo,Coastline Polo,Size,M,Color,Charcoal,,,COAPOL-CHA-M,Shop floor,,29
+coastline-polo,Coastline Polo,Size,L,Color,Charcoal,,,COAPOL-CHA-L,Main warehouse,,10
+coastline-polo,Coastline Polo,Size,L,Color,Charcoal,,,COAPOL-CHA-L,Shop floor,,12
+coastline-polo,Coastline Polo,Size,XL,Color,Charcoal,,,COAPOL-CHA-XL,Main warehouse,,110
+coastline-polo,Coastline Polo,Size,XL,Color,Charcoal,,,COAPOL-CHA-XL,Shop floor,,9
+willow-oxford-shirt,Willow Oxford Shirt,Size,S,Color,Black,,,WILOXFSHI-BLA-S,Main warehouse,,40
+willow-oxford-shirt,Willow Oxford Shirt,Size,S,Color,Black,,,WILOXFSHI-BLA-S,Shop floor,,29
+willow-oxford-shirt,Willow Oxford Shirt,Size,M,Color,Black,,,WILOXFSHI-BLA-M,Main warehouse,,11
+willow-oxford-shirt,Willow Oxford Shirt,Size,M,Color,Black,,,WILOXFSHI-BLA-M,Shop floor,,26
+willow-oxford-shirt,Willow Oxford Shirt,Size,L,Color,Black,,,WILOXFSHI-BLA-L,Main warehouse,,155
+willow-oxford-shirt,Willow Oxford Shirt,Size,L,Color,Black,,,WILOXFSHI-BLA-L,Shop floor,,23
+willow-oxford-shirt,Willow Oxford Shirt,Size,XL,Color,Black,,,WILOXFSHI-BLA-XL,Main warehouse,,2
+willow-oxford-shirt,Willow Oxford Shirt,Size,XL,Color,Black,,,WILOXFSHI-BLA-XL,Shop floor,,3
+willow-oxford-shirt,Willow Oxford Shirt,Size,S,Color,Sand,,,WILOXFSHI-SAN-S,Main warehouse,,8
+willow-oxford-shirt,Willow Oxford Shirt,Size,S,Color,Sand,,,WILOXFSHI-SAN-S,Shop floor,,27
+willow-oxford-shirt,Willow Oxford Shirt,Size,M,Color,Sand,,,WILOXFSHI-SAN-M,Main warehouse,,75
+willow-oxford-shirt,Willow Oxford Shirt,Size,M,Color,Sand,,,WILOXFSHI-SAN-M,Shop floor,,23
+willow-oxford-shirt,Willow Oxford Shirt,Size,L,Color,Sand,,,WILOXFSHI-SAN-L,Main warehouse,,176
+willow-oxford-shirt,Willow Oxford Shirt,Size,L,Color,Sand,,,WILOXFSHI-SAN-L,Shop floor,,11
+willow-oxford-shirt,Willow Oxford Shirt,Size,XL,Color,Sand,,,WILOXFSHI-SAN-XL,Main warehouse,,125
+willow-oxford-shirt,Willow Oxford Shirt,Size,XL,Color,Sand,,,WILOXFSHI-SAN-XL,Shop floor,,6
+foundry-work-shirt,Foundry Work Shirt,Size,S,Color,Navy,,,FOUWORSHI-NAV-S,Main warehouse,,120
+foundry-work-shirt,Foundry Work Shirt,Size,S,Color,Navy,,,FOUWORSHI-NAV-S,Shop floor,,26
+foundry-work-shirt,Foundry Work Shirt,Size,M,Color,Navy,,,FOUWORSHI-NAV-M,Main warehouse,,41
+foundry-work-shirt,Foundry Work Shirt,Size,M,Color,Navy,,,FOUWORSHI-NAV-M,Shop floor,,17
+foundry-work-shirt,Foundry Work Shirt,Size,L,Color,Navy,,,FOUWORSHI-NAV-L,Main warehouse,,82
+foundry-work-shirt,Foundry Work Shirt,Size,L,Color,Navy,,,FOUWORSHI-NAV-L,Shop floor,,14
+foundry-work-shirt,Foundry Work Shirt,Size,XL,Color,Navy,,,FOUWORSHI-NAV-XL,Main warehouse,,92
+foundry-work-shirt,Foundry Work Shirt,Size,XL,Color,Navy,,,FOUWORSHI-NAV-XL,Shop floor,,18
+foundry-work-shirt,Foundry Work Shirt,Size,S,Color,White,,,FOUWORSHI-WHI-S,Main warehouse,,5
+foundry-work-shirt,Foundry Work Shirt,Size,S,Color,White,,,FOUWORSHI-WHI-S,Shop floor,,3
+foundry-work-shirt,Foundry Work Shirt,Size,M,Color,White,,,FOUWORSHI-WHI-M,Main warehouse,,18
+foundry-work-shirt,Foundry Work Shirt,Size,M,Color,White,,,FOUWORSHI-WHI-M,Shop floor,,16
+foundry-work-shirt,Foundry Work Shirt,Size,L,Color,White,,,FOUWORSHI-WHI-L,Main warehouse,,158
+foundry-work-shirt,Foundry Work Shirt,Size,L,Color,White,,,FOUWORSHI-WHI-L,Shop floor,,24
+foundry-work-shirt,Foundry Work Shirt,Size,XL,Color,White,,,FOUWORSHI-WHI-XL,Main warehouse,,61
+foundry-work-shirt,Foundry Work Shirt,Size,XL,Color,White,,,FOUWORSHI-WHI-XL,Shop floor,,29
+lantern-hoodie,Lantern Hoodie,Size,S,Color,Olive,,,LANHOO-OLI-S,Main warehouse,,128
+lantern-hoodie,Lantern Hoodie,Size,S,Color,Olive,,,LANHOO-OLI-S,Shop floor,,10
+lantern-hoodie,Lantern Hoodie,Size,M,Color,Olive,,,LANHOO-OLI-M,Main warehouse,,0
+lantern-hoodie,Lantern Hoodie,Size,M,Color,Olive,,,LANHOO-OLI-M,Shop floor,,0
+lantern-hoodie,Lantern Hoodie,Size,L,Color,Olive,,,LANHOO-OLI-L,Main warehouse,,49
+lantern-hoodie,Lantern Hoodie,Size,L,Color,Olive,,,LANHOO-OLI-L,Shop floor,,28
+lantern-hoodie,Lantern Hoodie,Size,XL,Color,Olive,,,LANHOO-OLI-XL,Main warehouse,,147
+lantern-hoodie,Lantern Hoodie,Size,XL,Color,Olive,,,LANHOO-OLI-XL,Shop floor,,30
+lantern-hoodie,Lantern Hoodie,Size,S,Color,Stone,,,LANHOO-STO-S,Main warehouse,,171
+lantern-hoodie,Lantern Hoodie,Size,S,Color,Stone,,,LANHOO-STO-S,Shop floor,,24
+lantern-hoodie,Lantern Hoodie,Size,M,Color,Stone,,,LANHOO-STO-M,Main warehouse,,1
+lantern-hoodie,Lantern Hoodie,Size,M,Color,Stone,,,LANHOO-STO-M,Shop floor,,5
+lantern-hoodie,Lantern Hoodie,Size,L,Color,Stone,,,LANHOO-STO-L,Main warehouse,,131
+lantern-hoodie,Lantern Hoodie,Size,L,Color,Stone,,,LANHOO-STO-L,Shop floor,,12
+lantern-hoodie,Lantern Hoodie,Size,XL,Color,Stone,,,LANHOO-STO-XL,Main warehouse,,113
+lantern-hoodie,Lantern Hoodie,Size,XL,Color,Stone,,,LANHOO-STO-XL,Shop floor,,8
+summit-zip-hoodie,Summit Zip Hoodie,Size,S,Color,Rust,,,SUMZIPHOO-RUS-S,Main warehouse,,171
+summit-zip-hoodie,Summit Zip Hoodie,Size,S,Color,Rust,,,SUMZIPHOO-RUS-S,Shop floor,,11
+summit-zip-hoodie,Summit Zip Hoodie,Size,M,Color,Rust,,,SUMZIPHOO-RUS-M,Main warehouse,,128
+summit-zip-hoodie,Summit Zip Hoodie,Size,M,Color,Rust,,,SUMZIPHOO-RUS-M,Shop floor,,8
+summit-zip-hoodie,Summit Zip Hoodie,Size,L,Color,Rust,,,SUMZIPHOO-RUS-L,Main warehouse,,128
+summit-zip-hoodie,Summit Zip Hoodie,Size,L,Color,Rust,,,SUMZIPHOO-RUS-L,Shop floor,,13
+summit-zip-hoodie,Summit Zip Hoodie,Size,XL,Color,Rust,,,SUMZIPHOO-RUS-XL,Main warehouse,,148
+summit-zip-hoodie,Summit Zip Hoodie,Size,XL,Color,Rust,,,SUMZIPHOO-RUS-XL,Shop floor,,28
+summit-zip-hoodie,Summit Zip Hoodie,Size,S,Color,Charcoal,,,SUMZIPHOO-CHA-S,Main warehouse,,162
+summit-zip-hoodie,Summit Zip Hoodie,Size,S,Color,Charcoal,,,SUMZIPHOO-CHA-S,Shop floor,,20
+summit-zip-hoodie,Summit Zip Hoodie,Size,M,Color,Charcoal,,,SUMZIPHOO-CHA-M,Main warehouse,,118
+summit-zip-hoodie,Summit Zip Hoodie,Size,M,Color,Charcoal,,,SUMZIPHOO-CHA-M,Shop floor,,12
+summit-zip-hoodie,Summit Zip Hoodie,Size,L,Color,Charcoal,,,SUMZIPHOO-CHA-L,Main warehouse,,2
+summit-zip-hoodie,Summit Zip Hoodie,Size,L,Color,Charcoal,,,SUMZIPHOO-CHA-L,Shop floor,,4
+summit-zip-hoodie,Summit Zip Hoodie,Size,XL,Color,Charcoal,,,SUMZIPHOO-CHA-XL,Main warehouse,,31
+summit-zip-hoodie,Summit Zip Hoodie,Size,XL,Color,Charcoal,,,SUMZIPHOO-CHA-XL,Shop floor,,10
+drift-sweatshirt,Drift Sweatshirt,Size,S,Color,Black,,,DRISWE-BLA-S,Main warehouse,,110
+drift-sweatshirt,Drift Sweatshirt,Size,S,Color,Black,,,DRISWE-BLA-S,Shop floor,,19
+drift-sweatshirt,Drift Sweatshirt,Size,M,Color,Black,,,DRISWE-BLA-M,Main warehouse,,101
+drift-sweatshirt,Drift Sweatshirt,Size,M,Color,Black,,,DRISWE-BLA-M,Shop floor,,27
+drift-sweatshirt,Drift Sweatshirt,Size,L,Color,Black,,,DRISWE-BLA-L,Main warehouse,,138
+drift-sweatshirt,Drift Sweatshirt,Size,L,Color,Black,,,DRISWE-BLA-L,Shop floor,,13
+drift-sweatshirt,Drift Sweatshirt,Size,XL,Color,Black,,,DRISWE-BLA-XL,Main warehouse,,31
+drift-sweatshirt,Drift Sweatshirt,Size,XL,Color,Black,,,DRISWE-BLA-XL,Shop floor,,22
+drift-sweatshirt,Drift Sweatshirt,Size,S,Color,Sand,,,DRISWE-SAN-S,Main warehouse,,83
+drift-sweatshirt,Drift Sweatshirt,Size,S,Color,Sand,,,DRISWE-SAN-S,Shop floor,,26
+drift-sweatshirt,Drift Sweatshirt,Size,M,Color,Sand,,,DRISWE-SAN-M,Main warehouse,,141
+drift-sweatshirt,Drift Sweatshirt,Size,M,Color,Sand,,,DRISWE-SAN-M,Shop floor,,29
+drift-sweatshirt,Drift Sweatshirt,Size,L,Color,Sand,,,DRISWE-SAN-L,Main warehouse,,155
+drift-sweatshirt,Drift Sweatshirt,Size,L,Color,Sand,,,DRISWE-SAN-L,Shop floor,,11
+drift-sweatshirt,Drift Sweatshirt,Size,XL,Color,Sand,,,DRISWE-SAN-XL,Main warehouse,,3
+drift-sweatshirt,Drift Sweatshirt,Size,XL,Color,Sand,,,DRISWE-SAN-XL,Shop floor,,3
+meadow-cardigan,Meadow Cardigan,Size,S,Color,Navy,,,MEACAR-NAV-S,Main warehouse,,164
+meadow-cardigan,Meadow Cardigan,Size,S,Color,Navy,,,MEACAR-NAV-S,Shop floor,,8
+meadow-cardigan,Meadow Cardigan,Size,M,Color,Navy,,,MEACAR-NAV-M,Main warehouse,,111
+meadow-cardigan,Meadow Cardigan,Size,M,Color,Navy,,,MEACAR-NAV-M,Shop floor,,24
+meadow-cardigan,Meadow Cardigan,Size,L,Color,Navy,,,MEACAR-NAV-L,Main warehouse,,0
+meadow-cardigan,Meadow Cardigan,Size,L,Color,Navy,,,MEACAR-NAV-L,Shop floor,,0
+meadow-cardigan,Meadow Cardigan,Size,XL,Color,Navy,,,MEACAR-NAV-XL,Main warehouse,,33
+meadow-cardigan,Meadow Cardigan,Size,XL,Color,Navy,,,MEACAR-NAV-XL,Shop floor,,13
+meadow-cardigan,Meadow Cardigan,Size,S,Color,White,,,MEACAR-WHI-S,Main warehouse,,70
+meadow-cardigan,Meadow Cardigan,Size,S,Color,White,,,MEACAR-WHI-S,Shop floor,,29
+meadow-cardigan,Meadow Cardigan,Size,M,Color,White,,,MEACAR-WHI-M,Main warehouse,,124
+meadow-cardigan,Meadow Cardigan,Size,M,Color,White,,,MEACAR-WHI-M,Shop floor,,21
+meadow-cardigan,Meadow Cardigan,Size,L,Color,White,,,MEACAR-WHI-L,Main warehouse,,60
+meadow-cardigan,Meadow Cardigan,Size,L,Color,White,,,MEACAR-WHI-L,Shop floor,,14
+meadow-cardigan,Meadow Cardigan,Size,XL,Color,White,,,MEACAR-WHI-XL,Main warehouse,,81
+meadow-cardigan,Meadow Cardigan,Size,XL,Color,White,,,MEACAR-WHI-XL,Shop floor,,17
+quarry-sweater,Quarry Sweater,Size,S,Color,Olive,,,QUASWE-OLI-S,Main warehouse,,2
+quarry-sweater,Quarry Sweater,Size,S,Color,Olive,,,QUASWE-OLI-S,Shop floor,,2
+quarry-sweater,Quarry Sweater,Size,M,Color,Olive,,,QUASWE-OLI-M,Main warehouse,,124
+quarry-sweater,Quarry Sweater,Size,M,Color,Olive,,,QUASWE-OLI-M,Shop floor,,25
+quarry-sweater,Quarry Sweater,Size,L,Color,Olive,,,QUASWE-OLI-L,Main warehouse,,28
+quarry-sweater,Quarry Sweater,Size,L,Color,Olive,,,QUASWE-OLI-L,Shop floor,,6
+quarry-sweater,Quarry Sweater,Size,XL,Color,Olive,,,QUASWE-OLI-XL,Main warehouse,,53
+quarry-sweater,Quarry Sweater,Size,XL,Color,Olive,,,QUASWE-OLI-XL,Shop floor,,17
+quarry-sweater,Quarry Sweater,Size,S,Color,Stone,,,QUASWE-STO-S,Main warehouse,,72
+quarry-sweater,Quarry Sweater,Size,S,Color,Stone,,,QUASWE-STO-S,Shop floor,,12
+quarry-sweater,Quarry Sweater,Size,M,Color,Stone,,,QUASWE-STO-M,Main warehouse,,149
+quarry-sweater,Quarry Sweater,Size,M,Color,Stone,,,QUASWE-STO-M,Shop floor,,22
+quarry-sweater,Quarry Sweater,Size,L,Color,Stone,,,QUASWE-STO-L,Main warehouse,,52
+quarry-sweater,Quarry Sweater,Size,L,Color,Stone,,,QUASWE-STO-L,Shop floor,,22
+quarry-sweater,Quarry Sweater,Size,XL,Color,Stone,,,QUASWE-STO-XL,Main warehouse,,49
+quarry-sweater,Quarry Sweater,Size,XL,Color,Stone,,,QUASWE-STO-XL,Shop floor,,6
+trail-shorts,Trail Shorts,Size,S,Color,Rust,,,TRASHO-RUS-S,Main warehouse,,155
+trail-shorts,Trail Shorts,Size,S,Color,Rust,,,TRASHO-RUS-S,Shop floor,,11
+trail-shorts,Trail Shorts,Size,M,Color,Rust,,,TRASHO-RUS-M,Main warehouse,,2
+trail-shorts,Trail Shorts,Size,M,Color,Rust,,,TRASHO-RUS-M,Shop floor,,1
+trail-shorts,Trail Shorts,Size,L,Color,Rust,,,TRASHO-RUS-L,Main warehouse,,39
+trail-shorts,Trail Shorts,Size,L,Color,Rust,,,TRASHO-RUS-L,Shop floor,,19
+trail-shorts,Trail Shorts,Size,XL,Color,Rust,,,TRASHO-RUS-XL,Main warehouse,,144
+trail-shorts,Trail Shorts,Size,XL,Color,Rust,,,TRASHO-RUS-XL,Shop floor,,14
+trail-shorts,Trail Shorts,Size,S,Color,Charcoal,,,TRASHO-CHA-S,Main warehouse,,35
+trail-shorts,Trail Shorts,Size,S,Color,Charcoal,,,TRASHO-CHA-S,Shop floor,,14
+trail-shorts,Trail Shorts,Size,M,Color,Charcoal,,,TRASHO-CHA-M,Main warehouse,,42
+trail-shorts,Trail Shorts,Size,M,Color,Charcoal,,,TRASHO-CHA-M,Shop floor,,6
+trail-shorts,Trail Shorts,Size,L,Color,Charcoal,,,TRASHO-CHA-L,Main warehouse,,51
+trail-shorts,Trail Shorts,Size,L,Color,Charcoal,,,TRASHO-CHA-L,Shop floor,,23
+trail-shorts,Trail Shorts,Size,XL,Color,Charcoal,,,TRASHO-CHA-XL,Main warehouse,,35
+trail-shorts,Trail Shorts,Size,XL,Color,Charcoal,,,TRASHO-CHA-XL,Shop floor,,13
+canal-chinos,Canal Chinos,Size,S,Color,Black,,,CANCHI-BLA-S,Main warehouse,,12
+canal-chinos,Canal Chinos,Size,S,Color,Black,,,CANCHI-BLA-S,Shop floor,,18
+canal-chinos,Canal Chinos,Size,M,Color,Black,,,CANCHI-BLA-M,Main warehouse,,81
+canal-chinos,Canal Chinos,Size,M,Color,Black,,,CANCHI-BLA-M,Shop floor,,28
+canal-chinos,Canal Chinos,Size,L,Color,Black,,,CANCHI-BLA-L,Main warehouse,,3
+canal-chinos,Canal Chinos,Size,L,Color,Black,,,CANCHI-BLA-L,Shop floor,,5
+canal-chinos,Canal Chinos,Size,XL,Color,Black,,,CANCHI-BLA-XL,Main warehouse,,0
+canal-chinos,Canal Chinos,Size,XL,Color,Black,,,CANCHI-BLA-XL,Shop floor,,0
+canal-chinos,Canal Chinos,Size,S,Color,Sand,,,CANCHI-SAN-S,Main warehouse,,98
+canal-chinos,Canal Chinos,Size,S,Color,Sand,,,CANCHI-SAN-S,Shop floor,,18
+canal-chinos,Canal Chinos,Size,M,Color,Sand,,,CANCHI-SAN-M,Main warehouse,,10
+canal-chinos,Canal Chinos,Size,M,Color,Sand,,,CANCHI-SAN-M,Shop floor,,16
+canal-chinos,Canal Chinos,Size,L,Color,Sand,,,CANCHI-SAN-L,Main warehouse,,58
+canal-chinos,Canal Chinos,Size,L,Color,Sand,,,CANCHI-SAN-L,Shop floor,,14
+canal-chinos,Canal Chinos,Size,XL,Color,Sand,,,CANCHI-SAN-XL,Main warehouse,,35
+canal-chinos,Canal Chinos,Size,XL,Color,Sand,,,CANCHI-SAN-XL,Shop floor,,30
+mill-joggers,Mill Joggers,Size,S,Color,Navy,,,MILJOG-NAV-S,Main warehouse,,26
+mill-joggers,Mill Joggers,Size,S,Color,Navy,,,MILJOG-NAV-S,Shop floor,,26
+mill-joggers,Mill Joggers,Size,M,Color,Navy,,,MILJOG-NAV-M,Main warehouse,,89
+mill-joggers,Mill Joggers,Size,M,Color,Navy,,,MILJOG-NAV-M,Shop floor,,15
+mill-joggers,Mill Joggers,Size,L,Color,Navy,,,MILJOG-NAV-L,Main warehouse,,16
+mill-joggers,Mill Joggers,Size,L,Color,Navy,,,MILJOG-NAV-L,Shop floor,,27
+mill-joggers,Mill Joggers,Size,XL,Color,Navy,,,MILJOG-NAV-XL,Main warehouse,,4
+mill-joggers,Mill Joggers,Size,XL,Color,Navy,,,MILJOG-NAV-XL,Shop floor,,2
+mill-joggers,Mill Joggers,Size,S,Color,White,,,MILJOG-WHI-S,Main warehouse,,19
+mill-joggers,Mill Joggers,Size,S,Color,White,,,MILJOG-WHI-S,Shop floor,,18
+mill-joggers,Mill Joggers,Size,M,Color,White,,,MILJOG-WHI-M,Main warehouse,,40
+mill-joggers,Mill Joggers,Size,M,Color,White,,,MILJOG-WHI-M,Shop floor,,8
+mill-joggers,Mill Joggers,Size,L,Color,White,,,MILJOG-WHI-L,Main warehouse,,134
+mill-joggers,Mill Joggers,Size,L,Color,White,,,MILJOG-WHI-L,Shop floor,,26
+mill-joggers,Mill Joggers,Size,XL,Color,White,,,MILJOG-WHI-XL,Main warehouse,,28
+mill-joggers,Mill Joggers,Size,XL,Color,White,,,MILJOG-WHI-XL,Shop floor,,12
+breaker-jacket,Breaker Jacket,Size,S,Color,Olive,,,BREJAC-OLI-S,Main warehouse,,160
+breaker-jacket,Breaker Jacket,Size,S,Color,Olive,,,BREJAC-OLI-S,Shop floor,,13
+breaker-jacket,Breaker Jacket,Size,M,Color,Olive,,,BREJAC-OLI-M,Main warehouse,,60
+breaker-jacket,Breaker Jacket,Size,M,Color,Olive,,,BREJAC-OLI-M,Shop floor,,19
+breaker-jacket,Breaker Jacket,Size,L,Color,Olive,,,BREJAC-OLI-L,Main warehouse,,91
+breaker-jacket,Breaker Jacket,Size,L,Color,Olive,,,BREJAC-OLI-L,Shop floor,,14
+breaker-jacket,Breaker Jacket,Size,XL,Color,Olive,,,BREJAC-OLI-XL,Main warehouse,,93
+breaker-jacket,Breaker Jacket,Size,XL,Color,Olive,,,BREJAC-OLI-XL,Shop floor,,26
+breaker-jacket,Breaker Jacket,Size,S,Color,Stone,,,BREJAC-STO-S,Main warehouse,,5
+breaker-jacket,Breaker Jacket,Size,S,Color,Stone,,,BREJAC-STO-S,Shop floor,,4
+breaker-jacket,Breaker Jacket,Size,M,Color,Stone,,,BREJAC-STO-M,Main warehouse,,61
+breaker-jacket,Breaker Jacket,Size,M,Color,Stone,,,BREJAC-STO-M,Shop floor,,27
+breaker-jacket,Breaker Jacket,Size,L,Color,Stone,,,BREJAC-STO-L,Main warehouse,,116
+breaker-jacket,Breaker Jacket,Size,L,Color,Stone,,,BREJAC-STO-L,Shop floor,,21
+breaker-jacket,Breaker Jacket,Size,XL,Color,Stone,,,BREJAC-STO-XL,Main warehouse,,46
+breaker-jacket,Breaker Jacket,Size,XL,Color,Stone,,,BREJAC-STO-XL,Shop floor,,26
+northway-vest,Northway Vest,Size,S,Color,Rust,,,NORVES-RUS-S,Main warehouse,,46
+northway-vest,Northway Vest,Size,S,Color,Rust,,,NORVES-RUS-S,Shop floor,,20
+northway-vest,Northway Vest,Size,M,Color,Rust,,,NORVES-RUS-M,Main warehouse,,74
+northway-vest,Northway Vest,Size,M,Color,Rust,,,NORVES-RUS-M,Shop floor,,14
+northway-vest,Northway Vest,Size,L,Color,Rust,,,NORVES-RUS-L,Main warehouse,,115
+northway-vest,Northway Vest,Size,L,Color,Rust,,,NORVES-RUS-L,Shop floor,,25
+northway-vest,Northway Vest,Size,XL,Color,Rust,,,NORVES-RUS-XL,Main warehouse,,55
+northway-vest,Northway Vest,Size,XL,Color,Rust,,,NORVES-RUS-XL,Shop floor,,29
+northway-vest,Northway Vest,Size,S,Color,Charcoal,,,NORVES-CHA-S,Main warehouse,,0
+northway-vest,Northway Vest,Size,S,Color,Charcoal,,,NORVES-CHA-S,Shop floor,,0
+northway-vest,Northway Vest,Size,M,Color,Charcoal,,,NORVES-CHA-M,Main warehouse,,3
+northway-vest,Northway Vest,Size,M,Color,Charcoal,,,NORVES-CHA-M,Shop floor,,5
+northway-vest,Northway Vest,Size,L,Color,Charcoal,,,NORVES-CHA-L,Main warehouse,,162
+northway-vest,Northway Vest,Size,L,Color,Charcoal,,,NORVES-CHA-L,Shop floor,,24
+northway-vest,Northway Vest,Size,XL,Color,Charcoal,,,NORVES-CHA-XL,Main warehouse,,168
+northway-vest,Northway Vest,Size,XL,Color,Charcoal,,,NORVES-CHA-XL,Shop floor,,17
+field-cap,Field Cap,Color,Black,,,,,FIECAP-BLA,Main warehouse,,93
+field-cap,Field Cap,Color,Black,,,,,FIECAP-BLA,Shop floor,,29
+field-cap,Field Cap,Color,Olive,,,,,FIECAP-OLI,Main warehouse,,64
+field-cap,Field Cap,Color,Olive,,,,,FIECAP-OLI,Shop floor,,14
+field-cap,Field Cap,Color,Clay,,,,,FIECAP-CLA,Main warehouse,,147
+field-cap,Field Cap,Color,Clay,,,,,FIECAP-CLA,Shop floor,,24
+dockside-beanie,Dockside Beanie,Color,Black,,,,,DOCBEA-BLA,Main warehouse,,71
+dockside-beanie,Dockside Beanie,Color,Black,,,,,DOCBEA-BLA,Shop floor,,19
+dockside-beanie,Dockside Beanie,Color,Olive,,,,,DOCBEA-OLI,Main warehouse,,161
+dockside-beanie,Dockside Beanie,Color,Olive,,,,,DOCBEA-OLI,Shop floor,,18
+dockside-beanie,Dockside Beanie,Color,Clay,,,,,DOCBEA-CLA,Main warehouse,,139
+dockside-beanie,Dockside Beanie,Color,Clay,,,,,DOCBEA-CLA,Shop floor,,16
+market-tote,Market Tote,Color,Black,,,,,MARTOT-BLA,Main warehouse,,4
+market-tote,Market Tote,Color,Black,,,,,MARTOT-BLA,Shop floor,,5
+market-tote,Market Tote,Color,Olive,,,,,MARTOT-OLI,Main warehouse,,14
+market-tote,Market Tote,Color,Olive,,,,,MARTOT-OLI,Shop floor,,9
+market-tote,Market Tote,Color,Clay,,,,,MARTOT-CLA,Main warehouse,,150
+market-tote,Market Tote,Color,Clay,,,,,MARTOT-CLA,Shop floor,,19
+weekend-duffel,Weekend Duffel,Color,Black,,,,,WEEDUF-BLA,Main warehouse,,12
+weekend-duffel,Weekend Duffel,Color,Black,,,,,WEEDUF-BLA,Shop floor,,6
+weekend-duffel,Weekend Duffel,Color,Olive,,,,,WEEDUF-OLI,Main warehouse,,172
+weekend-duffel,Weekend Duffel,Color,Olive,,,,,WEEDUF-OLI,Shop floor,,25
+weekend-duffel,Weekend Duffel,Color,Clay,,,,,WEEDUF-CLA,Main warehouse,,146
+weekend-duffel,Weekend Duffel,Color,Clay,,,,,WEEDUF-CLA,Shop floor,,18
+studio-backpack,Studio Backpack,Color,Black,,,,,STUBAC-BLA,Main warehouse,,54
+studio-backpack,Studio Backpack,Color,Black,,,,,STUBAC-BLA,Shop floor,,27
+studio-backpack,Studio Backpack,Color,Olive,,,,,STUBAC-OLI,Main warehouse,,156
+studio-backpack,Studio Backpack,Color,Olive,,,,,STUBAC-OLI,Shop floor,,9
+studio-backpack,Studio Backpack,Color,Clay,,,,,STUBAC-CLA,Main warehouse,,100
+studio-backpack,Studio Backpack,Color,Clay,,,,,STUBAC-CLA,Shop floor,,21
+crew-socks,Crew Socks,Color,Black,,,,,CRESOC-BLA,Main warehouse,,1
+crew-socks,Crew Socks,Color,Black,,,,,CRESOC-BLA,Shop floor,,3
+crew-socks,Crew Socks,Color,Olive,,,,,CRESOC-OLI,Main warehouse,,144
+crew-socks,Crew Socks,Color,Olive,,,,,CRESOC-OLI,Shop floor,,15
+crew-socks,Crew Socks,Color,Clay,,,,,CRESOC-CLA,Main warehouse,,31
+crew-socks,Crew Socks,Color,Clay,,,,,CRESOC-CLA,Shop floor,,27
+hiking-socks,Hiking Socks,Color,Black,,,,,HIKSOC-BLA,Main warehouse,,80
+hiking-socks,Hiking Socks,Color,Black,,,,,HIKSOC-BLA,Shop floor,,13
+hiking-socks,Hiking Socks,Color,Olive,,,,,HIKSOC-OLI,Main warehouse,,137
+hiking-socks,Hiking Socks,Color,Olive,,,,,HIKSOC-OLI,Shop floor,,20
+hiking-socks,Hiking Socks,Color,Clay,,,,,HIKSOC-CLA,Main warehouse,,14
+hiking-socks,Hiking Socks,Color,Clay,,,,,HIKSOC-CLA,Shop floor,,12
+canvas-belt,Canvas Belt,Color,Black,,,,,CANBEL-BLA,Main warehouse,,0
+canvas-belt,Canvas Belt,Color,Black,,,,,CANBEL-BLA,Shop floor,,0
+canvas-belt,Canvas Belt,Color,Olive,,,,,CANBEL-OLI,Main warehouse,,165
+canvas-belt,Canvas Belt,Color,Olive,,,,,CANBEL-OLI,Shop floor,,15
+canvas-belt,Canvas Belt,Color,Clay,,,,,CANBEL-CLA,Main warehouse,,72
+canvas-belt,Canvas Belt,Color,Clay,,,,,CANBEL-CLA,Shop floor,,16
+wool-scarf,Wool Scarf,Color,Black,,,,,WOOSCA-BLA,Main warehouse,,2
+wool-scarf,Wool Scarf,Color,Black,,,,,WOOSCA-BLA,Shop floor,,2
+wool-scarf,Wool Scarf,Color,Olive,,,,,WOOSCA-OLI,Main warehouse,,50
+wool-scarf,Wool Scarf,Color,Olive,,,,,WOOSCA-OLI,Shop floor,,15
+wool-scarf,Wool Scarf,Color,Clay,,,,,WOOSCA-CLA,Main warehouse,,14
+wool-scarf,Wool Scarf,Color,Clay,,,,,WOOSCA-CLA,Shop floor,,10
+bandana,Bandana,Color,Black,,,,,BAN-BLA,Main warehouse,,126
+bandana,Bandana,Color,Black,,,,,BAN-BLA,Shop floor,,27
+bandana,Bandana,Color,Olive,,,,,BAN-OLI,Main warehouse,,68
+bandana,Bandana,Color,Olive,,,,,BAN-OLI,Shop floor,,6
+bandana,Bandana,Color,Clay,,,,,BAN-CLA,Main warehouse,,155
+bandana,Bandana,Color,Clay,,,,,BAN-CLA,Shop floor,,17
+touchscreen-gloves,Touchscreen Gloves,Color,Black,,,,,TOUGLO-BLA,Main warehouse,,20
+touchscreen-gloves,Touchscreen Gloves,Color,Black,,,,,TOUGLO-BLA,Shop floor,,22
+touchscreen-gloves,Touchscreen Gloves,Color,Olive,,,,,TOUGLO-OLI,Main warehouse,,77
+touchscreen-gloves,Touchscreen Gloves,Color,Olive,,,,,TOUGLO-OLI,Shop floor,,21
+touchscreen-gloves,Touchscreen Gloves,Color,Clay,,,,,TOUGLO-CLA,Main warehouse,,74
+touchscreen-gloves,Touchscreen Gloves,Color,Clay,,,,,TOUGLO-CLA,Shop floor,,18
+card-holder,Card Holder,Color,Black,,,,,CARHOL-BLA,Main warehouse,,5
+card-holder,Card Holder,Color,Black,,,,,CARHOL-BLA,Shop floor,,1
+card-holder,Card Holder,Color,Olive,,,,,CARHOL-OLI,Main warehouse,,140
+card-holder,Card Holder,Color,Olive,,,,,CARHOL-OLI,Shop floor,,28
+card-holder,Card Holder,Color,Clay,,,,,CARHOL-CLA,Main warehouse,,112
+card-holder,Card Holder,Color,Clay,,,,,CARHOL-CLA,Shop floor,,12
+travel-wallet,Travel Wallet,Color,Black,,,,,TRAWAL-BLA,Main warehouse,,36
+travel-wallet,Travel Wallet,Color,Black,,,,,TRAWAL-BLA,Shop floor,,27
+travel-wallet,Travel Wallet,Color,Olive,,,,,TRAWAL-OLI,Main warehouse,,96
+travel-wallet,Travel Wallet,Color,Olive,,,,,TRAWAL-OLI,Shop floor,,9
+travel-wallet,Travel Wallet,Color,Clay,,,,,TRAWAL-CLA,Main warehouse,,119
+travel-wallet,Travel Wallet,Color,Clay,,,,,TRAWAL-CLA,Shop floor,,25
+key-clip,Key Clip,Color,Black,,,,,KEYCLI-BLA,Main warehouse,,123
+key-clip,Key Clip,Color,Black,,,,,KEYCLI-BLA,Shop floor,,15
+key-clip,Key Clip,Color,Olive,,,,,KEYCLI-OLI,Main warehouse,,107
+key-clip,Key Clip,Color,Olive,,,,,KEYCLI-OLI,Shop floor,,30
+key-clip,Key Clip,Color,Clay,,,,,KEYCLI-CLA,Main warehouse,,17
+key-clip,Key Clip,Color,Clay,,,,,KEYCLI-CLA,Shop floor,,7
+phone-sleeve,Phone Sleeve,Color,Black,,,,,PHOSLE-BLA,Main warehouse,,5
+phone-sleeve,Phone Sleeve,Color,Black,,,,,PHOSLE-BLA,Shop floor,,1
+phone-sleeve,Phone Sleeve,Color,Olive,,,,,PHOSLE-OLI,Main warehouse,,78
+phone-sleeve,Phone Sleeve,Color,Olive,,,,,PHOSLE-OLI,Shop floor,,19
+phone-sleeve,Phone Sleeve,Color,Clay,,,,,PHOSLE-CLA,Main warehouse,,90
+phone-sleeve,Phone Sleeve,Color,Clay,,,,,PHOSLE-CLA,Shop floor,,28
+laptop-sleeve,Laptop Sleeve,Color,Black,,,,,LAPSLE-BLA,Main warehouse,,33
+laptop-sleeve,Laptop Sleeve,Color,Black,,,,,LAPSLE-BLA,Shop floor,,20
+laptop-sleeve,Laptop Sleeve,Color,Olive,,,,,LAPSLE-OLI,Main warehouse,,0
+laptop-sleeve,Laptop Sleeve,Color,Olive,,,,,LAPSLE-OLI,Shop floor,,0
+laptop-sleeve,Laptop Sleeve,Color,Clay,,,,,LAPSLE-CLA,Main warehouse,,32
+laptop-sleeve,Laptop Sleeve,Color,Clay,,,,,LAPSLE-CLA,Shop floor,,26
+umbrella,Umbrella,Color,Black,,,,,UMB-BLA,Main warehouse,,67
+umbrella,Umbrella,Color,Black,,,,,UMB-BLA,Shop floor,,17
+umbrella,Umbrella,Color,Olive,,,,,UMB-OLI,Main warehouse,,75
+umbrella,Umbrella,Color,Olive,,,,,UMB-OLI,Shop floor,,17
+umbrella,Umbrella,Color,Clay,,,,,UMB-CLA,Main warehouse,,22
+umbrella,Umbrella,Color,Clay,,,,,UMB-CLA,Shop floor,,20
+water-bottle,Water Bottle,Color,Black,,,,,WATBOT-BLA,Main warehouse,,3
+water-bottle,Water Bottle,Color,Black,,,,,WATBOT-BLA,Shop floor,,3
+water-bottle,Water Bottle,Color,Olive,,,,,WATBOT-OLI,Main warehouse,,81
+water-bottle,Water Bottle,Color,Olive,,,,,WATBOT-OLI,Shop floor,,20
+water-bottle,Water Bottle,Color,Clay,,,,,WATBOT-CLA,Main warehouse,,101
+water-bottle,Water Bottle,Color,Clay,,,,,WATBOT-CLA,Shop floor,,24
+travel-mug,Travel Mug,Color,Black,,,,,TRAMUG-BLA,Main warehouse,,139
+travel-mug,Travel Mug,Color,Black,,,,,TRAMUG-BLA,Shop floor,,27
+travel-mug,Travel Mug,Color,Olive,,,,,TRAMUG-OLI,Main warehouse,,21
+travel-mug,Travel Mug,Color,Olive,,,,,TRAMUG-OLI,Shop floor,,9
+travel-mug,Travel Mug,Color,Clay,,,,,TRAMUG-CLA,Main warehouse,,32
+travel-mug,Travel Mug,Color,Clay,,,,,TRAMUG-CLA,Shop floor,,15
+picnic-blanket,Picnic Blanket,Color,Black,,,,,PICBLA-BLA,Main warehouse,,46
+picnic-blanket,Picnic Blanket,Color,Black,,,,,PICBLA-BLA,Shop floor,,16
+picnic-blanket,Picnic Blanket,Color,Olive,,,,,PICBLA-OLI,Main warehouse,,101
+picnic-blanket,Picnic Blanket,Color,Olive,,,,,PICBLA-OLI,Shop floor,,23
+picnic-blanket,Picnic Blanket,Color,Clay,,,,,PICBLA-CLA,Main warehouse,,61
+picnic-blanket,Picnic Blanket,Color,Clay,,,,,PICBLA-CLA,Shop floor,,24
+soy-candle-cedar,"Soy Candle, Cedar",Title,Default Title,,,,,SOYCANCED,Main warehouse,,2
+soy-candle-cedar,"Soy Candle, Cedar",Title,Default Title,,,,,SOYCANCED,Shop floor,,2
+soy-candle-citrus,"Soy Candle, Citrus",Title,Default Title,,,,,SOYCANCED,Main warehouse,,37
+soy-candle-citrus,"Soy Candle, Citrus",Title,Default Title,,,,,SOYCANCED,Shop floor,,7
+enamel-pin-set,Enamel Pin Set,Title,Default Title,,,,,ENAPINSET,Main warehouse,,30
+enamel-pin-set,Enamel Pin Set,Title,Default Title,,,,,ENAPINSET,Shop floor,,11
+notebook-8-ruled,"Notebook 8"" Ruled",Title,Default Title,,,,,NOT8RUL,Main warehouse,,45
+notebook-8-ruled,"Notebook 8"" Ruled",Title,Default Title,,,,,NOT8RUL,Shop floor,,19
+brass-pen,Brass Pen,Title,Default Title,,,,,BRAPEN,Main warehouse,,30
+brass-pen,Brass Pen,Title,Default Title,,,,,BRAPEN,Shop floor,,16
+desk-calendar,Desk Calendar,Title,Default Title,,,,,DESCAL,Main warehouse,,49
+desk-calendar,Desk Calendar,Title,Default Title,,,,,DESCAL,Shop floor,,14
+shoe-care-kit,Shoe Care Kit,Title,Default Title,,,,,SHOCARKIT,Main warehouse,,47
+shoe-care-kit,Shoe Care Kit,Title,Default Title,,,,,SHOCARKIT,Shop floor,,20
+fabric-brush,Fabric Brush,Title,Default Title,,,,,FABBRU,Main warehouse,,6
+fabric-brush,Fabric Brush,Title,Default Title,,,,,FABBRU,Shop floor,,28
+cedar-blocks,Cedar Blocks,Title,Default Title,,,,,CEDBLO,Main warehouse,,139
+cedar-blocks,Cedar Blocks,Title,Default Title,,,,,CEDBLO,Shop floor,,26
+sticker-pack,Sticker Pack,Title,Default Title,,,,,STIPAC,Main warehouse,,2
+sticker-pack,Sticker Pack,Title,Default Title,,,,,STIPAC,Shop floor,,5
