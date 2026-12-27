@@ -16,7 +16,7 @@ You need a Shopify account that can use the [Dev Dashboard](https://dev.shopify.
 6. Select **Create store**, then log in to it.
 7. Later, repeat with a name such as `stockdesk-production`.
 
-**Check:** the store admin opens, and you have written down the full address, such as `stockdesk-staging.myshopify.com`.
+**Check:** the store admin opens, and you have written down the real `.myshopify.com` address from **Settings**, then **Domains**. It can be different from the store name, for example `ab12cd-34.myshopify.com`.
 
 Development stores always have a password page and cannot take real payments. That is fine here.
 
@@ -99,7 +99,7 @@ If the app runs no bulk operation for 31 days, Shopify turns this off and you mu
 3. Fill in:
 
    ```text
-   SHOPIFY_STORE_DOMAIN=stockdesk-staging.myshopify.com
+   SHOPIFY_STORE_DOMAIN=<address from stage 1>.myshopify.com
    SHOPIFY_CLIENT_ID=
    SHOPIFY_CLIENT_SECRET=
    SHOPIFY_API_VERSION=2026-10
@@ -140,7 +140,9 @@ Do this only after staging is deployed, because Shopify needs a public HTTPS add
 | --- | --- |
 | `shop_not_permitted` | The app and store are in different organisations. Create the app in the store's organisation |
 | Token request fails with an invalid client error | Wrong or mixed-up credentials. Copy both again from the same app |
-| Token request returns 404 or a web page | `SHOPIFY_STORE_DOMAIN` is wrong. Use the `.myshopify.com` address |
+| Token request returns 404 or a web page | `SHOPIFY_STORE_DOMAIN` is wrong. Copy it from **Settings**, then **Domains** |
+| Stock is 0 at one location after the import | The location name does not match the file. Correct the name, then import `shopify-inventory.csv` again |
+| `read_inventory` is missing from the granted scopes | Normal. Shopify lists only `write_inventory`, which includes reading |
 | Access denied for a field | A scope is missing. Release a new version, then approve the new scopes in the store admin |
 | Access denied for a bulk query | Repeat stage 4. It may have switched off after 31 days |
 | Webhook returns 401 | The client secret belongs to another app, or was replaced |

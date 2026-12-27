@@ -23,6 +23,8 @@ Agreed on 27 December 2026. Where this file and [project-spec.md](project-spec.m
 - **More than 200 edits:** split into batches of up to 200, each with its own `client_request_id`, sent in order with one combined progress bar.
 - **Resume, retry and resolve:** the batch creator or any manager. Every signed-in user can view a batch.
 - **Untracked variants:** shown with the status "Not tracked". They cannot be edited, and the server refuses them too.
+- **No stock level at a location:** the variant is still listed, labelled "Not stocked here", and sorts last. It cannot be edited, because there is no number to compare with.
+- **Untracked or unstocked numbers:** they mean nothing, so the quantity filter never matches them and sorting by Available puts them last in both directions.
 - **Insert-only tables:** only the demo reset may delete from them, and only when `DEMO_MODE=true`.
 
 ## Spec adjustments
