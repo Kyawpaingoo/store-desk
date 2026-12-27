@@ -15,16 +15,18 @@ enum Role {
 }
 
 model User {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name          String
-  email         String    @unique
-  emailVerified Boolean   @default(false) @map("email_verified")
+  email         String          @unique
+  emailVerified Boolean         @default(false) @map("email_verified")
   image         String?
-  role          Role      @default(staff)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz
+  role          Role            @default(staff)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
   sessions      Session[]
   accounts      Account[]
+  stockBatches  StockBatch[]
+  activity      ActivityEvent[]
 
   @@map("users")
 }
@@ -84,4 +86,210 @@ model RateLimit {
   lastRequest BigInt @map("last_request")
 
   @@map("rate_limits")
+}
+
+// Shopify IDs are stored as full GIDs, such as gid://shopify/ProductVariant/1. CHECK constraints
+// refuse the numeric form and an ID of another type.
+//
+// The tables below use Timestamptz(3), because a JavaScript Date drops microseconds and a paging
+// cursor built from one would skip rows.
+
+model Variant {
+  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopifyVariantId       String           @unique @map("shopify_variant_id")
+  shopifyInventoryItemId String           @unique @map("shopify_inventory_item_id")
+  // The products/delete webhook identifies the product only.
+  shopifyProductId       String           @map("shopify_product_id")
+  // Empty when Shopify has no SKU. A null would break the (sku, id) paging cursor.
+  sku                    String
+  productTitle           String           @map("product_title")
+  variantTitle           String           @map("variant_title")
+  tracked                Boolean
+  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  stockLevels            StockLevel[]
+  batchLines             StockBatchLine[]
+
+  @@index([productTitle, id])
+  @@index([sku, id])
+  @@index([sku(ops: raw("gin_trgm_ops")), productTitle(ops: raw("gin_trgm_ops"))], type: Gin, map: "variants_search_idx")
+  @@index([shopifyProductId])
+  @@map("variants")
+}
+
+model Location {
+  id                String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopifyLocationId String           @unique @map("shopify_location_id")
+  name              String
+  active            Boolean
+  stockLevels       StockLevel[]
+  batchLines        StockBatchLine[]
+
+  @@map("locations")
+}
+
+model StockLevel {
+  variantId        String   @map("variant_id") @db.Uuid
+  variant          Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  locationId       String   @map("location_id") @db.Uuid
+  location         Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  // Negative when Shopify has oversold.
+  available        Int
+  shopifyUpdatedAt DateTime @map("shopify_updated_at") @db.Timestamptz(3)
+  syncedAt         DateTime @default(now()) @map("synced_at") @db.Timestamptz(3)
+
+  @@id([variantId, locationId])
+  @@index([locationId, available, variantId])
+  @@index([locationId, syncedAt])
+  @@map("stock_levels")
+}
+
+// "Finished with conflicts" is a completed batch that still has lines in conflict. It is not
+// stored, because resolving the last conflict would leave it out of date.
+enum StockBatchStatus {
+  processing
+  completed
+
+  @@map("stock_batch_status")
+}
+
+model StockBatch {
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientRequestId String           @unique @map("client_request_id") @db.Uuid
+  createdById     String           @map("created_by") @db.Uuid
+  createdBy       User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  note            String?
+  status          StockBatchStatus @default(processing)
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  lines           StockBatchLine[]
+
+  @@index([createdById, createdAt(sort: Desc)])
+  @@map("stock_batches")
+}
+
+enum StockBatchLineStatus {
+  pending
+  sending
+  applied
+  conflict
+  failed
+  resolved
+
+  @@map("stock_batch_line_status")
+}
+
+model StockBatchLine {
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  batchId         String               @map("batch_id") @db.Uuid
+  batch           StockBatch           @relation(fields: [batchId], references: [id], onDelete: Cascade)
+  variantId       String               @map("variant_id") @db.Uuid
+  variant         Variant              @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  locationId      String               @map("location_id") @db.Uuid
+  location        Location             @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  fromQuantity    Int                  @map("from_quantity")
+  toQuantity      Int                  @map("to_quantity")
+  idempotencyKey  String               @unique @default(dbgenerated("gen_random_uuid()")) @map("idempotency_key") @db.Uuid
+  status          StockBatchLineStatus @default(pending)
+  // Set only while the status is sending. The claim expires 2 minutes later.
+  claimedAt       DateTime?            @map("claimed_at") @db.Timestamptz(3)
+  attempts        Int                  @default(0)
+  // An earlier send with the current key may have reached Shopify. Cleared with a new key.
+  resultUnknown   Boolean              @default(false) @map("result_unknown")
+  shopifyQuantity Int?                 @map("shopify_quantity")
+  errorCode       String?              @map("error_code")
+  // The conflict this line settles. Unique, so a conflict is settled by one new line at most.
+  resolvesLineId  String?              @unique @map("resolves_line_id") @db.Uuid
+  resolvesLine    StockBatchLine?      @relation("Resolution", fields: [resolvesLineId], references: [id], onDelete: NoAction)
+  resolvedByLine  StockBatchLine?      @relation("Resolution")
+
+  @@unique([batchId, variantId, locationId])
+  @@index([batchId, status])
+  @@index([variantId])
+  @@index([locationId])
+  @@map("stock_batch_lines")
+}
+
+model WebhookReceipt {
+  webhookId  String   @id @map("webhook_id")
+  topic      String
+  receivedAt DateTime @default(now()) @map("received_at") @db.Timestamptz(3)
+
+  @@map("webhook_receipts")
+}
+
+enum SyncType {
+  import
+  reconcile
+
+  @@map("sync_type")
+}
+
+enum SyncStatus {
+  running
+  succeeded
+  failed
+
+  @@map("sync_status")
+}
+
+// A partial unique index in the migrations allows one running sync per type.
+model SyncRun {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  type            SyncType
+  status          SyncStatus @default(running)
+  startedAt       DateTime   @default(now()) @map("started_at") @db.Timestamptz(3)
+  heartbeatAt     DateTime   @default(now()) @map("heartbeat_at") @db.Timestamptz(3)
+  finishedAt      DateTime?  @map("finished_at") @db.Timestamptz(3)
+  bulkOperationId String?    @map("bulk_operation_id")
+  // How far into the bulk operation's result file the run has got.
+  position        BigInt     @default(0)
+  rowsChanged     Int        @default(0) @map("rows_changed")
+  error           String?
+
+  @@map("sync_runs")
+}
+
+enum ActorType {
+  user
+  shopify
+  system
+
+  @@map("actor_type")
+}
+
+enum ActivityType {
+  import_completed
+  batch_saved
+  stock_applied
+  stock_conflict
+  conflict_resolved
+  stock_reconciled
+  stock_changed
+
+  @@map("activity_type")
+}
+
+enum ActivityEntityType {
+  variant
+  stock_batch
+  sync_run
+
+  @@map("activity_entity_type")
+}
+
+// Insert only. A trigger in the migrations refuses UPDATE, DELETE and TRUNCATE.
+model ActivityEvent {
+  id         String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  actorType  ActorType          @map("actor_type")
+  actorId    String?            @map("actor_id") @db.Uuid
+  actor      User?              @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  type       ActivityType
+  entityType ActivityEntityType @map("entity_type")
+  entityId   String             @map("entity_id") @db.Uuid
+  data       Json               @default("{}")
+  createdAt  DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([actorId, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([entityId, createdAt(sort: Desc), id(sort: Desc)])
+  @@map("activity_events")
 }

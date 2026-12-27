@@ -12,7 +12,7 @@ Version 7.10.1, pinned exactly. The public docs now default to Prisma 8, which h
 ## Schema
 
 - Models in PascalCase and fields in camelCase, mapped to snake_case with `@@map` and `@map`.
-- UUID primary keys. Dates use `@db.Timestamptz`.
+- UUID primary keys. Dates use `@db.Timestamptz(3)`, because JavaScript dates drop microseconds and a cursor could then skip rows.
 - Money is `BigInt` in minor units with a currency code. Rates are `Decimal @db.Decimal(18, 8)`.
 - Use enums for fixed statuses. State `onDelete` on every relation.
 - Index foreign keys and every column set used to filter, sort or page.

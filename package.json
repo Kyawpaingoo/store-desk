@@ -18,6 +18,7 @@
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
+    "db:seed:grid": "prisma db seed",
     "user:create": "bun --conditions=react-server scripts/create-user.ts"
   },
   "dependencies": {

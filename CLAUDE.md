@@ -40,6 +40,7 @@ Use bun, never npm, yarn or pnpm, to install or run scripts.
 | `bun run test:unit` | Vitest unit tests |
 | `bun run test:integration` | Vitest with PostgreSQL in Docker |
 | `bun run test:e2e` | Playwright with the fake Shopify client |
+| `bun run db:seed:grid` | Rebuilds the local `storedesk_grid` database with 10,000 generated variants |
 | `bun run build` | Production build |
 
 ## Workflow
