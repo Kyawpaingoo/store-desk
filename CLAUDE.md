@@ -41,6 +41,9 @@ Use bun, never npm, yarn or pnpm, to install or run scripts.
 | `bun run test:integration` | Vitest with PostgreSQL in Docker |
 | `bun run test:e2e` | Playwright with the fake Shopify client |
 | `bun run db:seed:grid` | Rebuilds the local `storedesk_grid` database with 10,000 generated variants |
+| `bun run shopify:token` | Checks the store connection. Read-only |
+| `bun run shopify:smoke` | Plans one stock change. Writes only with `--apply`, which needs the user's go-ahead |
+| `bun run shopify:check` | Checks our GraphQL against the pinned schema for errors and deprecated fields |
 | `bun run build` | Production build |
 
 ## Workflow

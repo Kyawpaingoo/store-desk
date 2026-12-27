@@ -19,7 +19,10 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed:grid": "prisma db seed",
-    "user:create": "bun --conditions=react-server scripts/create-user.ts"
+    "user:create": "bun --conditions=react-server scripts/create-user.ts",
+    "shopify:token": "bun --conditions=react-server scripts/shopify-token.ts",
+    "shopify:smoke": "bun --conditions=react-server scripts/shopify-smoke.ts",
+    "shopify:check": "bun --conditions=react-server scripts/shopify-check.ts"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",
@@ -50,6 +53,7 @@
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "graphql": "17.1.0",
     "prisma": "7.10.1",
     "shadcn": "4.24.1",
     "tailwindcss": "4.3.3",

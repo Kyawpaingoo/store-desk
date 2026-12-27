@@ -113,11 +113,22 @@ Only staging values belong on your computer. Production values go straight into 
 
 ## 7. Test the connection
 
-These scripts are created in build step 4.
+The output of these scripts holds no secrets, so you can share it.
 
-1. Run `bun run shopify:token`. It gets a token and prints the store name and granted scopes, never the token itself.
-2. Run `bun run shopify:smoke`. It lists variants and shows the options for changing one stock number.
-3. Follow its instructions to change one test variant, then look at that variant in the store admin.
+1. Run `bun run shopify:token`. It gets a token and prints the store name, API version and granted scopes, never the token itself. It names any missing scope.
+2. Run `bun run shopify:smoke`. It lists ten variants with their stock and changes nothing.
+3. Plan one change. This also changes nothing:
+
+   ```text
+   bun run shopify:smoke --sku HARTEE-BLA-S --location "Main warehouse" --to 41
+   ```
+
+4. If the plan is right, run the command it prints. It ends in `--from=<old number> --to <new number> --apply`, and only `--apply` writes to the store. If the number has changed since the plan, nothing is written.
+5. The script reads the number back and prints the command that restores the original. Look at the variant in the store admin, then run that command.
+
+For a SKU that several variants share, use `--item <inventory item ID>` instead of `--sku`. The script lists the IDs.
+
+`bun run shopify:check` compares every Shopify operation in the code with the 2026-10 schema and fails on deprecated fields. It only reads.
 
 **Check:** the admin shows the new quantity, and the inventory history for that variant names your app.
 
@@ -138,8 +149,9 @@ Do this only after staging is deployed, because Shopify needs a public HTTPS add
 
 | Problem | Likely cause and fix |
 | --- | --- |
+| `Shopify is not connected` | The named variables are empty in `.env.local`. Repeat stage 6. The rest of the app works without them on your computer |
 | `shop_not_permitted` | The app and store are in different organisations. Create the app in the store's organisation |
-| Token request fails with an invalid client error | Wrong or mixed-up credentials. Copy both again from the same app |
+| `application_cannot_be_found`, or an invalid client error | Wrong or mixed-up credentials. Copy both again from the same app |
 | Token request returns 404 or a web page | `SHOPIFY_STORE_DOMAIN` is wrong. Copy it from **Settings**, then **Domains** |
 | Stock is 0 at one location after the import | The location name does not match the file. Correct the name, then import `shopify-inventory.csv` again |
 | `read_inventory` is missing from the granted scopes | Normal. Shopify lists only `write_inventory`, which includes reading |

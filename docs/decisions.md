@@ -44,10 +44,13 @@ GitHub schedules run only from the default branch, can start late, and may be sw
 | Situation | Key |
 | --- | --- |
 | Timeout, network error, 5xx, or a claim that expired | Same key |
-| Shopify rejected the line, then the user presses Retry | New key |
+| Shopify judged this line and rejected it, then the user presses Retry | New key |
+| The attempt never ran, for example access was refused | Same key if an earlier result was unknown. Otherwise either is safe |
 | The user resolves a conflict | New line, new batch, new key |
 
 Shopify returns the original result for a repeated key, so retrying a definite rejection with the same key could return the same rejection.
+
+Shopify keeps a key for 24 hours. If a line with an unknown result is older than that, read the current number before sending it again, and apply the lost response rule below.
 
 ### Lost responses
 

@@ -32,6 +32,7 @@ Do not add a deprecated library, function, method, prop, option or API field. Th
 | Prisma generator `prisma-client-js` | `prisma-client` with an explicit `output` |
 | Shopify `currentBulkOperation` | `bulkOperation(id:)` |
 | Shopify `compareQuantity`, `ignoreCompareQuantity` | `changeFromQuantity` |
+| Shopify `InventoryItem.variant` | `InventoryItem.variants` |
 | Shopify REST Admin API | GraphQL Admin API |
 
 Add a row whenever you find another one.
