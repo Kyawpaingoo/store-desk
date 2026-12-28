@@ -4,6 +4,11 @@ export function formatCount(count: number) {
   return numberFormat.format(count);
 }
 
+/** Groups the thousands of an amount such as "1234.50". It stays text, so nothing is rounded. */
+export function formatAmount(amount: string) {
+  return amount.replace(/\B(?=(\d{3})+(?!\d)(?=\.|$))/g, ",");
+}
+
 const dateFormats = new Map<string, Intl.DateTimeFormat>();
 
 export function formatDateTime(iso: string, timeZone: string) {

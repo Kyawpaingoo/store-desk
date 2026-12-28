@@ -1,8 +1,16 @@
 import { expect, test } from "vitest";
-import { formatCount, formatDateTime } from "./format";
+import { formatAmount, formatCount, formatDateTime } from "./format";
 
 test("formatCount groups thousands", () => {
   expect(formatCount(1_000_000)).toBe("1,000,000");
+});
+
+test("formatAmount groups thousands and keeps every digit", () => {
+  expect(formatAmount("4.35")).toBe("4.35");
+  expect(formatAmount("1234.50")).toBe("1,234.50");
+  expect(formatAmount("90071992547409931.10")).toBe(
+    "90,071,992,547,409,931.10",
+  );
 });
 
 test("formatDateTime uses the given time zone", () => {

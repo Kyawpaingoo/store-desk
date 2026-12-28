@@ -16,7 +16,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Link href="/" className="font-semibold tracking-tight">
               StockDesk
             </Link>
-            <Suspense fallback={<NavLinks />}>
+            <Suspense fallback={<NavLinks className="max-lg:hidden" />}>
               <Navigation />
             </Suspense>
             <div className="ml-auto">

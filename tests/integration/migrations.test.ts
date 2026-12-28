@@ -71,6 +71,11 @@ test("the indexes from the spec exist", async () => {
     "activity_events USING btree (created_at DESC, id DESC)",
     "stock_batch_lines USING btree (batch_id, status)",
     "sync_runs USING btree (type) WHERE (status = 'running'::sync_status)",
+    "supplier_items USING btree (variant_id) WHERE preferred",
+    "fx_rates USING btree (from_currency, to_currency, effective_at DESC, created_at DESC, id DESC)",
+    "purchase_orders USING btree (created_at DESC, id DESC)",
+    "purchase_orders USING btree (status, created_at DESC, id DESC)",
+    "purchase_order_lines USING btree (variant_id)",
   ]) {
     expect(definitions).toContain(expected);
   }

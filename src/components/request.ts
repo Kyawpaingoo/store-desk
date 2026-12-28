@@ -4,6 +4,8 @@ export class RequestError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
+    /** What is wrong with each input, by its name. */
+    readonly fields: Record<string, string> = {},
   ) {
     super(`Request failed with ${code}.`);
     this.name = "RequestError";
@@ -32,8 +34,10 @@ export async function requestJson<Answer>(
 ): Promise<Answer> {
   const response = await fetch(url, init).catch(throwNetworkError);
   if (!response.ok) {
-    throw new RequestError(response.status, await errorCode(response));
+    const { code, fields } = await readError(response);
+    throw new RequestError(response.status, code, fields);
   }
+  if (response.status === 204) return undefined as Answer;
   // The connection can also break while the body arrives.
   return (await response.json().catch(throwNetworkError)) as Answer;
 }
@@ -42,10 +46,11 @@ function throwNetworkError(): never {
   throw new RequestError(0, NETWORK_ERROR);
 }
 
-async function errorCode(response: Response) {
+async function readError(response: Response) {
   try {
-    return ((await response.json()) as ErrorBody).error.code;
+    const { code, fields } = ((await response.json()) as ErrorBody).error;
+    return { code, fields };
   } catch {
-    return "UNKNOWN";
+    return { code: "UNKNOWN", fields: {} };
   }
 }

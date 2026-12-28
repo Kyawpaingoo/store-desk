@@ -15,19 +15,21 @@ enum Role {
 }
 
 model User {
-  id            String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name          String
-  email         String          @unique
-  emailVerified Boolean         @default(false) @map("email_verified")
-  image         String?
-  role          Role            @default(staff)
-  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz
-  updatedAt     DateTime        @updatedAt @map("updated_at") @db.Timestamptz
-  sessions      Session[]
-  accounts      Account[]
-  stockBatches  StockBatch[]
-  activity      ActivityEvent[]
-  syncRuns      SyncRun[]
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String
+  email          String          @unique
+  emailVerified  Boolean         @default(false) @map("email_verified")
+  image          String?
+  role           Role            @default(staff)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz
+  sessions       Session[]
+  accounts       Account[]
+  stockBatches   StockBatch[]
+  activity       ActivityEvent[]
+  syncRuns       SyncRun[]
+  fxRates        FxRate[]
+  purchaseOrders PurchaseOrder[]
 
   @@map("users")
 }
@@ -96,23 +98,27 @@ model RateLimit {
 // cursor built from one would skip rows.
 
 model Variant {
-  id                     String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  shopifyVariantId       String           @unique @map("shopify_variant_id")
-  shopifyInventoryItemId String           @unique @map("shopify_inventory_item_id")
+  id                     String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  shopifyVariantId       String              @unique @map("shopify_variant_id")
+  shopifyInventoryItemId String              @unique @map("shopify_inventory_item_id")
   // The products/delete webhook identifies the product only.
-  shopifyProductId       String           @map("shopify_product_id")
+  shopifyProductId       String              @map("shopify_product_id")
   // The migrations give the SKU and both titles the en-x-icu collation, which Prisma cannot show.
   // Empty when Shopify has no SKU. A null would break the (sku, id) paging cursor.
   sku                    String
-  productTitle           String           @map("product_title")
-  variantTitle           String           @map("variant_title")
+  productTitle           String              @map("product_title")
+  variantTitle           String              @map("variant_title")
   tracked                Boolean
-  deletedAt              DateTime?        @map("deleted_at") @db.Timestamptz(3)
+  deletedAt              DateTime?           @map("deleted_at") @db.Timestamptz(3)
   // When StockDesk last wrote what Shopify holds. Every write must set it: an import skips a row
   // written after its snapshot, and otherwise treats a row missing from its file as deleted.
-  syncedAt               DateTime?        @map("synced_at") @db.Timestamptz(3)
+  syncedAt               DateTime?           @map("synced_at") @db.Timestamptz(3)
   stockLevels            StockLevel[]
   batchLines             StockBatchLine[]
+  supplierItems          SupplierItem[]
+  reorderSetting         ReorderSetting?
+  dailySales             DailySale[]
+  purchaseOrderLines     PurchaseOrderLine[]
 
   @@index([productTitle, id])
   @@index([sku, id])
@@ -226,6 +232,7 @@ model WebhookReceipt {
 enum SyncType {
   import
   reconcile
+  sales
 
   @@map("sync_type")
 }
@@ -256,6 +263,7 @@ model SyncRun {
   requestedAt     DateTime?  @map("requested_at") @db.Timestamptz(3)
   bulkOperationId String?    @map("bulk_operation_id")
   // Shopify's clock. Null until the bulk operation has finished.
+  // A sales run stores the last day of its window here instead, as midnight in UTC.
   snapshotAt      DateTime?  @map("snapshot_at") @db.Timestamptz(3)
   // Rows in the result file, as counted by Shopify.
   rowCount        Int?       @map("row_count")
@@ -319,4 +327,146 @@ model ActivityEvent {
   @@index([actorId, createdAt(sort: Desc), id(sort: Desc)])
   @@index([entityId, createdAt(sort: Desc), id(sort: Desc)])
   @@map("activity_events")
+}
+
+enum Currency {
+  USD
+  GBP
+  THB
+
+  @@map("currency")
+}
+
+model Supplier {
+  id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name           String          @unique
+  email          String?
+  currency       Currency
+  // The reorder page shows "Setup needed" while this or a carton size is null.
+  leadTimeDays   Int?            @map("lead_time_days")
+  items          SupplierItem[]
+  purchaseOrders PurchaseOrder[]
+
+  @@map("suppliers")
+}
+
+// A partial unique index in the migrations allows one preferred supplier per variant.
+model SupplierItem {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  supplierId    String   @map("supplier_id") @db.Uuid
+  supplier      Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  variantId     String   @map("variant_id") @db.Uuid
+  variant       Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  // In the supplier's currency.
+  unitCostMinor BigInt   @map("unit_cost_minor")
+  cartonSize    Int?     @map("carton_size")
+  minimumOrder  Int      @default(0) @map("minimum_order")
+  preferred     Boolean  @default(false)
+
+  @@unique([supplierId, variantId])
+  @@index([variantId])
+  @@map("supplier_items")
+}
+
+// A variant without a row uses the same defaults.
+model ReorderSetting {
+  variantId   String  @id @map("variant_id") @db.Uuid
+  variant     Variant @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  safetyStock Int     @default(0) @map("safety_stock")
+  coverDays   Int     @default(30) @map("cover_days")
+
+  @@map("reorder_settings")
+}
+
+model DailySale {
+  variantId String   @map("variant_id") @db.Uuid
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  // A day in the store's time zone.
+  salesDate DateTime @map("sales_date") @db.Date
+  units     Int
+
+  @@id([variantId, salesDate])
+  @@map("daily_sales")
+}
+
+// Insert only. A trigger in the migrations refuses UPDATE, DELETE and TRUNCATE.
+model FxRate {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fromCurrency Currency @map("from_currency")
+  toCurrency   Currency @map("to_currency")
+  rate         Decimal  @db.Decimal(18, 8)
+  effectiveAt  DateTime @map("effective_at") @db.Timestamptz(3)
+  enteredById  String   @map("entered_by") @db.Uuid
+  enteredBy    User     @relation(fields: [enteredById], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  // Two rates can share an effective time. The one entered last counts.
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([fromCurrency, toCurrency, effectiveAt(sort: Desc), createdAt(sort: Desc), id(sort: Desc)], map: "fx_rates_newest_idx")
+  @@index([enteredById])
+  @@map("fx_rates")
+}
+
+enum PurchaseOrderStatus {
+  draft
+  submitted
+  approved
+  sent
+  accepted
+  declined
+  received
+  cancelled
+
+  @@map("purchase_order_status")
+}
+
+model PurchaseOrder {
+  id              String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  // PO-0001. Numbers have gaps, because a refused insert uses one up.
+  number          String              @unique @default(dbgenerated("('PO-'::text || to_char(nextval('purchase_order_number_seq'::regclass), 'FM999999999990000'::text))"))
+  // One request creates one order per supplier.
+  clientRequestId String              @map("client_request_id") @db.Uuid
+  supplierId      String              @map("supplier_id") @db.Uuid
+  supplier        Supplier            @relation(fields: [supplierId], references: [id], onDelete: Restrict)
+  status          PurchaseOrderStatus @default(draft)
+  currency        Currency
+  freightMinor    BigInt              @default(0) @map("freight_minor")
+  // A fraction: 0.05 is 5%.
+  dutyRate        Decimal             @default(0) @map("duty_rate") @db.Decimal(7, 6)
+  totalMinor      BigInt              @map("total_minor")
+  // The exchange rates saved by a submit. A draft has none.
+  fxSnapshot      Json?               @map("fx_snapshot")
+  // Raised by every change, so two people cannot overwrite each other.
+  version         Int                 @default(1)
+  createdById     String              @map("created_by") @db.Uuid
+  createdBy       User                @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  submittedAt     DateTime?           @map("submitted_at") @db.Timestamptz(3)
+  lines           PurchaseOrderLine[]
+
+  @@unique([clientRequestId, supplierId])
+  @@index([createdAt(sort: Desc), id(sort: Desc)])
+  @@index([status, createdAt(sort: Desc), id(sort: Desc)])
+  @@index([supplierId])
+  @@index([createdById])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderLine {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  purchaseOrderId   String        @map("purchase_order_id") @db.Uuid
+  purchaseOrder     PurchaseOrder @relation(fields: [purchaseOrderId], references: [id], onDelete: Cascade)
+  variantId         String        @map("variant_id") @db.Uuid
+  variant           Variant       @relation(fields: [variantId], references: [id], onDelete: Restrict)
+  quantity          Int
+  unitCostMinor     BigInt        @map("unit_cost_minor")
+  lineTotalMinor    BigInt        @map("line_total_minor")
+  freightShareMinor BigInt        @default(0) @map("freight_share_minor")
+  dutyMinor         BigInt        @default(0) @map("duty_minor")
+  // The full reorder calculation when the draft was made, with the suggested quantity.
+  suggestion        Json
+
+  @@unique([purchaseOrderId, variantId])
+  @@index([variantId])
+  @@map("purchase_order_lines")
 }

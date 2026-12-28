@@ -8,6 +8,7 @@ const MISSING_ID = "00000000-0000-4000-8000-000000000000";
 let userId: string;
 let batchId: string;
 let locationId: string;
+let supplierId: string;
 
 const shopifyNumber = () => randomInt(1, 2 ** 47);
 
@@ -48,6 +49,42 @@ function eventData(): Prisma.ActivityEventUncheckedCreateInput {
   };
 }
 
+async function supplierItemData(): Promise<Prisma.SupplierItemUncheckedCreateInput> {
+  return { supplierId, variantId: await createVariant(), unitCostMinor: 435 };
+}
+
+function rateData(): Prisma.FxRateUncheckedCreateInput {
+  return {
+    fromCurrency: "USD",
+    toCurrency: "THB",
+    rate: "35.1234",
+    effectiveAt: new Date("2026-12-01T00:00:00Z"),
+    enteredById: userId,
+  };
+}
+
+function orderData(): Prisma.PurchaseOrderUncheckedCreateInput {
+  return {
+    clientRequestId: randomUUID(),
+    supplierId,
+    currency: "USD",
+    totalMinor: 52200,
+    createdById: userId,
+  };
+}
+
+async function orderLineData(): Promise<Prisma.PurchaseOrderLineUncheckedCreateInput> {
+  const order = await prisma.purchaseOrder.create({ data: orderData() });
+  return {
+    purchaseOrderId: order.id,
+    variantId: await createVariant(),
+    quantity: 120,
+    unitCostMinor: 435,
+    lineTotalMinor: 52200,
+    suggestion: { suggested: 120 },
+  };
+}
+
 async function expectViolation(write: Promise<unknown>, constraint: string) {
   const error: unknown = await write.then(
     () => undefined,
@@ -75,6 +112,10 @@ beforeAll(async () => {
     },
   });
   locationId = location.id;
+  const supplier = await prisma.supplier.create({
+    data: { name: "Main supplier", currency: "USD" },
+  });
+  supplierId = supplier.id;
 });
 
 afterAll(() => prisma.$disconnect());
@@ -354,6 +395,10 @@ describe("sync runs", () => {
     }
 
     await prisma.syncRun.create({ data: { type: "reconcile" } });
+    await prisma.syncRun.create({ data: { type: "sales" } });
+    await expect(
+      prisma.syncRun.create({ data: { type: "sales" } }),
+    ).rejects.toMatchObject({ code: "P2002" });
 
     await prisma.syncRun.updateMany({
       data: { status: "succeeded", finishedAt: new Date() },
@@ -491,5 +536,447 @@ describe("activity events", () => {
     await expect(prisma.activityEvent.deleteMany()).rejects.toThrow(
       "activity_events is insert only",
     );
+  });
+});
+
+describe("suppliers", () => {
+  test("the lead time can be empty or 0, not negative", async () => {
+    const data = { name: "Lead time", currency: "THB" } as const;
+    const supplier = await prisma.supplier.create({ data });
+    expect(supplier.leadTimeDays).toBeNull();
+    await prisma.supplier.update({
+      where: { id: supplier.id },
+      data: { leadTimeDays: 0 },
+    });
+    await expectViolation(
+      prisma.supplier.update({
+        where: { id: supplier.id },
+        data: { leadTimeDays: -1 },
+      }),
+      "suppliers_lead_time_days_check",
+    );
+  });
+
+  test("two suppliers cannot share a name", async () => {
+    await expect(
+      prisma.supplier.create({
+        data: { name: "Main supplier", currency: "GBP" },
+      }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  test("a currency other than USD, GBP and THB is refused", async () => {
+    await expect(
+      prisma.$executeRaw`INSERT INTO suppliers (name, currency) VALUES ('Euro', 'EUR')`,
+    ).rejects.toThrow("invalid input value for enum currency");
+  });
+});
+
+describe("supplier items", () => {
+  test("the defaults are no carton size, no minimum and not preferred", async () => {
+    const item = await prisma.supplierItem.create({
+      data: { ...(await supplierItemData()), unitCostMinor: 0 },
+    });
+    expect(item).toMatchObject({
+      cartonSize: null,
+      minimumOrder: 0,
+      preferred: false,
+    });
+  });
+
+  test.each<[string, Partial<Prisma.SupplierItemUncheckedCreateInput>, string]>(
+    [
+      ["a negative cost", { unitCostMinor: -1 }, "unit_cost_minor_check"],
+      ["a carton size of 0", { cartonSize: 0 }, "carton_size_check"],
+      ["a negative minimum", { minimumOrder: -1 }, "minimum_order_check"],
+    ],
+  )("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.supplierItem.create({
+        data: { ...(await supplierItemData()), ...change },
+      }),
+      `supplier_items_${constraint}`,
+    );
+  });
+
+  test("a supplier lists a variant once", async () => {
+    const data = await supplierItemData();
+    await prisma.supplierItem.create({ data });
+    await expect(prisma.supplierItem.create({ data })).rejects.toMatchObject({
+      code: "P2002",
+    });
+  });
+
+  test("a variant has one preferred supplier when 5 are set at once", async () => {
+    const variantId = await createVariant();
+    const suppliers = await prisma.supplier.createManyAndReturn({
+      data: Array.from({ length: 5 }, () => ({
+        name: `Supplier ${randomUUID()}`,
+        currency: "USD" as const,
+      })),
+    });
+    const results = await Promise.allSettled(
+      suppliers.map(({ id }) =>
+        prisma.supplierItem.create({
+          data: {
+            supplierId: id,
+            variantId,
+            unitCostMinor: 1,
+            preferred: true,
+          },
+        }),
+      ),
+    );
+    const refused = results.filter((result) => result.status === "rejected");
+    expect(refused).toHaveLength(4);
+    for (const { reason } of refused) {
+      expect(reason).toMatchObject({ code: "P2002" });
+    }
+    await prisma.supplierItem.create({
+      data: { supplierId, variantId, unitCostMinor: 1 },
+    });
+  });
+
+  test.each(["supplierId", "variantId"] as const)(
+    "%s must exist",
+    async (field) => {
+      await expect(
+        prisma.supplierItem.create({
+          data: { ...(await supplierItemData()), [field]: MISSING_ID },
+        }),
+      ).rejects.toMatchObject({ code: "P2003" });
+    },
+  );
+
+  test("items go away with their supplier, and keep their variant", async () => {
+    const supplier = await prisma.supplier.create({
+      data: { name: "Short lived", currency: "USD" },
+    });
+    const { id, variantId } = await prisma.supplierItem.create({
+      data: { ...(await supplierItemData()), supplierId: supplier.id },
+    });
+    await expect(
+      prisma.variant.delete({ where: { id: variantId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await prisma.supplier.delete({ where: { id: supplier.id } });
+    expect(await prisma.supplierItem.count({ where: { id } })).toBe(0);
+  });
+});
+
+describe("reorder settings", () => {
+  test("a variant has one row, with 0 safety stock and 30 days by default", async () => {
+    const data = { variantId: await createVariant() };
+    expect(await prisma.reorderSetting.create({ data })).toEqual({
+      ...data,
+      safetyStock: 0,
+      coverDays: 30,
+    });
+    await expect(prisma.reorderSetting.create({ data })).rejects.toMatchObject({
+      code: "P2002",
+    });
+  });
+
+  test.each([
+    ["safetyStock", "reorder_settings_safety_stock_check"],
+    ["coverDays", "reorder_settings_cover_days_check"],
+  ])("%s cannot be negative", async (field, constraint) => {
+    const variantId = await createVariant();
+    await expectViolation(
+      prisma.reorderSetting.create({ data: { variantId, [field]: -1 } }),
+      constraint,
+    );
+  });
+
+  test("the variant must exist, and cannot be deleted while in use", async () => {
+    await expect(
+      prisma.reorderSetting.create({ data: { variantId: MISSING_ID } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    const variantId = await createVariant();
+    await prisma.reorderSetting.create({ data: { variantId } });
+    await expect(
+      prisma.variant.delete({ where: { id: variantId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+});
+
+describe("daily sales", () => {
+  const salesDate = new Date("2026-12-01");
+
+  test("a variant has one row per day", async () => {
+    const data = { variantId: await createVariant(), salesDate, units: 0 };
+    expect(await prisma.dailySale.create({ data })).toEqual(data);
+    await expect(
+      prisma.dailySale.create({
+        data: { ...data, salesDate: new Date("2026-12-01T15:00:00Z") },
+      }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  test("units cannot be negative", async () => {
+    await expectViolation(
+      prisma.dailySale.create({
+        data: { variantId: await createVariant(), salesDate, units: -1 },
+      }),
+      "daily_sales_units_check",
+    );
+  });
+
+  test("the variant must exist, and cannot be deleted while in use", async () => {
+    await expect(
+      prisma.dailySale.create({
+        data: { variantId: MISSING_ID, salesDate, units: 1 },
+      }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    const variantId = await createVariant();
+    await prisma.dailySale.create({ data: { variantId, salesDate, units: 1 } });
+    await expect(
+      prisma.variant.delete({ where: { id: variantId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+});
+
+describe("exchange rates", () => {
+  test.each<[string, Partial<Prisma.FxRateUncheckedCreateInput>, string]>([
+    ["a rate of 0", { rate: 0 }, "rate_check"],
+    ["a negative rate", { rate: -1 }, "rate_check"],
+    ["a pair of one currency", { toCurrency: "USD" }, "currencies_check"],
+  ])("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.fxRate.create({ data: { ...rateData(), ...change } }),
+      `fx_rates_${constraint}`,
+    );
+  });
+
+  test("refuses NaN", async () => {
+    await expectViolation(
+      prisma.$executeRaw`
+        INSERT INTO fx_rates (from_currency, to_currency, rate, effective_at, entered_by)
+        VALUES ('USD', 'THB', 'NaN', now(), ${userId}::uuid)`,
+      "fx_rates_rate_check",
+    );
+  });
+
+  test("update, upsert, delete and truncate are refused", async () => {
+    const { id } = await prisma.fxRate.create({ data: rateData() });
+    const writes = [
+      () => prisma.fxRate.update({ where: { id }, data: { rate: 1 } }),
+      () => prisma.fxRate.delete({ where: { id } }),
+      () => prisma.fxRate.deleteMany(),
+      () => prisma.$executeRaw`TRUNCATE fx_rates`,
+      () => prisma.$executeRaw`
+        INSERT INTO fx_rates (id, from_currency, to_currency, rate, effective_at, entered_by)
+        VALUES (${id}::uuid, 'USD', 'THB', 1, now(), ${userId}::uuid)
+        ON CONFLICT (id) DO UPDATE SET rate = 1`,
+    ];
+
+    for (const write of writes) {
+      await expect(write()).rejects.toThrow("fx_rates is insert only");
+    }
+    const saved = await prisma.fxRate.findUniqueOrThrow({ where: { id } });
+    expect(saved.rate.toString()).toBe("35.1234");
+  });
+
+  test("the user must exist, and cannot be deleted or given a new ID", async () => {
+    await expect(
+      prisma.fxRate.create({ data: { ...rateData(), enteredById: MISSING_ID } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    const user = await prisma.user.create({
+      data: { name: "Rae Rate", email: "rate-owner@example.com" },
+    });
+    await prisma.fxRate.create({ data: { ...rateData(), enteredById: user.id } });
+    await expect(
+      prisma.user.delete({ where: { id: user.id } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await expect(
+      prisma.$executeRaw`UPDATE users SET id = gen_random_uuid() WHERE id = ${user.id}::uuid`,
+    ).rejects.toThrow("fx_rates_entered_by_fkey");
+  });
+});
+
+describe("purchase orders", () => {
+  test("a new order is a numbered draft without freight, duty or rates", async () => {
+    const order = await prisma.purchaseOrder.create({ data: orderData() });
+    expect(order).toMatchObject({
+      status: "draft",
+      freightMinor: BigInt(0),
+      fxSnapshot: null,
+      submittedAt: null,
+      version: 1,
+    });
+    expect(order.number).toMatch(/^PO-[0-9]{4}$/);
+    expect(order.dutyRate.toString()).toBe("0");
+  });
+
+  test("numbers continue past 9999 without being cut off", async () => {
+    await prisma.$queryRaw`SELECT setval('purchase_order_number_seq', 9998)`;
+    const numbers: string[] = [];
+    for (let count = 0; count < 3; count += 1) {
+      const order = await prisma.purchaseOrder.create({ data: orderData() });
+      numbers.push(order.number);
+    }
+    expect(numbers).toEqual(["PO-9999", "PO-10000", "PO-10001"]);
+  });
+
+  test("two orders cannot share a number", async () => {
+    const { number } = await prisma.purchaseOrder.create({ data: orderData() });
+    await expect(
+      prisma.purchaseOrder.create({ data: { ...orderData(), number } }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  test("a client request creates one order per supplier when sent 10 times at once", async () => {
+    const data = orderData();
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, () => prisma.purchaseOrder.create({ data })),
+    );
+    expect(results.filter(({ status }) => status === "fulfilled")).toHaveLength(1);
+
+    const other = await prisma.supplier.create({
+      data: { name: "Second supplier", currency: "GBP" },
+    });
+    await prisma.purchaseOrder.create({
+      data: { ...data, supplierId: other.id, currency: "GBP" },
+    });
+    const { clientRequestId } = data;
+    expect(await prisma.purchaseOrder.count({ where: { clientRequestId } })).toBe(2);
+  });
+
+  test("a duty rate of 1 fits", async () => {
+    const order = await prisma.purchaseOrder.create({
+      data: { ...orderData(), dutyRate: 1 },
+    });
+    expect(order.dutyRate.toString()).toBe("1");
+  });
+
+  const submittedAt = new Date();
+  const fxSnapshot = { THB: "35.1234" };
+
+  test.each<[string, Partial<Prisma.PurchaseOrderUncheckedCreateInput>, string]>(
+    [
+      ["negative freight", { freightMinor: -1 }, "freight_minor_check"],
+      ["a negative duty rate", { dutyRate: "-0.01" }, "duty_rate_check"],
+      ["a duty rate above 1", { dutyRate: "1.000001" }, "duty_rate_check"],
+      ["a negative total", { totalMinor: -1 }, "total_minor_check"],
+      [
+        "rates that are not an object",
+        { status: "submitted", submittedAt, fxSnapshot: [1] },
+        "fx_snapshot_check",
+      ],
+      ["a draft with rates", { fxSnapshot }, "draft_check"],
+      [
+        "a submitted order without rates",
+        { status: "submitted", submittedAt },
+        "submitted_check",
+      ],
+      [
+        "a submitted order without a time",
+        { status: "submitted", fxSnapshot },
+        "submitted_check",
+      ],
+    ],
+  )("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.purchaseOrder.create({ data: { ...orderData(), ...change } }),
+      `purchase_orders_${constraint}`,
+    );
+  });
+
+  test("a submitted order can have no known rates, and a draft can be cancelled", async () => {
+    await prisma.purchaseOrder.create({
+      data: { ...orderData(), status: "submitted", submittedAt, fxSnapshot: {} },
+    });
+    await prisma.purchaseOrder.create({
+      data: { ...orderData(), status: "cancelled" },
+    });
+  });
+
+  test.each(["supplierId", "createdById"] as const)(
+    "%s must exist",
+    async (field) => {
+      await expect(
+        prisma.purchaseOrder.create({
+          data: { ...orderData(), [field]: MISSING_ID },
+        }),
+      ).rejects.toMatchObject({ code: "P2003" });
+    },
+  );
+
+  test("the supplier and the creator cannot be deleted", async () => {
+    const supplier = await prisma.supplier.create({
+      data: { name: "Ordered from", currency: "USD" },
+    });
+    const user = await prisma.user.create({
+      data: { name: "Olly Order", email: "order-owner@example.com" },
+    });
+    await prisma.purchaseOrder.create({
+      data: { ...orderData(), supplierId: supplier.id, createdById: user.id },
+    });
+    await expect(
+      prisma.supplier.delete({ where: { id: supplier.id } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await expect(
+      prisma.user.delete({ where: { id: user.id } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+});
+
+describe("purchase order lines", () => {
+  test.each<
+    [string, Partial<Prisma.PurchaseOrderLineUncheckedCreateInput>, string]
+  >([
+    ["a quantity of 0", { quantity: 0, lineTotalMinor: 0 }, "quantity_check"],
+    [
+      "a negative cost",
+      { unitCostMinor: -1, lineTotalMinor: -120 },
+      "unit_cost_minor_check",
+    ],
+    [
+      "a total that is not quantity times cost",
+      { lineTotalMinor: 52201 },
+      "line_total_minor_check",
+    ],
+    [
+      "a negative freight share",
+      { freightShareMinor: -1 },
+      "freight_share_minor_check",
+    ],
+    ["negative duty", { dutyMinor: -1 }, "duty_minor_check"],
+    ["a suggestion that is not an object", { suggestion: 120 }, "suggestion_check"],
+  ])("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.purchaseOrderLine.create({
+        data: { ...(await orderLineData()), ...change },
+      }),
+      `purchase_order_lines_${constraint}`,
+    );
+  });
+
+  test("an order has one line per variant", async () => {
+    const data = await orderLineData();
+    await prisma.purchaseOrderLine.create({ data });
+    await expect(
+      prisma.purchaseOrderLine.create({ data }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  test.each(["purchaseOrderId", "variantId"] as const)(
+    "%s must exist",
+    async (field) => {
+      await expect(
+        prisma.purchaseOrderLine.create({
+          data: { ...(await orderLineData()), [field]: MISSING_ID },
+        }),
+      ).rejects.toMatchObject({ code: "P2003" });
+    },
+  );
+
+  test("lines go away with their order, and keep their variant", async () => {
+    const { id, purchaseOrderId, variantId } =
+      await prisma.purchaseOrderLine.create({ data: await orderLineData() });
+    await expect(
+      prisma.variant.delete({ where: { id: variantId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await prisma.purchaseOrder.delete({ where: { id: purchaseOrderId } });
+    expect(await prisma.purchaseOrderLine.count({ where: { id } })).toBe(0);
   });
 });
