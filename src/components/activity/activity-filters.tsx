@@ -37,6 +37,7 @@ export function ActivityFilters({ query, people }: ActivityFiltersProps) {
           <NativeSelectOption value="">Everyone</NativeSelectOption>
           <NativeSelectOption value="shopify">Shopify</NativeSelectOption>
           <NativeSelectOption value="system">Scheduled job</NativeSelectOption>
+          <NativeSelectOption value="supplier">Supplier</NativeSelectOption>
           {people.map(({ id, name }) => (
             <NativeSelectOption key={id} value={id}>
               {name}

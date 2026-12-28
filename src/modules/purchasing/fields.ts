@@ -5,6 +5,7 @@ import {
   type DecimalTextProblem,
 } from "@/modules/reorder/decimal-text";
 
+export const NOTE_MAX_LENGTH = 500;
 const RATE_DECIMALS = 8;
 // The database keeps a rate as numeric(18,8).
 const RATE_WHOLE_DIGITS = 10;
@@ -13,6 +14,19 @@ export const wholeNumberSchema = (min: number, max: number) => {
   const error = `Enter a whole number from ${min.toLocaleString("en-US")} to ${max.toLocaleString("en-US")}.`;
   return z.int(error).min(min, error).max(max, error);
 };
+
+const noteSchema = z
+  .string("Enter a text.")
+  .trim()
+  .max(NOTE_MAX_LENGTH, `Use ${NOTE_MAX_LENGTH} characters or fewer.`)
+  // PostgreSQL text cannot hold this character.
+  .refine((value) => !value.includes("\0"), "Remove the invalid character.");
+
+export const optionalNoteSchema = noteSchema
+  .nullish()
+  .transform((note) => note || null);
+
+export const requiredNoteSchema = noteSchema.min(1, "Enter a reason.");
 
 /** Turns text such as "4.35" into minor units. */
 export const moneySchema = z.string("Enter an amount.").transform((text, context) => {

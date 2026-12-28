@@ -27,7 +27,8 @@ export function ActivityTable({ entries }: { entries: ActivityEntry[] }) {
 }
 
 function ActivityRow({ entry }: { entry: ActivityEntry }) {
-  const { createdAt, who, details, variant, locationName, batchId } = entry;
+  const { createdAt, who, details, variant, locationName, batchId, order } =
+    entry;
 
   return (
     <tr className="align-top">
@@ -46,6 +47,14 @@ function ActivityRow({ entry }: { entry: ActivityEntry }) {
                 .join(", ")}
             </span>
           </>
+        )}
+        {order && (
+          <Link
+            href={`/orders/${order.id}`}
+            className="font-medium whitespace-nowrap underline underline-offset-4"
+          >
+            {order.number}
+          </Link>
         )}
       </td>
       <td className="px-3 py-2">

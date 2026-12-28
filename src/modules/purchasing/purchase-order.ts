@@ -1,10 +1,17 @@
 import { z } from "zod";
 import type { PurchaseOrderStatus } from "@/db/generated/enums";
 import type { ReorderCalculated } from "@/modules/reorder";
-import { moneySchema, percentSchema, wholeNumberSchema } from "./fields";
+import {
+  moneySchema,
+  optionalNoteSchema,
+  percentSchema,
+  requiredNoteSchema,
+  wholeNumberSchema,
+} from "./fields";
+import type { PurchaseOrderAction } from "./order-transitions";
 import type { Currency, VariantLabel } from "./supplier";
 
-export type { PurchaseOrderStatus };
+export type { PurchaseOrderAction, PurchaseOrderStatus };
 
 export const ORDER_MAX_LINES = 200;
 export const ORDER_MAX_QUANTITY = 1_000_000;
@@ -51,13 +58,25 @@ export const purchaseOrderSubmitSchema = z.strictObject({
   version: versionSchema,
 });
 
+/** For approve, receive and cancel. */
+export const orderActionSchema = z.strictObject({
+  version: versionSchema,
+  note: optionalNoteSchema,
+});
+
+export const orderRejectSchema = orderActionSchema.extend({
+  note: requiredNoteSchema,
+});
+
+/** For creating and cancelling the supplier link. */
+export const orderLinkSchema = z.strictObject({ version: versionSchema });
+
 export type NewPurchaseOrders = z.output<typeof newPurchaseOrdersSchema>;
 export type PurchaseOrderChange = z.output<typeof purchaseOrderChangeSchema>;
 
 /** What the browser sends. */
 export type NewPurchaseOrdersBody = z.input<typeof newPurchaseOrdersSchema>;
 export type PurchaseOrderChangeBody = z.input<typeof purchaseOrderChangeSchema>;
-export type PurchaseOrderSubmitBody = z.input<typeof purchaseOrderSubmitSchema>;
 
 /** The answer of POST /api/purchase-orders. */
 export interface NewPurchaseOrdersAnswer {
@@ -110,4 +129,41 @@ export interface PurchaseOrderDetails extends PurchaseOrderSummary {
   lines: PurchaseOrderLineView[];
   /** In the two other currencies. A draft uses the rates of now, and later the saved ones count. */
   converted: ConvertedTotal[];
+}
+
+export interface OrderDecision {
+  decision: "approved" | "rejected";
+  by: string;
+  note: string | null;
+  at: string;
+}
+
+export interface SupplierReply {
+  decision: "accepted" | "declined";
+  reason: string | null;
+  at: string;
+}
+
+export interface OrderLink {
+  state: "active" | "expired" | "cancelled" | "answered";
+  expiresAt: string;
+}
+
+/** The order as one user sees it. */
+export interface PurchaseOrderView extends PurchaseOrderDetails {
+  /** What this user may do now. */
+  actions: PurchaseOrderAction[];
+  /** Newest first. */
+  decisions: OrderDecision[];
+  reply: SupplierReply | null;
+  /** The newest one. Null when there never was one. */
+  link: OrderLink | null;
+}
+
+/** The answer of POST /api/purchase-orders/:id/link. */
+export interface NewOrderLinkAnswer {
+  /** Shown this once only, because StockDesk does not keep it. */
+  url: string;
+  expiresAt: string;
+  order: PurchaseOrderView;
 }

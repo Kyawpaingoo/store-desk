@@ -7,14 +7,20 @@ import {
   fractionToPercent,
   reorderResultSchema,
 } from "@/modules/reorder";
+import type { PurchasingUser } from "./manager";
 import { convertToOthers, findOrderRates, readSavedRates } from "./order-rates";
+import { allowedActions } from "./order-transitions";
 import {
   ORDER_MAX_LINES,
+  type OrderLink,
   type PurchaseOrderDetails,
   type PurchaseOrderSummary,
+  type PurchaseOrderView,
 } from "./purchase-order";
+import { sum, toReply } from "./order-parts";
 
 const LISTED_ORDERS = 50;
+const SHOWN_DECISIONS = 50;
 
 /** The leftover cents of the freight go by this order, so a change and the page must share it. */
 export const LINE_ORDER = [
@@ -44,48 +50,103 @@ export async function listPurchaseOrders(): Promise<PurchaseOrderSummary[]> {
   return orders.map(toSummary);
 }
 
-/** Null when the order does not exist. */
-export async function getPurchaseOrder(
-  id: string,
-): Promise<PurchaseOrderDetails | null> {
-  if (!z.uuid().safeParse(id).success) return null;
-
-  const order = await prisma.purchaseOrder.findUnique({
-    where: { id },
+const orderFields = {
+  ...summaryFields,
+  version: true,
+  supplierId: true,
+  createdById: true,
+  submittedAt: true,
+  freightMinor: true,
+  dutyRate: true,
+  fxSnapshot: true,
+  lines: {
+    orderBy: LINE_ORDER,
+    take: ORDER_MAX_LINES,
     select: {
-      ...summaryFields,
-      version: true,
-      supplierId: true,
-      createdById: true,
-      submittedAt: true,
-      freightMinor: true,
-      dutyRate: true,
-      fxSnapshot: true,
-      lines: {
-        orderBy: LINE_ORDER,
-        take: ORDER_MAX_LINES,
-        select: {
-          id: true,
-          quantity: true,
-          unitCostMinor: true,
-          lineTotalMinor: true,
-          freightShareMinor: true,
-          dutyMinor: true,
-          suggestion: true,
-          variant: {
-            select: {
-              id: true,
-              sku: true,
-              productTitle: true,
-              variantTitle: true,
-            },
-          },
-        },
+      id: true,
+      quantity: true,
+      unitCostMinor: true,
+      lineTotalMinor: true,
+      freightShareMinor: true,
+      dutyMinor: true,
+      suggestion: true,
+      variant: {
+        select: { id: true, sku: true, productTitle: true, variantTitle: true },
       },
     },
-  });
+  },
+  approvals: {
+    orderBy: [{ decidedAt: "desc" }, { id: "desc" }],
+    take: SHOWN_DECISIONS,
+    select: {
+      decision: true,
+      decidedBy: { select: { name: true } },
+      note: true,
+      decidedAt: true,
+    },
+  },
+  supplierLinks: {
+    // At most one is not cancelled, and that one comes first.
+    orderBy: [
+      { revokedAt: { sort: "desc", nulls: "first" } },
+      { createdAt: "desc" },
+      { id: "desc" },
+    ],
+    take: 1,
+    select: {
+      expiresAt: true,
+      revokedAt: true,
+      respondedAt: true,
+      reply: true,
+      declineReason: true,
+    },
+  },
+} satisfies Prisma.PurchaseOrderSelect;
+
+type OrderRecord = Prisma.PurchaseOrderGetPayload<{ select: typeof orderFields }>;
+
+/** Null when the order does not exist. */
+export async function getPurchaseOrderFor(
+  user: PurchasingUser,
+  id: string,
+): Promise<PurchaseOrderView | null> {
+  const order = await findOrder(id);
   if (!order) return null;
 
+  const newestLink = order.supplierLinks.at(0);
+  const link = newestLink ? toLink(newestLink) : null;
+  return {
+    ...(await toDetails(order)),
+    actions: allowedActions(
+      {
+        ...order,
+        canOpenLink:
+          newestLink !== undefined &&
+          newestLink.revokedAt === null &&
+          newestLink.expiresAt > new Date(),
+      },
+      user,
+    ),
+    decisions: order.approvals.map(
+      ({ decision, decidedBy, note, decidedAt }) => ({
+        decision,
+        by: decidedBy.name,
+        note,
+        at: decidedAt.toISOString(),
+      }),
+    ),
+    // No link is created after a reply, so the answered one is the newest.
+    reply: newestLink ? toReply(newestLink) : null,
+    link,
+  };
+}
+
+async function findOrder(id: string): Promise<OrderRecord | null> {
+  if (!z.uuid().safeParse(id).success) return null;
+  return prisma.purchaseOrder.findUnique({ where: { id }, select: orderFields });
+}
+
+async function toDetails(order: OrderRecord): Promise<PurchaseOrderDetails> {
   const { version, supplierId, createdById, currency, totalMinor, lines } = order;
   const rates =
     order.status === "draft"
@@ -101,8 +162,8 @@ export async function getPurchaseOrder(
     freight: formatMoney(order.freightMinor),
     dutyPercent: fractionToPercent(order.dutyRate.toFixed()),
     duty: formatMoney(sum(lines.map((line) => line.dutyMinor))),
-    lines: lines.map(({ id: lineId, variant, quantity, ...line }) => ({
-      id: lineId,
+    lines: lines.map(({ id, variant, quantity, ...line }) => ({
+      id,
       variant,
       quantity,
       unitCost: formatMoney(line.unitCostMinor),
@@ -112,6 +173,24 @@ export async function getPurchaseOrder(
       suggestion: readSuggestion(line.suggestion),
     })),
     converted: convertToOthers(totalMinor, currency, rates),
+  };
+}
+
+function toLink({
+  expiresAt,
+  revokedAt,
+  respondedAt,
+}: OrderRecord["supplierLinks"][number]): OrderLink {
+  const expired = expiresAt <= new Date();
+  return {
+    state: revokedAt
+      ? "cancelled"
+      : respondedAt
+        ? "answered"
+        : expired
+          ? "expired"
+          : "active",
+    expiresAt: expiresAt.toISOString(),
   };
 }
 
@@ -147,8 +226,4 @@ function readSuggestion(stored: Prisma.JsonValue) {
     throw new Error("An order line has no calculation.");
   }
   return result;
-}
-
-function sum(values: bigint[]) {
-  return values.reduce((total, value) => total + value, BigInt(0));
 }

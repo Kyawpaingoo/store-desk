@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { OrderScreen } from "@/components/orders/order-screen";
 import { Skeleton } from "@/components/ui/skeleton";
 import { requirePageSession } from "@/lib/session";
-import { getPurchaseOrder } from "@/modules/purchasing/purchase-order-read";
+import { getPurchaseOrderFor } from "@/modules/purchasing/purchase-order-read";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -19,10 +19,19 @@ export default function OrderPage({ params }: PageProps<"/orders/[id]">) {
 }
 
 async function Order({ params }: Pick<PageProps<"/orders/[id]">, "params">) {
-  await requirePageSession();
-  const order = await getPurchaseOrder((await params).id);
+  const { user } = await requirePageSession();
+  const order = await getPurchaseOrderFor(user, (await params).id);
   if (!order) notFound();
-  return <OrderScreen key={order.id} initial={order} />;
+  return (
+    <OrderScreen
+      key={order.id}
+      initial={order}
+      viewer={{
+        isManager: user.role === "manager",
+        isCreator: order.createdById === user.id,
+      }}
+    />
+  );
 }
 
 function OrderSkeleton() {

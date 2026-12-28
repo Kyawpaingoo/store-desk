@@ -76,6 +76,8 @@ test("the indexes from the spec exist", async () => {
     "purchase_orders USING btree (created_at DESC, id DESC)",
     "purchase_orders USING btree (status, created_at DESC, id DESC)",
     "purchase_order_lines USING btree (variant_id)",
+    "supplier_links USING btree (purchase_order_id) WHERE ((revoked_at IS NULL) AND (responded_at IS NULL))",
+    "notifications USING btree (user_id) WHERE (read_at IS NULL)",
   ]) {
     expect(definitions).toContain(expected);
   }

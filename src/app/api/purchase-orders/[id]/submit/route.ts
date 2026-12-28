@@ -13,13 +13,13 @@ export const POST = handleRoute(
     request,
     { params }: RouteContext<"/api/purchase-orders/[id]/submit">,
   ) => {
-    await requireSession();
+    const { user } = await requireSession();
     assertSameOrigin(request);
     const { id } = parseInput(paramsSchema, await params);
     const body: unknown = await request.json().catch(() => null);
 
     const { version } = parseInput(purchaseOrderSubmitSchema, body);
-    return Response.json(await submitPurchaseOrder(id, version), {
+    return Response.json(await submitPurchaseOrder(user, id, version), {
       headers: { "Cache-Control": "no-store" },
     });
   },

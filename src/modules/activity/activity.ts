@@ -9,6 +9,15 @@ export const ACTIVITY_TYPES = [
   "batch_saved",
   "import_completed",
   "import_failed",
+  "batch_finished_with_conflicts",
+  "order_submitted",
+  "order_approved",
+  "order_rejected",
+  "order_sent",
+  "order_accepted",
+  "order_declined",
+  "order_received",
+  "order_cancelled",
 ] as const;
 
 const cursorSchema = z
@@ -23,7 +32,7 @@ const cursorSchema = z
 export const activityQuerySchema = z.object({
   /** A user ID, or a source that is not a person. */
   by: z
-    .union([z.uuid(), z.enum(["shopify", "system"])])
+    .union([z.uuid(), z.enum(["shopify", "system", "supplier"])])
     .optional()
     .catch(undefined),
   type: z.enum(ACTIVITY_TYPES).optional().catch(undefined),
@@ -45,6 +54,8 @@ const change = z.object({
   toQuantity: z.int(),
 });
 const savedChange = change.extend({ batchId: z.uuid() });
+/** The note of the user, or the reason of a supplier. */
+const orderNote = z.object({ note: z.string().nullable() });
 
 /** What the code that records an event stores with it. */
 export const activityDetailsSchema = z.discriminatedUnion("type", [
@@ -73,6 +84,18 @@ export const activityDetailsSchema = z.discriminatedUnion("type", [
     type: z.literal("import_failed"),
     data: z.object({ message: z.string() }),
   }),
+  z.object({
+    type: z.literal("batch_finished_with_conflicts"),
+    data: z.object({ conflicts: z.int() }),
+  }),
+  z.object({ type: z.literal("order_submitted"), data: orderNote }),
+  z.object({ type: z.literal("order_approved"), data: orderNote }),
+  z.object({ type: z.literal("order_rejected"), data: orderNote }),
+  z.object({ type: z.literal("order_sent"), data: orderNote }),
+  z.object({ type: z.literal("order_accepted"), data: orderNote }),
+  z.object({ type: z.literal("order_declined"), data: orderNote }),
+  z.object({ type: z.literal("order_received"), data: orderNote }),
+  z.object({ type: z.literal("order_cancelled"), data: orderNote }),
 ]);
 
 export type ActivityDetails = z.output<typeof activityDetailsSchema>;
@@ -88,6 +111,8 @@ export interface ActivityEntry {
   locationName: string | null;
   /** The save it belongs to. */
   batchId: string | null;
+  /** The purchase order it is about. */
+  order: { id: string; number: string } | null;
 }
 
 export interface ActivityPage {

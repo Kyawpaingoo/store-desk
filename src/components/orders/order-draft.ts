@@ -163,9 +163,9 @@ export function savedAmounts(order: PurchaseOrderDetails): OrderAmounts {
 }
 
 /** The page and the last answer can both be the newest. With the same version, the page is. */
-export function newestOrder(
-  page: PurchaseOrderDetails,
-  answer: PurchaseOrderDetails | null,
+export function newestOrder<Order extends PurchaseOrderDetails>(
+  page: Order,
+  answer: Order | null,
 ) {
   return answer && answer.version > page.version ? answer : page;
 }

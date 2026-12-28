@@ -2,7 +2,13 @@ import { expect, test } from "vitest";
 import { NETWORK_ERROR, RequestError } from "@/components/request";
 import { describeCreateError, describeOrderError } from "./order-error";
 
-test.each(["ORDER_VERSION_CHANGED", "ORDER_NOT_DRAFT", "REORDER_CHANGED"])(
+test.each([
+  "ORDER_VERSION_CHANGED",
+  "ORDER_STATUS_CHANGED",
+  "ORDER_NOT_DRAFT",
+  "OWN_ORDER",
+  "REORDER_CHANGED",
+])(
   "%s offers to load the current data",
   (code) => {
     const message = describeOrderError(new RequestError(409, code), "Not saved");

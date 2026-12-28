@@ -17,7 +17,11 @@ const CHANGED: Record<string, string> = {
   ORDER_VERSION_CHANGED:
     "Somebody else changed this order. Load the latest version. What you typed stays in its fields.",
   ORDER_NOT_DRAFT:
-    "Somebody else has already submitted this order, so it cannot be changed any more. Load the latest version to see it.",
+    "This order is no longer a draft, so it cannot be changed any more. Load the latest version to see it.",
+  ORDER_STATUS_CHANGED:
+    "The status of this order has changed, so this is no longer possible. Load the latest version to see it.",
+  OWN_ORDER:
+    "You created this order, so another manager must approve or reject it.",
 };
 
 export function describeOrderError(

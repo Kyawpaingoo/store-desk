@@ -2,20 +2,24 @@ import "server-only";
 import { prisma } from "@/db/client";
 import type { Prisma } from "@/db/generated/client";
 import { AppError } from "@/lib/errors";
+import { recordEvent } from "@/modules/activity/record-event";
 import { calculateOrderCosts } from "@/modules/reorder";
+import type { PurchasingUser } from "./manager";
+import { moveOrder, orderNotFound } from "./order-move";
 import { findOrderRates } from "./order-rates";
-import type { PurchaseOrderChange, PurchaseOrderDetails } from "./purchase-order";
-import { getPurchaseOrder, LINE_ORDER } from "./purchase-order-read";
+import type { PurchaseOrderChange, PurchaseOrderView } from "./purchase-order";
+import { getPurchaseOrderFor, LINE_ORDER } from "./purchase-order-read";
 
 type Transaction = Prisma.TransactionClient;
 
 export async function changePurchaseOrder(
+  user: PurchasingUser,
   id: string,
   { version, freight, dutyPercent, lines }: PurchaseOrderChange,
-): Promise<PurchaseOrderDetails> {
+): Promise<PurchaseOrderView> {
   await prisma.$transaction(async (tx) => {
     // The order stays locked until the commit, so its lines cannot change below.
-    await updateDraft(tx, id, version, {
+    await moveOrder(tx, user, { id, version }, "edit", {
       freightMinor: freight,
       dutyRate: dutyPercent,
     });
@@ -54,59 +58,48 @@ export async function changePurchaseOrder(
       select: { id: true },
     });
   });
-  return readOrder(id);
+  return readOrder(user, id);
 }
 
 /** Saves the rates of this moment on the order, so that later rates never change it. */
 export async function submitPurchaseOrder(
+  user: PurchasingUser,
   id: string,
   version: number,
-): Promise<PurchaseOrderDetails> {
+): Promise<PurchaseOrderView> {
   await prisma.$transaction(async (tx) => {
     const order = await tx.purchaseOrder.findUnique({
       where: { id },
       select: { currency: true },
     });
     if (!order) throw orderNotFound();
-    await updateDraft(tx, id, version, {
-      status: "submitted",
-      submittedAt: new Date(),
-      fxSnapshot: await findOrderRates(tx, order.currency),
-    });
-  });
-  return readOrder(id);
-}
-
-/** Refuses the change when somebody else changed the order first. */
-async function updateDraft(
-  tx: Transaction,
-  id: string,
-  version: number,
-  data: Prisma.PurchaseOrderUpdateManyMutationInput,
-) {
-  const { count } = await tx.purchaseOrder.updateMany({
-    where: { id, version, status: "draft" },
-    data: { ...data, version: { increment: 1 } },
-  });
-  if (count === 1) return;
-
-  const order = await tx.purchaseOrder.findUnique({
-    where: { id },
-    select: { status: true },
-  });
-  if (!order) throw orderNotFound();
-  if (order.status !== "draft") {
-    throw new AppError(
-      409,
-      "ORDER_NOT_DRAFT",
-      "This order was already submitted, so it cannot be changed.",
+    const { createdById } = await moveOrder(
+      tx,
+      user,
+      { id, version },
+      "submit",
+      {
+        submittedAt: new Date(),
+        fxSnapshot: await findOrderRates(tx, order.currency),
+      },
     );
-  }
-  throw new AppError(
-    409,
-    "ORDER_VERSION_CHANGED",
-    "Someone else changed this order. Reload to see the latest version.",
-  );
+
+    const managers = await tx.user.findMany({
+      where: { role: "manager", id: { not: createdById } },
+      select: { id: true },
+    });
+    await recordEvent(
+      tx,
+      {
+        type: "order_submitted",
+        data: { note: null },
+        actorId: user.id,
+        entityId: id,
+      },
+      managers.map((manager) => manager.id),
+    );
+  });
+  return readOrder(user, id);
 }
 
 interface LineAmounts {
@@ -135,14 +128,14 @@ async function saveLines(tx: Transaction, lines: LineAmounts[]) {
     WHERE l.id = row.id`;
 }
 
-async function readOrder(id: string) {
-  const order = await getPurchaseOrder(id);
+/** For the answer of a change that was made. */
+export async function readOrder(
+  user: PurchasingUser,
+  id: string,
+): Promise<PurchaseOrderView> {
+  const order = await getPurchaseOrderFor(user, id);
   if (!order) throw orderNotFound();
   return order;
-}
-
-function orderNotFound() {
-  return new AppError(404, "ORDER_NOT_FOUND", "This order does not exist.");
 }
 
 function unknownLine() {

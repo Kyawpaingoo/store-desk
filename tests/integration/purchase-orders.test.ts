@@ -8,11 +8,11 @@ import { prisma } from "@/db/client";
 import type { Prisma } from "@/db/generated/client";
 import type {
   NewPurchaseOrdersAnswer,
-  PurchaseOrderDetails,
+  PurchaseOrderView,
   PurchaseOrderStatus,
 } from "@/modules/purchasing/purchase-order";
 import {
-  getPurchaseOrder,
+  getPurchaseOrderFor,
   listPurchaseOrders,
 } from "@/modules/purchasing/purchase-order-read";
 import { getReorderPage } from "@/modules/purchasing/reorder-read";
@@ -131,12 +131,12 @@ async function createOrder(currency: Currency = "USD", quantity = 120, variants 
 }
 
 async function details(id: string) {
-  const order = await getPurchaseOrder(id);
+  const order = await getPurchaseOrderFor(staff.user, id);
   if (!order) throw new Error("The order does not exist.");
   return order;
 }
 
-const changeOf = (order: PurchaseOrderDetails, change = {}) => ({
+const changeOf = (order: PurchaseOrderView, change = {}) => ({
   version: order.version,
   freight: "0",
   dutyPercent: "0",
@@ -365,7 +365,7 @@ describe("changing a draft", () => {
   test("calculates every amount again, and removes a line that is left out", async () => {
     const order = await createOrder("USD", 1, 4);
     const lines = order.lines.slice(0, 3).map(({ id }) => ({ id, quantity: 2 }));
-    const saved = await read<PurchaseOrderDetails>(
+    const saved = await read<PurchaseOrderView>(
       send.change(order.id, changeOf(order, { freight: "10", dutyPercent: "7.5", lines })),
     );
     expect(saved).toMatchObject({
@@ -419,7 +419,7 @@ describe("submitting", () => {
     await addRate("THB", "35.1234");
     await addRate("GBP", "0.7512");
     const draft = await createOrder("USD", 120);
-    const saved = await read<PurchaseOrderDetails>(
+    const saved = await read<PurchaseOrderView>(
       send.change(draft.id, changeOf(draft, { freight: "60", dutyPercent: "5" })),
     );
     const amounts = {
@@ -434,7 +434,7 @@ describe("submitting", () => {
     };
     expect(saved).toMatchObject({ status: "draft", ...amounts });
 
-    const submitted = await read<PurchaseOrderDetails>(
+    const submitted = await read<PurchaseOrderView>(
       send.submit(draft.id, { version: saved.version }),
     );
     expect(submitted).toMatchObject({
@@ -459,7 +459,7 @@ describe("submitting", () => {
 
   test("a missing rate does not stop it", async () => {
     const order = await createOrder("THB");
-    const submitted = await read<PurchaseOrderDetails>(send.submit(order.id, { version: 1 }));
+    const submitted = await read<PurchaseOrderView>(send.submit(order.id, { version: 1 }));
     expect(submitted.converted).toContainEqual({ currency: "GBP", amount: null, rate: null });
   });
 
@@ -497,6 +497,6 @@ test.each([
 });
 
 test("an unknown order ID gives nothing", async () => {
-  expect(await getPurchaseOrder(randomUUID())).toBeNull();
-  expect(await getPurchaseOrder("not-an-id")).toBeNull();
+  expect(await getPurchaseOrderFor(staff.user, "not-an-id")).toBeNull();
+  expect(await getPurchaseOrderFor(staff.user, randomUUID())).toBeNull();
 });

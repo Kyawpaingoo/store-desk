@@ -7,6 +7,7 @@ import {
   type ActivityPage,
   type ActivityQuery,
 } from "./activity";
+import { findEventOrders } from "./event-orders";
 
 const PAGE_SIZE = 50;
 const MAX_PEOPLE = 200;
@@ -16,6 +17,7 @@ const SOURCES: Record<ActorType, string> = {
   user: "Unknown user",
   shopify: "Shopify",
   system: "Scheduled job",
+  supplier: "Supplier",
 };
 
 /** The newest events first. */
@@ -43,7 +45,7 @@ export async function getActivityPage(
     ...event,
     details: activityDetailsSchema.parse({ type: event.type, data: event.data }),
   }));
-  const [variants, locations] = await Promise.all([
+  const [variants, locations, orders] = await Promise.all([
     findVariants(
       shown
         .filter(({ entityType }) => entityType === "variant")
@@ -54,6 +56,7 @@ export async function getActivityPage(
         "locationId" in data ? [data.locationId] : [],
       ),
     ),
+    findEventOrders(shown),
   ]);
 
   const last = shown.at(-1);
@@ -61,11 +64,15 @@ export async function getActivityPage(
     entries: shown.map(
       ({ id, createdAt, actorType, actor, entityType, entityId, details }) => {
         const { data } = details;
+        const order = orders.get(entityId);
         const savedIn = "batchId" in data ? data.batchId : null;
         return {
           id,
           createdAt: createdAt.toISOString(),
-          who: actor?.name ?? SOURCES[actorType],
+          who:
+            actor?.name ??
+            (actorType === "supplier" ? order?.supplierName : undefined) ??
+            SOURCES[actorType],
           details,
           variant: variants.get(entityId) ?? null,
           locationName:
@@ -73,6 +80,7 @@ export async function getActivityPage(
               ? (locations.get(data.locationId) ?? null)
               : null,
           batchId: entityType === "stock_batch" ? entityId : savedIn,
+          order: order ? { id: entityId, number: order.number } : null,
         };
       },
     ),
@@ -100,7 +108,7 @@ async function activityFilter({
 }: ActivityQuery): Promise<Prisma.ActivityEventWhereInput> {
   return {
     type,
-    ...(by === "shopify" || by === "system"
+    ...(by === "shopify" || by === "system" || by === "supplier"
       ? { actorType: by }
       : { actorId: by }),
     ...(sku && { entityId: { in: await findVariantIds(sku) } }),

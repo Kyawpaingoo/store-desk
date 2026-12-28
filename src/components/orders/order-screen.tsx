@@ -8,7 +8,9 @@ import { TextField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
 import { useWrite } from "@/hooks/use-write";
-import type { PurchaseOrderDetails } from "@/modules/purchasing/purchase-order";
+import type { PurchaseOrderView } from "@/modules/purchasing/purchase-order";
+import { nextStepText, type Viewer } from "./next-step";
+import { OrderActions } from "./order-actions";
 import {
   newestOrder,
   NO_EDITS,
@@ -18,25 +20,30 @@ import {
 } from "./order-draft";
 import { describeOrderError } from "./order-error";
 import { OrderError } from "./order-error-message";
+import { OrderHistory, OrderReturned } from "./order-history";
 import { OrderLines } from "./order-lines";
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderTotals } from "./order-totals";
-import { SubmitOrderButton } from "./submit-order-button";
 
-export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
+interface OrderScreenProps {
+  initial: PurchaseOrderView;
+  viewer: Viewer;
+}
+
+export function OrderScreen({ initial, viewer }: OrderScreenProps) {
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const [answer, setAnswer] = useState<PurchaseOrderDetails | null>(null);
+  const [answer, setAnswer] = useState<PurchaseOrderView | null>(null);
   const [edits, setEdits] = useState<OrderEdits>(NO_EDITS);
   const order = newestOrder(initial, answer);
-  const isDraft = order.status === "draft";
-  const save = useWrite<PurchaseOrderDetails>({
+  const canEdit = order.actions.includes("edit");
+  const save = useWrite<PurchaseOrderView>({
     url: `/api/purchase-orders/${order.id}`,
     method: "PATCH",
   });
 
   const draft = readDraft(order, edits);
-  const hasEdits = isDraft && draft.hasEdits;
+  const hasEdits = canEdit && draft.hasEdits;
   const amounts = hasEdits ? draft.amounts : savedAmounts(order);
   const canSave = hasEdits && draft.amounts !== null && !save.isPending;
   useUnsavedWarning(hasEdits);
@@ -47,7 +54,18 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
     setEdits((current) => ({ ...current, ...change(current) }));
   }
 
-  function showAnswer(newer: PurchaseOrderDetails) {
+  const hasActions = order.actions.some(
+    (action) => action !== "create_link" && action !== "cancel_link",
+  );
+  const nextStep = nextStepText(order, viewer);
+  const actionContext = {
+    order,
+    canAct: !hasEdits && !save.isPending,
+    onReload: reload,
+    onFocusOrder: focusHeading,
+  };
+
+  function showAnswer(newer: PurchaseOrderView) {
     setAnswer(newer);
     setEdits(NO_EDITS);
   }
@@ -103,12 +121,26 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
           )}
         </p>
       </div>
+      <OrderReturned order={order} />
+      {nextStep && (
+        <p className="text-sm">
+          {nextStep}
+          {(order.status === "accepted" || order.status === "received") && (
+            <>
+              {" "}
+              <Link href="/" className="underline underline-offset-4">
+                Open the stock grid
+              </Link>
+            </>
+          )}
+        </p>
+      )}
 
       <OrderLines
-        lines={isDraft ? draft.lines : order.lines}
+        lines={canEdit ? draft.lines : order.lines}
         amounts={amounts}
         editing={
-          isDraft
+          canEdit
             ? {
                 quantityText: draft.quantityText,
                 errorOf: ({ id }) => draft.lineErrors[id],
@@ -129,7 +161,7 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
       />
 
       <div className="flex flex-wrap items-start justify-between gap-6">
-        {isDraft && (
+        {canEdit && (
           <div className="grid w-full max-w-sm grid-cols-2 gap-3">
             <TextField
               label={`Freight in ${order.currency}`}
@@ -158,7 +190,7 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
         <OrderTotals
           currency={order.currency}
           status={order.status}
-          dutyPercent={amounts && (isDraft ? draft.dutyPercent.trim() : order.dutyPercent)}
+          dutyPercent={amounts && (canEdit ? draft.dutyPercent.trim() : order.dutyPercent)}
           amounts={amounts}
           converted={order.converted}
         />
@@ -171,7 +203,7 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
           onReload={reload}
         />
       )}
-      {isDraft && (
+      {hasActions && (
         <section
           aria-label="Order actions"
           className="flex flex-wrap items-center gap-2 text-sm"
@@ -199,21 +231,16 @@ export function OrderScreen({ initial }: { initial: PurchaseOrderDetails }) {
               </Button>
             </>
           )}
-          <SubmitOrderButton
-            order={order}
-            canSubmit={!hasEdits && !save.isPending}
-            onSubmitted={showAnswer}
-            onReload={reload}
-            onFocusOrder={focusHeading}
-          />
+          <OrderActions context={actionContext} onDone={showAnswer} />
           <p role="status" className="text-muted-foreground">
             {hasEdits &&
               (draft.amounts
-                ? "These changes are not saved. Save or discard them before you submit."
+                ? "These changes are not saved. Save or discard them first."
                 : "Correct the marked values, then save.")}
           </p>
         </section>
       )}
+      <OrderHistory order={order} />
     </>
   );
 }

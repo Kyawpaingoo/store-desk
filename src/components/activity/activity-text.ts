@@ -10,6 +10,15 @@ export const TYPE_TEXT: Record<ActivityDetails["type"], string> = {
   batch_saved: "Save started",
   import_completed: "Import finished",
   import_failed: "Import failed",
+  batch_finished_with_conflicts: "Save finished with conflicts",
+  order_submitted: "Order submitted",
+  order_approved: "Order approved",
+  order_rejected: "Order rejected",
+  order_sent: "Order sent to supplier",
+  order_accepted: "Order accepted",
+  order_declined: "Order declined",
+  order_received: "Order received",
+  order_cancelled: "Order cancelled",
 };
 
 export function detailsText({ type, data }: ActivityDetails): string {
@@ -32,6 +41,17 @@ export function detailsText({ type, data }: ActivityDetails): string {
       return `${formatCount(data.rowsRead)} rows read, ${formatCount(data.rowsChanged)} changed`;
     case "import_failed":
       return data.message;
+    case "batch_finished_with_conflicts":
+      return `${formatCount(data.conflicts)} ${data.conflicts === 1 ? "conflict" : "conflicts"}`;
+    case "order_submitted":
+    case "order_approved":
+    case "order_rejected":
+    case "order_sent":
+    case "order_accepted":
+    case "order_declined":
+    case "order_received":
+    case "order_cancelled":
+      return data.note ?? "";
   }
 }
 

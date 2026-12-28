@@ -36,6 +36,9 @@ test.each<[ActivityDetails, string]>([
     { type: "import_completed", data: { rowsRead: 596, rowsChanged: 0 } },
     "596 rows read, 0 changed",
   ],
+  [{ type: "batch_finished_with_conflicts", data: { conflicts: 1 } }, "1 conflict"],
+  [{ type: "order_declined", data: { note: "Out of stock" } }, "Out of stock"],
+  [{ type: "order_sent", data: { note: null } }, ""],
 ])("%j", (details, text) => {
   expect(detailsText(details)).toBe(text);
 });

@@ -1,4 +1,4 @@
-import { randomInt, randomUUID } from "node:crypto";
+import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { prisma } from "@/db/client";
 import type { Prisma } from "@/db/generated/client";
@@ -84,6 +84,44 @@ async function orderLineData(): Promise<Prisma.PurchaseOrderLineUncheckedCreateI
     suggestion: { suggested: 120 },
   };
 }
+
+async function submittedOrder() {
+  return prisma.purchaseOrder.create({
+    data: {
+      ...orderData(),
+      status: "submitted",
+      submittedAt: new Date(),
+      fxSnapshot: {},
+      version: 2,
+    },
+  });
+}
+
+async function approvalData(): Promise<Prisma.ApprovalUncheckedCreateInput> {
+  const { id, version } = await submittedOrder();
+  return {
+    purchaseOrderId: id,
+    orderVersion: version,
+    decision: "approved",
+    decidedById: userId,
+  };
+}
+
+const DAY = 24 * 60 * 60 * 1000;
+
+async function linkData(): Promise<Prisma.SupplierLinkUncheckedCreateInput> {
+  const { id } = await submittedOrder();
+  const createdAt = new Date();
+  return {
+    purchaseOrderId: id,
+    ...newToken(),
+    createdById: userId,
+    createdAt,
+    expiresAt: new Date(createdAt.getTime() + 7 * DAY),
+  };
+}
+
+const newToken = () => ({ tokenHash: randomBytes(32).toString("hex") });
 
 async function expectViolation(write: Promise<unknown>, constraint: string) {
   const error: unknown = await write.then(
@@ -446,6 +484,7 @@ describe("activity events", () => {
     ["a user event without a user", { actorId: null }],
     ["a Shopify event with a user", { actorType: "shopify" }],
     ["a system event with a user", { actorType: "system" }],
+    ["a supplier event with a user", { actorType: "supplier" }],
   ])("refuses %s", async (_name, change) => {
     await expectViolation(
       prisma.activityEvent.create({ data: { ...eventData(), ...change } }),
@@ -453,7 +492,7 @@ describe("activity events", () => {
     );
   });
 
-  test.each(["shopify", "system"] as const)(
+  test.each(["shopify", "system", "supplier"] as const)(
     "%s can be the actor",
     async (actorType) => {
       await prisma.activityEvent.create({
@@ -461,6 +500,27 @@ describe("activity events", () => {
       });
     },
   );
+
+  test.each([
+    "order_submitted",
+    "order_approved",
+    "order_rejected",
+    "order_sent",
+    "order_accepted",
+    "order_declined",
+    "order_received",
+    "order_cancelled",
+  ] as const)("an order can have the event %s", async (type) => {
+    const order = await prisma.purchaseOrder.create({ data: orderData() });
+    await prisma.activityEvent.create({
+      data: {
+        ...eventData(),
+        type,
+        entityType: "purchase_order",
+        entityId: order.id,
+      },
+    });
+  });
 
   test("data must be an object", async () => {
     await expectViolation(
@@ -475,7 +535,7 @@ describe("activity events", () => {
       () => prisma.activityEvent.update({ where: { id }, data: { data: {} } }),
       () => prisma.activityEvent.delete({ where: { id } }),
       () => prisma.activityEvent.deleteMany(),
-      () => prisma.$executeRaw`TRUNCATE activity_events`,
+      () => prisma.$executeRaw`TRUNCATE activity_events CASCADE`,
       () => prisma.$executeRaw`TRUNCATE users CASCADE`,
       () => prisma.$executeRaw`
         INSERT INTO activity_events (id, actor_type, type, entity_type, entity_id)
@@ -528,6 +588,7 @@ describe("activity events", () => {
 
     await prisma.$transaction(async (tx) => {
       await allowReset(tx);
+      await tx.notification.deleteMany();
       await tx.activityEvent.deleteMany();
     });
     expect(await prisma.activityEvent.count()).toBe(0);
@@ -978,5 +1039,307 @@ describe("purchase order lines", () => {
     ).rejects.toMatchObject({ code: "P2003" });
     await prisma.purchaseOrder.delete({ where: { id: purchaseOrderId } });
     expect(await prisma.purchaseOrderLine.count({ where: { id } })).toBe(0);
+  });
+});
+
+describe("approvals", () => {
+  test("a submission is decided once when 10 managers decide at once", async () => {
+    const data = await approvalData();
+    const results = await Promise.allSettled(
+      Array.from({ length: 10 }, (_, index) =>
+        prisma.approval.create({
+          data:
+            index % 2 === 0
+              ? data
+              : { ...data, decision: "rejected", note: "Too many" },
+        }),
+      ),
+    );
+    const refused = results.filter((result) => result.status === "rejected");
+    expect(refused).toHaveLength(9);
+    for (const { reason } of refused) {
+      expect(reason).toMatchObject({ code: "P2002" });
+    }
+  });
+
+  test("a rejected order can be decided again after a new submission", async () => {
+    const data = await approvalData();
+    await prisma.approval.create({
+      data: { ...data, decision: "rejected", note: "Too many" },
+    });
+    await prisma.approval.create({
+      data: { ...data, orderVersion: data.orderVersion + 2 },
+    });
+  });
+
+  test.each<[string, Partial<Prisma.ApprovalUncheckedCreateInput>, string]>([
+    ["a rejection without a note", { decision: "rejected" }, "note_check"],
+    [
+      "a rejection with an empty note",
+      { decision: "rejected", note: "" },
+      "note_check",
+    ],
+    [
+      "a rejection with a blank note",
+      { decision: "rejected", note: " \n\t" },
+      "note_check",
+    ],
+    ["an order version of 0", { orderVersion: 0 }, "order_version_check"],
+  ])("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.approval.create({ data: { ...(await approvalData()), ...change } }),
+      `approvals_${constraint}`,
+    );
+  });
+
+  test("an approval can have a note", async () => {
+    await prisma.approval.create({
+      data: { ...(await approvalData()), note: "Order more next time" },
+    });
+  });
+
+  test("update, upsert, delete and truncate are refused", async () => {
+    const data = await approvalData();
+    const { id } = await prisma.approval.create({ data });
+    const writes = [
+      () => prisma.approval.update({ where: { id }, data: { note: "Changed" } }),
+      () => prisma.approval.delete({ where: { id } }),
+      () => prisma.approval.deleteMany(),
+      () => prisma.$executeRaw`TRUNCATE approvals`,
+      () => prisma.$executeRaw`
+        INSERT INTO approvals (id, purchase_order_id, order_version, decision, decided_by)
+        VALUES (${id}::uuid, ${data.purchaseOrderId}::uuid, 9, 'approved', ${userId}::uuid)
+        ON CONFLICT (id) DO UPDATE SET order_version = 9`,
+    ];
+
+    for (const write of writes) {
+      await expect(write()).rejects.toThrow("approvals is insert only");
+    }
+    expect(
+      await prisma.approval.findUniqueOrThrow({ where: { id } }),
+    ).toMatchObject({ orderVersion: data.orderVersion, note: null });
+  });
+
+  test.each(["purchaseOrderId", "decidedById"] as const)(
+    "%s must exist",
+    async (field) => {
+      await expect(
+        prisma.approval.create({
+          data: { ...(await approvalData()), [field]: MISSING_ID },
+        }),
+      ).rejects.toMatchObject({ code: "P2003" });
+    },
+  );
+
+  test("the order and the manager cannot be deleted", async () => {
+    const user = await prisma.user.create({
+      data: { name: "Ann Approver", email: "approver@example.com" },
+    });
+    const data = { ...(await approvalData()), decidedById: user.id };
+    await prisma.approval.create({ data });
+    await expect(
+      prisma.purchaseOrder.delete({ where: { id: data.purchaseOrderId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await expect(
+      prisma.user.delete({ where: { id: user.id } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+});
+
+describe("supplier links", () => {
+  test("two links cannot share a token", async () => {
+    const data = await linkData();
+    await prisma.supplierLink.create({ data });
+    await expect(
+      prisma.supplierLink.create({
+        data: { ...(await linkData()), tokenHash: data.tokenHash },
+      }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  test("an order has one open link when 5 are created at once", async () => {
+    const data = await linkData();
+    const results = await Promise.allSettled(
+      Array.from({ length: 5 }, () =>
+        prisma.supplierLink.create({ data: { ...data, ...newToken() } }),
+      ),
+    );
+    const refused = results.filter((result) => result.status === "rejected");
+    expect(refused).toHaveLength(4);
+    for (const { reason } of refused) {
+      expect(reason).toMatchObject({ code: "P2002" });
+    }
+  });
+
+  test("a new link needs the old one revoked, even when it has expired", async () => {
+    const data = await linkData();
+    const { id } = await prisma.supplierLink.create({
+      data: {
+        ...data,
+        createdAt: new Date(Date.now() - 8 * DAY),
+        expiresAt: new Date(Date.now() - DAY),
+      },
+    });
+    const next = { ...data, ...newToken() };
+    await expect(
+      prisma.supplierLink.create({ data: next }),
+    ).rejects.toMatchObject({ code: "P2002" });
+
+    await prisma.$transaction([
+      prisma.supplierLink.update({
+        where: { id },
+        data: { revokedAt: new Date() },
+      }),
+      prisma.supplierLink.create({ data: next }),
+    ]);
+  });
+
+  test("an order gets one reply", async () => {
+    const data = await linkData();
+    const reply = { respondedAt: new Date(), reply: "accepted" } as const;
+    await prisma.supplierLink.create({ data: { ...data, ...reply } });
+    await expect(
+      prisma.supplierLink.create({
+        data: { ...data, ...newToken(), ...reply },
+      }),
+    ).rejects.toMatchObject({ code: "P2002" });
+  });
+
+  const respondedAt = new Date();
+
+  test.each<[string, Partial<Prisma.SupplierLinkUncheckedCreateInput>, string]>(
+    [
+      ["a short hash", { tokenHash: "ab12" }, "token_hash_check"],
+      ["a hash that is too long", { tokenHash: "a".repeat(65) }, "token_hash_check"],
+      ["a hash that is not hex", { tokenHash: "g".repeat(64) }, "token_hash_check"],
+      ["a hash in capitals", { tokenHash: "A".repeat(64) }, "token_hash_check"],
+      ["an expiry in the past", { expiresAt: new Date(0) }, "expires_at_check"],
+      ["a reply without a time", { reply: "accepted" }, "reply_check"],
+      ["a reply time without a reply", { respondedAt }, "reply_check"],
+      [
+        "a decline without a reason",
+        { respondedAt, reply: "declined" },
+        "decline_reason_check",
+      ],
+      [
+        "a decline with a blank reason",
+        { respondedAt, reply: "declined", declineReason: " \n" },
+        "decline_reason_check",
+      ],
+      [
+        "a reason on an accepted order",
+        { respondedAt, reply: "accepted", declineReason: "No stock" },
+        "decline_reason_check",
+      ],
+      [
+        "a reason without a reply",
+        { declineReason: "No stock" },
+        "decline_reason_check",
+      ],
+    ],
+  )("refuses %s", async (_name, change, constraint) => {
+    await expectViolation(
+      prisma.supplierLink.create({
+        data: { ...(await linkData()), ...change },
+      }),
+      `supplier_links_${constraint}`,
+    );
+  });
+
+  test("an expired or revoked link cannot be answered", async () => {
+    const answer = { respondedAt: new Date(), reply: "accepted" } as const;
+    const past = new Date(Date.now() - DAY);
+    const createdAt = new Date(Date.now() - 2 * DAY);
+    const expired = await prisma.supplierLink.create({
+      data: { ...(await linkData()), createdAt, expiresAt: past },
+    });
+    const revoked = await prisma.supplierLink.create({
+      data: { ...(await linkData()), createdAt, revokedAt: past },
+    });
+    for (const { id } of [expired, revoked]) {
+      await expectViolation(
+        prisma.supplierLink.update({ where: { id }, data: answer }),
+        "supplier_links_reply_time_check",
+      );
+    }
+  });
+
+  test("an answered link can be revoked later", async () => {
+    const { id } = await prisma.supplierLink.create({
+      data: {
+        ...(await linkData()),
+        respondedAt: new Date(),
+        reply: "declined",
+        declineReason: "No stock",
+      },
+    });
+    await prisma.supplierLink.update({
+      where: { id },
+      data: { revokedAt: new Date(Date.now() + 1000) },
+    });
+  });
+
+  test.each(["purchaseOrderId", "createdById"] as const)(
+    "%s must exist",
+    async (field) => {
+      await expect(
+        prisma.supplierLink.create({
+          data: { ...(await linkData()), [field]: MISSING_ID },
+        }),
+      ).rejects.toMatchObject({ code: "P2003" });
+    },
+  );
+
+  test("the order and the creator cannot be deleted", async () => {
+    const user = await prisma.user.create({
+      data: { name: "Lee Link", email: "link-owner@example.com" },
+    });
+    const data = { ...(await linkData()), createdById: user.id };
+    await prisma.supplierLink.create({ data });
+    await expect(
+      prisma.purchaseOrder.delete({ where: { id: data.purchaseOrderId } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+    await expect(
+      prisma.user.delete({ where: { id: user.id } }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+});
+
+describe("notifications", () => {
+  async function notificationData() {
+    const event = await prisma.activityEvent.create({
+      data: { ...eventData(), type: "batch_finished_with_conflicts" },
+    });
+    return { userId, eventId: event.id };
+  }
+
+  test("a user is told once about an event, and starts unread", async () => {
+    const data = await notificationData();
+    const notification = await prisma.notification.create({ data });
+    expect(notification.readAt).toBeNull();
+    await expect(prisma.notification.create({ data })).rejects.toMatchObject({
+      code: "P2002",
+    });
+  });
+
+  test.each(["userId", "eventId"] as const)("%s must exist", async (field) => {
+    await expect(
+      prisma.notification.create({
+        data: { ...(await notificationData()), [field]: MISSING_ID },
+      }),
+    ).rejects.toMatchObject({ code: "P2003" });
+  });
+
+  test("notifications go away with their user, and keep their event", async () => {
+    const user = await prisma.user.create({
+      data: { name: "Nat Notified", email: "notified@example.com" },
+    });
+    const { eventId } = await notificationData();
+    const { id } = await prisma.notification.create({
+      data: { userId: user.id, eventId },
+    });
+    await prisma.user.delete({ where: { id: user.id } });
+    expect(await prisma.notification.count({ where: { id } })).toBe(0);
+    expect(await prisma.activityEvent.count({ where: { id: eventId } })).toBe(1);
   });
 });
