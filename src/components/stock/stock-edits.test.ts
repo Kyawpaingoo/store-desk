@@ -126,3 +126,14 @@ test("removing, discarding and the note", () => {
   expect(state.note).toHaveLength(NOTE_MAX_LENGTH);
   expect(stockEditsReducer(state, { type: "discardAll" })).toBe(NO_EDITS);
 });
+
+test("a save removes only the numbers it sent", () => {
+  const state = run(set(row("a"), 12), set(row("b"), 14), {
+    type: "saved",
+    lines: [
+      { key: editKey("l1", "a"), toQuantity: 12 },
+      { key: editKey("l1", "b"), toQuantity: 13 },
+    ],
+  });
+  expect([...state.edits.keys()]).toEqual([editKey("l1", "b")]);
+});

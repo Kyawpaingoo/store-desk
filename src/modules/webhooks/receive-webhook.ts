@@ -27,6 +27,7 @@ const levelSchema = z.object({
   available: z.int32().nullable(),
   updated_at: z.iso.datetime({ offset: true }),
 });
+type Level = z.output<typeof levelSchema>;
 const productSchema = z.object({ id: z.int().positive() });
 
 /** Applies a delivery once. The caller has checked the signature. */
@@ -43,12 +44,12 @@ export async function receiveWebhook(webhook: Webhook, payload: unknown) {
   }
 }
 
-async function receiveLevel(
-  webhook: Webhook,
-  level: z.output<typeof levelSchema>,
-) {
-  const { available } = level;
-  if (available === null) return;
+async function receiveLevel(webhook: Webhook, level: Level) {
+  if (level.available === null) return;
+  const { available, updatedAt, isCurrent } = await newestNumber(
+    level,
+    level.available,
+  );
 
   await applyOnce(webhook, async (tx) => {
     // A new row has no old number. The row of an unknown variant comes with its product webhook.
@@ -61,16 +62,17 @@ async function receiveLevel(
         variant_id, location_id, available, shopify_updated_at, synced_at
       )
       SELECT
-        v.id, l.id, ${available}, ${new Date(level.updated_at)}, clock_timestamp()
+        v.id, l.id, ${available}, ${updatedAt}, clock_timestamp()
       FROM variants v, locations l
-      WHERE v.shopify_inventory_item_id = ${`gid://shopify/InventoryItem/${level.inventory_item_id}`}
-        AND l.shopify_location_id = ${`gid://shopify/Location/${level.location_id}`}
+      WHERE v.shopify_inventory_item_id = ${itemId(level)}
+        AND l.shopify_location_id = ${locationId(level)}
         AND v.deleted_at IS NULL
       ON CONFLICT (variant_id, location_id) DO UPDATE SET
         available = EXCLUDED.available,
         shopify_updated_at = EXCLUDED.shopify_updated_at,
         synced_at = greatest(stock_levels.synced_at, clock_timestamp())
       WHERE stock_levels.shopify_updated_at < EXCLUDED.shopify_updated_at
+        OR (${isCurrent} AND stock_levels.shopify_updated_at = EXCLUDED.shopify_updated_at)
       RETURNING
         new.variant_id AS "variantId", new.location_id AS "locationId",
         old.available AS "fromQuantity", new.available AS "toQuantity"`;
@@ -92,6 +94,43 @@ async function receiveLevel(
     });
   });
 }
+
+/**
+ * The time in a webhook has whole seconds, so within one second it cannot tell which number is
+ * newer. Shopify is then asked. The stored time stays, so later webhooks still apply.
+ */
+async function newestNumber(level: Level, available: number) {
+  const updatedAt = new Date(level.updated_at);
+  const sent = { available, updatedAt, isCurrent: false };
+
+  const stored = await prisma.stockLevel.findFirst({
+    where: {
+      variant: { shopifyInventoryItemId: itemId(level) },
+      location: { shopifyLocationId: locationId(level) },
+    },
+    select: { available: true, shopifyUpdatedAt: true },
+  });
+  if (!stored || stored.available === available) return sent;
+  const newerByMs = stored.shopifyUpdatedAt.getTime() - updatedAt.getTime();
+  if (newerByMs < 0 || newerByMs >= 1000) return sent;
+
+  const reading = await getShopifyClient().readStock({
+    inventoryItemId: itemId(level),
+    locationId: locationId(level),
+  });
+  return reading
+    ? {
+        available: reading.available,
+        updatedAt: stored.shopifyUpdatedAt,
+        isCurrent: true,
+      }
+    : sent;
+}
+
+const itemId = ({ inventory_item_id }: Level) =>
+  `gid://shopify/InventoryItem/${inventory_item_id}`;
+const locationId = ({ location_id }: Level) =>
+  `gid://shopify/Location/${location_id}`;
 
 async function receiveProduct(webhook: Webhook, id: number) {
   // Saves the call to Shopify for a repeated delivery. applyOnce makes the real check.

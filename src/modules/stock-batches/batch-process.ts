@@ -100,11 +100,8 @@ async function sendLine(
   line: ClaimedLine,
 ): Promise<LineResult> {
   if (line.resultUnknown && line.keyExpired) {
-    const current = await compareWithShopify(shopify, line);
-    const isUnchanged =
-      current.status === "conflict" &&
-      current.reading.available === line.fromQuantity;
-    if (!isUnchanged) return current;
+    // The old number proves nothing: the change can have been made and sold since.
+    return compareWithShopify(shopify, line);
   }
 
   const sentAt = new Date();

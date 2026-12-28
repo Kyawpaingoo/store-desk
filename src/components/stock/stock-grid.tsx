@@ -158,15 +158,28 @@ export function StockGrid({
   const { rows, rowsById } = table.getRowModel();
   const columns = table.getAllLeafColumns();
 
-  const active: CellPosition =
-    activeCell?.viewKey === viewKey
-      ? {
-          row:
-            rowsById[activeCell.rowId]?.index ??
-            Math.min(activeCell.index, rows.length - 1),
-          column: activeCell.column,
-        }
-      : { row: 0, column: 0 };
+  const active = activePosition();
+
+  /** A refresh can move the row to another page. */
+  function activePosition(): CellPosition {
+    if (activeCell?.viewKey !== viewKey) return { row: 0, column: 0 };
+    const { rowId, index, column } = activeCell;
+    const row = rowsById[rowId];
+    // The first column takes no quantity, so nothing the user types reaches another variant.
+    return row
+      ? { row: row.index, column }
+      : { row: Math.min(index, rows.length - 1), column: 0 };
+  }
+
+  if (
+    editor &&
+    (editor.viewKey !== viewKey || !rowsById[editor.row.variantId])
+  ) {
+    setEditor(null);
+    setNotice({
+      text: `${describeRow(editor.row)} moved to another page or left the list, so the number you were typing was not kept.`,
+    });
+  }
 
   function editOf({ variantId }: ListedRow) {
     return edits.get(editKey(view.location, variantId));

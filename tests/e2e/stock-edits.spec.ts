@@ -97,6 +97,39 @@ test("a changed number is shown, and the edit keeps the first number", async ({
   await expect(line).toContainText("45");
 });
 
+test("a row that moves to another page takes no typing with it", async ({
+  page,
+}) => {
+  await page.goto("/?sort=sku");
+  const row = page.locator("tr[aria-rowindex='4']");
+  const sku = await row.getByRole("rowheader").innerText();
+  await cellOf(page, sku).dblclick();
+  await editor(page).fill("12");
+
+  // Moves the row to the end, as a new number does in a list sorted by quantity.
+  await page.route("**/api/stock?*", async (route) => {
+    const response = await route.fetch();
+    const body = (await response.json()) as StockPage;
+    const moved = body.rows.filter((item) => item.sku === sku);
+    const others = body.rows.filter((item) => item.sku !== sku);
+    await route.fulfill({
+      response,
+      json: { ...body, rows: [...others, ...moved] },
+    });
+  });
+  await expect(page.getByText(/moved to another page or left the list/)).toBeVisible({
+    timeout: 20_000,
+  });
+
+  await expect(row.getByRole("rowheader")).toBeFocused();
+  await page.keyboard.type("5");
+  await page.keyboard.press("Enter");
+  await paste(page, "7001\r\n7002");
+  await expect(page.getByText(/^Nothing was pasted/)).toBeVisible();
+  await expect(editor(page)).toBeHidden();
+  await expect(review(page)).toBeHidden();
+});
+
 test("a pasted column fills the cells below and lists what was refused", async ({
   page,
 }) => {

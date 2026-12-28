@@ -163,6 +163,31 @@ test("an older webhook does not replace a newer number", async () => {
   expect(await events()).toHaveLength(1);
 });
 
+test.each([
+  ["the same time", 0],
+  ["a time with milliseconds in the same second", 700],
+])("%s: the current number is read from Shopify", async (_name, ms) => {
+  const storedAt = new Date(Date.parse(T1) + ms);
+  await prisma.stockLevel.updateMany({
+    where: { variantId },
+    data: { shopifyUpdatedAt: storedAt },
+  });
+  const position = {
+    inventoryItemId: gid("InventoryItem"),
+    locationId: gid("Location"),
+  };
+
+  fake.changeInShopify(position, 3);
+  await deliverStock(4, T1);
+  expect(await stock()).toBe(3);
+  expect(await events()).toMatchObject([
+    { data: { fromQuantity: 5, toQuantity: 3 } },
+  ]);
+
+  await deliverStock(8, T2);
+  expect(await stock()).toBe(8);
+});
+
 test("a wrong signature or changed body gives 401 and changes nothing", async () => {
   const id = randomUUID();
   const payload = stockPayload(9);
@@ -199,12 +224,14 @@ test("an untracked number is ignored", async () => {
   expect(await stock()).toBe(5);
 });
 
-test.each<[string, StockBatchLineStatus, boolean, number, number]>([
+test.each<[string, StockBatchLineStatus, boolean, number, number, number?]>([
   ["a save being sent", "sending", false, 9, 0],
   ["a save with a lost answer", "failed", true, 9, 0],
   ["another number than the save", "sending", false, 8, 1],
   ["a save that Shopify refused", "failed", false, 9, 1],
-])("%s: %s, unknown %s", async (_name, status, resultUnknown, sent, count) => {
+  ["an old save being sent", "sending", false, 9, 0, 2],
+  ["an old save with a lost answer", "failed", true, 9, 1, 2],
+])("%s: %s, unknown %s", async (_name, status, resultUnknown, sent, count, ageDays = 0) => {
   const user = await prisma.user.create({
     data: { name: "Hook", email: `hook-${number}@example.com` },
   });
@@ -212,6 +239,7 @@ test.each<[string, StockBatchLineStatus, boolean, number, number]>([
     data: {
       clientRequestId: randomUUID(),
       createdById: user.id,
+      createdAt: new Date(Date.now() - ageDays * 86_400_000),
       lines: {
         create: {
           variantId,

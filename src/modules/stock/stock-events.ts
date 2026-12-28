@@ -44,7 +44,9 @@ export async function recordStockChanges(
       SELECT 1 FROM stock_batch_lines l JOIN stock_batches b ON b.id = l.batch_id
       WHERE l.variant_id = c."variantId" AND l.location_id = c."locationId"
         AND l.to_quantity = c."toQuantity"
-        AND (l.status = 'sending' OR l.result_unknown)
-        AND b.created_at > now() - interval '1 day'
+        AND (
+          l.status = 'sending'
+          OR (l.result_unknown AND b.created_at > now() - interval '1 day')
+        )
     )`;
 }

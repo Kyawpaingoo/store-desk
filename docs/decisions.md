@@ -63,7 +63,7 @@ GitHub schedules run only from the default branch, can start late, and may be sw
 
 Shopify returns the original result for a repeated key, so retrying a definite rejection with the same key could return the same rejection.
 
-Shopify keeps a key for 24 hours. If a line with an unknown result is older than that, read the current number before sending it again, and apply the lost response rule below.
+Shopify keeps a key for 24 hours. If a line with an unknown result is older than that, read the current number and apply the lost response rule below. It is never sent again by itself, because even the old number does not prove that the change was not made.
 
 ### Lost responses
 
@@ -72,6 +72,8 @@ If a line is sent again after an unknown result and Shopify reports a stale numb
 ### Webhooks
 
 - A product webhook updates products and adds missing stock rows. It never replaces a stock number, because a read just after a change can still return the old one.
+- The time in a webhook has whole seconds. When it falls in the same second as the stored time and the number differs, the current number is read from Shopify.
+- Accepted: a stock webhook that arrives while its new product is still being saved is dropped. The daily correction fixes the number.
 - A webhook caused by our own save is not recorded as a change by "Shopify".
 - Shopify removes subscriptions created through the API after 8 failed deliveries in a row. The daily correction checks that they still exist and creates any that are missing.
 

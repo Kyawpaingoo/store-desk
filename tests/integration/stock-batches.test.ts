@@ -397,7 +397,7 @@ describe("retrying", () => {
   test.each([
     ["the new number counts as saved", 50, "applied", 1],
     ["another number is a conflict", 45, "conflict", 1],
-    ["the old number is sent again", START, "applied", 2],
+    ["the old number is a conflict too", START, "conflict", 1],
   ] as const)(
     "when the key is a day old, %s",
     async (_name, available, status, writes) => {

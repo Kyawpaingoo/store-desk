@@ -5,7 +5,7 @@ import { assertSameOrigin } from "@/lib/origin";
 import { handleRoute } from "@/lib/route";
 
 // Better Auth also serves account self-service routes, such as changing a password.
-// StockDesk has no such feature, and visitors share the demo accounts.
+// StockDesk has no such feature.
 const ALLOWED_PATHS = new Set(["sign-in/email", "sign-out"]);
 
 const authErrorSchema = z.object({

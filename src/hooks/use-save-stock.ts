@@ -15,7 +15,7 @@ const SAVE_KEY = ["stock-batch", "save"];
 interface SaveRequest {
   save: StockSave;
   clientRequestId: string;
-  editKeys: string[];
+  sent: { key: string; toQuantity: number }[];
 }
 
 /** Creates the batch and opens its page, which sends the lines to Shopify. */
@@ -34,9 +34,9 @@ export function useSaveStock() {
         body: JSON.stringify({ ...save, clientRequestId }),
       }),
     networkMode: "always",
-    onSuccess: (batch, { editKeys }) => {
+    onSuccess: (batch, { sent }) => {
       router.push(`/batches/${batch.id}`);
-      dispatch({ type: "remove", keys: editKeys });
+      dispatch({ type: "saved", lines: sent });
       dispatch({ type: "setNote", note: "" });
     },
   });
@@ -53,7 +53,10 @@ export function useSaveStock() {
     mutation.mutate({
       save,
       clientRequestId: lastRequest.current.id,
-      editKeys: lines.map(({ key }) => key),
+      sent: lines.map(({ key, edit }) => ({
+        key,
+        toQuantity: edit.toQuantity,
+      })),
     });
   }
 

@@ -33,6 +33,7 @@ export interface CellEdit {
 export type StockEditsAction =
   | { type: "set"; locationId: string; cells: CellEdit[] }
   | { type: "remove"; keys: string[] }
+  | { type: "saved"; lines: { key: string; toQuantity: number }[] }
   | { type: "discardAll" }
   | { type: "setNote"; note: string }
   | {
@@ -63,6 +64,14 @@ export function stockEditsReducer(
     case "remove": {
       const edits = new Map(state.edits);
       for (const key of action.keys) edits.delete(key);
+      return { ...state, edits };
+    }
+    case "saved": {
+      const edits = new Map(state.edits);
+      // The user can have changed the cell again while the save was on its way.
+      for (const { key, toQuantity } of action.lines) {
+        if (edits.get(key)?.toQuantity === toQuantity) edits.delete(key);
+      }
       return { ...state, edits };
     }
     case "discardAll":
