@@ -1,7 +1,7 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { config, json, stubShopify } from "../../../tests/support/shopify-http";
 import { findVariantsBySku } from "./catalog-read";
-import { readStockAtLocation, readStockOfItems } from "./inventory-read";
+import { readProduct, readStockAtLocation, readStockOfItems } from "./inventory-read";
 import { readShop } from "./shop-read";
 import { createTransport } from "./transport";
 
@@ -90,4 +90,63 @@ test("a SKU search with more matches than one page is refused", async () => {
     productVariants: { pageInfo: { hasNextPage: true }, nodes: [] },
   });
   await expect(findVariantsBySku(send, "A")).rejects.toThrow("Too many");
+});
+
+test("a product is read over all its pages", async () => {
+  const page = (number: number, endCursor: string | null) => () =>
+    json({
+      data: {
+        product: {
+          title: "Tee",
+          variants: {
+            pageInfo: { hasNextPage: endCursor !== null, endCursor },
+            nodes: [
+              {
+                id: `gid://shopify/ProductVariant/${number}`,
+                sku: null,
+                title: "S",
+                inventoryItem: {
+                  id: `gid://shopify/InventoryItem/${number}`,
+                  tracked: true,
+                  inventoryLevels: {
+                    nodes: [
+                      {
+                        updatedAt: "2026-12-27T11:52:20Z",
+                        location: { id: position.locationId },
+                        quantities: [{ quantity: number }],
+                      },
+                    ],
+                  },
+                },
+              },
+            ],
+          },
+        },
+      },
+    });
+  const { calls } = stubShopify([page(1, "next"), page(2, null)]);
+
+  const product = await readProduct(
+    createTransport(config),
+    "gid://shopify/Product/9",
+  );
+
+  expect(JSON.parse(calls[1]?.body ?? "").variables.after).toBe("next");
+  expect(product?.variants).toMatchObject([
+    { inventoryItemId: "gid://shopify/InventoryItem/1", sku: "" },
+    { productId: "gid://shopify/Product/9", productTitle: "Tee" },
+  ]);
+  expect(product?.levels).toEqual(
+    [1, 2].map((number) => ({
+      variantId: `gid://shopify/ProductVariant/${number}`,
+      locationId: position.locationId,
+      available: number,
+      updatedAt: new Date("2026-12-27T11:52:20Z"),
+    })),
+  );
+});
+
+test("a deleted product is null", async () => {
+  const { send } = answerWith({ product: null });
+  expect(await readProduct(send, "gid://shopify/Product/9")).toBeNull();
 });

@@ -13,6 +13,7 @@ import {
   vi,
 } from "vitest";
 import { GET, POST } from "@/app/api/sync/import/route";
+import { POST as RECONCILE } from "@/app/api/cron/reconcile/route";
 import { POST as PROCESS } from "@/app/api/sync/runs/[id]/process/route";
 import { prisma } from "@/db/client";
 import { PrismaClient } from "@/db/generated/client";
@@ -26,6 +27,7 @@ import {
   processImport,
   startImport,
 } from "@/modules/sync/import";
+import type { DailyAnswer } from "@/modules/sync/daily-correction";
 import type { ProcessAnswer, SyncAnswer } from "@/modules/sync/sync-progress";
 import { FakeShopify } from "../support/fake-shopify";
 
@@ -1003,5 +1005,129 @@ describe("the routes", () => {
   test("no run is created while Shopify is not set up", async () => {
     await expectError(POST(post()), 503, "SHOPIFY_NOT_CONNECTED");
     expect(await prisma.syncRun.count()).toBe(0);
+  });
+});
+
+describe("the daily correction", () => {
+  const SECRET = process.env.CRON_SECRET ?? "";
+  const WEBHOOK_URL = `${APP_URL}/api/webhooks/shopify`;
+
+  const call = (runId?: string, authorization = `Bearer ${SECRET}`) =>
+    RECONCILE(
+      new Request(
+        `${APP_URL}/api/cron/reconcile${runId ? `?run=${runId}` : ""}`,
+        { method: "POST", headers: { authorization } },
+      ),
+    );
+
+  async function runDaily() {
+    const answer = (await (await call()).json()) as DailyAnswer;
+    expect(answer.nextRequestInSeconds).toBeNull();
+    return answer;
+  }
+
+  /** Imports once, so that later runs only correct. */
+  async function connectAndImport(variants: number) {
+    const fake = connect({ variants });
+    await fake.createMissingWebhooks(WEBHOOK_URL);
+    await runImport();
+    return fake;
+  }
+
+  test.each([
+    ["no secret", ""],
+    ["a wrong secret", "Bearer wrong"],
+    ["the secret without its scheme", SECRET],
+  ])("%s is refused", async (_name, authorization) => {
+    connect();
+    expect((await call(undefined, authorization)).status).toBe(401);
+    expect(await prisma.syncRun.count()).toBe(0);
+  });
+
+  test("a wrong number is corrected and recorded once", async () => {
+    const fake = await connectAndImport(3);
+    fake.changeInShopify({ inventoryItemId: itemId(1), locationId: MAIN }, 90);
+
+    const { runId, problems } = await runDaily();
+
+    expect(problems).toEqual([]);
+    expect(await available(1, MAIN)).toBe(90);
+    const { id } = await findVariant(1);
+    expect(
+      await prisma.activityEvent.findMany({ where: { entityId: id } }),
+    ).toMatchObject([
+      {
+        type: "stock_reconciled",
+        actorType: "system",
+        actorId: null,
+        data: { fromQuantity: 1, toQuantity: 90 },
+      },
+    ]);
+    expect(
+      await prisma.syncRun.findUnique({ where: { id: runId } }),
+    ).toMatchObject({ startedById: null, stockCorrected: 1 });
+
+    await runDaily();
+    expect(
+      await prisma.activityEvent.count({ where: { entityId: id } }),
+    ).toBe(1);
+  });
+
+  test("a run is continued with its ID", async () => {
+    const fake = connect();
+    fake.planNextImport({ runningReads: 1 });
+    const first = (await (await call()).json()) as DailyAnswer;
+    expect(first).toMatchObject({ nextRequestInSeconds: 3, problems: [] });
+
+    const second = (await (await call(first.runId)).json()) as DailyAnswer;
+    expect(second).toMatchObject({
+      runId: first.runId,
+      nextRequestInSeconds: null,
+    });
+    expect(await prisma.syncRun.count()).toBe(1);
+  });
+
+  test("more than 20 corrections are a problem", async () => {
+    const fake = await connectAndImport(21);
+    for (let number = 1; number <= 21; number += 1) {
+      fake.changeInShopify(
+        { inventoryItemId: itemId(number), locationId: MAIN },
+        500,
+      );
+    }
+    expect((await runDaily()).problems).toEqual([
+      expect.stringContaining("21 stock numbers were wrong"),
+    ]);
+  });
+
+  test("a failed run is a problem", async () => {
+    silence("error");
+    const fake = await connectAndImport(1);
+    fake.planNextImport({ end: "cancelled" });
+    expect((await runDaily()).problems).toEqual([
+      expect.stringContaining("cancelled"),
+    ]);
+  });
+
+  test("a missing webhook is registered again and reported", async () => {
+    const fake = await connectAndImport(1);
+    fake.webhooks.delete(`PRODUCTS_DELETE ${WEBHOOK_URL}`);
+
+    expect((await runDaily()).problems).toEqual([
+      expect.stringContaining("PRODUCTS_DELETE"),
+    ]);
+    expect(fake.webhooks.has(`PRODUCTS_DELETE ${WEBHOOK_URL}`)).toBe(true);
+    expect((await runDaily()).problems).toEqual([]);
+  });
+
+  test("webhooks that cannot be checked do not hide the correction", async () => {
+    silence("error");
+    const fake = await connectAndImport(1);
+    vi.spyOn(fake, "createMissingWebhooks").mockRejectedValue(new Error("No"));
+    const { runId, problems } = await runDaily();
+    expect(problems).toEqual([expect.stringContaining("could not be checked")]);
+    expect(
+      await prisma.syncRun.findUnique({ where: { id: runId } }),
+    ).toMatchObject({ status: "succeeded" });
   });
 });

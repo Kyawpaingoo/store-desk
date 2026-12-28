@@ -5,6 +5,7 @@ import type {
   ImportedVariant,
   ShopLocation,
 } from "@/modules/shopify/shopify-client";
+import type { StockNumberChange } from "@/modules/stock/stock-events";
 import { ImportFailure, MESSAGES } from "./import-failure";
 
 type Transaction = Prisma.TransactionClient;
@@ -86,11 +87,11 @@ export async function saveLevels(
   tx: Transaction,
   levels: ImportedLevel[],
   { requestedAt, snapshotAt }: Snapshot,
-) {
+): Promise<{ changed: number; corrections: StockNumberChange[] }> {
   // Shopify's time for a level can be older than its number. The number was read at the
   // snapshot, so a webhook from before the snapshot must not replace it.
-  const [{ known, changed }] = await tx.$queryRaw<
-    [{ known: number; changed: number }]
+  const [{ known, changed, corrections }] = await tx.$queryRaw<
+    [{ known: number; changed: number; corrections: StockNumberChange[] }]
   >`
     WITH incoming AS (
       SELECT
@@ -115,15 +116,27 @@ export async function saveLevels(
         shopify_updated_at = EXCLUDED.shopify_updated_at,
         synced_at = EXCLUDED.synced_at
       WHERE stock_levels.synced_at <= ${requestedAt}
-      RETURNING old.available IS DISTINCT FROM new.available AS changed
+      RETURNING
+        new.variant_id, new.location_id,
+        old.available AS from_quantity, new.available AS to_quantity
     )
     SELECT
       (SELECT count(*)::int FROM incoming) AS known,
-      (SELECT count(*) FILTER (WHERE changed)::int FROM saved) AS changed`;
+      (
+        SELECT count(*)::int FROM saved
+        WHERE from_quantity IS DISTINCT FROM to_quantity
+      ) AS changed,
+      (
+        SELECT coalesce(jsonb_agg(jsonb_build_object(
+          'variantId', variant_id, 'locationId', location_id,
+          'fromQuantity', from_quantity, 'toQuantity', to_quantity
+        )), '[]') FROM saved
+        WHERE from_quantity <> to_quantity
+      ) AS corrections`;
   if (known !== levels.length) {
     throw new ImportFailure("UNKNOWN_ROW", MESSAGES.unknownRow);
   }
-  return changed;
+  return { changed, corrections };
 }
 
 /**

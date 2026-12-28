@@ -133,12 +133,12 @@ For a SKU that several variants share, use `--item <inventory item ID>` instead 
 
 Do this only after StockDesk is deployed, because Shopify needs a public HTTPS address.
 
-1. Run `bun run shopify:webhooks -- --url https://<your-address>/api/webhooks/shopify`. This script is created in build step 9.
+1. Run `bun run shopify:webhooks -- --url https://<your-address>/api/webhooks/shopify`. Without `--url` it only lists what is registered.
 2. It subscribes to `inventory_levels/update`, `products/create`, `products/update` and `products/delete`, then lists what is active.
 3. Change a stock number in the Shopify admin. It should appear in StockDesk within about 15 seconds of the webhook arriving.
 4. Change a number in StockDesk. It should appear in the Shopify admin.
 
-**Check:** both directions work, and the activity feed shows "Shopify" for the change you made in the admin.
+**Check:** both directions work, and `bun run shopify:webhooks` lists four webhooks. The activity feed, from build step 10, will show "Shopify" for the change you made in the admin.
 
 ## Troubleshooting
 
@@ -153,7 +153,7 @@ Do this only after StockDesk is deployed, because Shopify needs a public HTTPS a
 | Access denied for a field | A scope is missing. Release a new version, then approve the new scopes in the store admin |
 | Access denied for a bulk query | Repeat stage 4. It may have switched off after 31 days |
 | Webhook returns 401 | The client secret belongs to another app, or was replaced |
-| Webhooks stop arriving | Shopify removes a subscription after 8 failed deliveries in a row. Run stage 8 again |
+| Webhooks stop arriving | Shopify removes a subscription after 8 failed deliveries in a row. The daily correction registers it again, or run stage 8 yourself |
 
 ## Later: Version 2
 

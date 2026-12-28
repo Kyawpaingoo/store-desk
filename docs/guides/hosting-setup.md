@@ -59,7 +59,22 @@ After this, every push to `main` goes live. Errors are in the project's **Logs**
 
 ## 3. Daily stock correction
 
-Built in step 9. It will need `CRON_SECRET`, another new random value, in Vercel. GitHub needs the same value and the public address as repository secrets.
+A GitHub workflow compares all stock with Shopify every night at about 02:07 Bangkok time.
+
+1. Make a random value with the command from part 2.
+2. In Vercel, add it as `CRON_SECRET` for Production, then redeploy.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add two repository secrets:
+
+   | Secret | Value |
+   | --- | --- |
+   | `CRON_SECRET` | The same value as in Vercel |
+   | `APP_URL` | The public address, with no slash at the end |
+
+4. Open **Actions → Daily stock correction** and select **Run workflow**.
+
+**Check:** the workflow ends with "The stock matches Shopify." If the webhooks were not registered yet, the first run registers them and fails once to tell you. Run it again.
+
+The workflow also fails, and GitHub emails you, when an import fails or more than 20 numbers were wrong. Until the secrets exist it fails every night.
 
 ## Limits to know
 

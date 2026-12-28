@@ -13,6 +13,7 @@ const running: SyncProgress = {
   rowsRead: 500,
   rowCount: 2000,
   rowsChanged: 10,
+  stockCorrected: 0,
   message: null,
 };
 

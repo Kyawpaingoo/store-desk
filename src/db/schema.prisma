@@ -263,6 +263,8 @@ model SyncRun {
   // How far into the bulk operation's result file the run has got.
   position        BigInt     @default(0)
   rowsChanged     Int        @default(0) @map("rows_changed")
+  // Existing stock numbers that differed from the file. Each has a stock_reconciled event.
+  stockCorrected  Int        @default(0) @map("stock_corrected")
   // Unexpected errors since the run last moved forward.
   failedAttempts  Int        @default(0) @map("failed_attempts")
   // Text for the user: why the run failed or, while it is running, what it is waiting for.

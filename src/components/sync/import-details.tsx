@@ -25,6 +25,9 @@ export function LastImport({ run }: { run: SyncProgress }) {
         <Detail label="Started by">{run.startedBy ?? "Scheduled job"}</Detail>
         <Detail label="Rows read">{formatCount(run.rowsRead)}</Detail>
         <Detail label="Rows changed">{formatCount(run.rowsChanged)}</Detail>
+        <Detail label="Stock numbers corrected">
+          {formatCount(run.stockCorrected)}
+        </Detail>
       </dl>
       {run.status === "failed" && run.message && (
         <p className="text-destructive">{run.message}</p>

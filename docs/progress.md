@@ -14,7 +14,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 | 6. Inline editing and review screen | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 434, integration 167, e2e 49 passed. Simplified at the user's request: the 15-second check loads the list again. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a paste copied from a real spreadsheet program, touch, a real screen reader |
 | 7. Batch saving, line statuses, retries | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 438, integration 188, e2e 52 passed. shopify:check has 0 problems. 10 simultaneous saves make one batch and one Shopify change per line, and a save continues after its browser was closed, both against the fake store. Removing the key rule or the late-result rule makes tests fail. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a save to the real store |
 | 8. Conflict screen | Done | 28 Dec 2026: lint, typecheck, build pass. Unit 439, integration 195, e2e 54 passed. All three choices tested against the fake store, and only one of 5 simultaneous choices wins. Fixed on the way: a save made seconds after a conflict reached Shopify but left the old number in the grid. Not reviewed yet. Not run: a conflict in the real store |
-| 9. Webhooks and reconciliation | Not started | |
+| 9. Webhooks and reconciliation | Done | 28 Dec 2026: lint, typecheck, deps:check, build pass. Unit 444, integration 219, e2e 54 passed. shopify:check has 0 problems. The product query was read from the real store. Removing the receipt, "only newer" or own-save rule makes tests fail. Not reviewed yet. Not run: a real webhook, the workflow on GitHub (its script passed in a container against a fake server), registering webhooks |
 | 10. Activity feed, README, first deployment | Not started | |
 
 ## Version 2
@@ -37,17 +37,15 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 ## Waiting for the user
 
-Nothing now.
+- Approve the deployment of step 9 and the registration of the webhooks.
+- Add `CRON_SECRET` in Vercel, and `CRON_SECRET` and `APP_URL` in GitHub. See part 3 of the hosting guide.
 
 ## Carry forward
 
-- Step 9: `CRON_SECRET` is optional until then. The scheduled routes must refuse every request while it is not set.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
-- Step 9: a save stores its send time or Shopify's time, whichever is later, as `shopify_updated_at` (`appliedAt` in `batch-process.ts`). The webhook of that save arrives with a later time but the same number, so record an event only when the number differs.
-- Step 9: the time of the daily correction is not decided. 02:00 Asia/Bangkok was suggested. GitHub schedules use UTC.
-- Step 9: the user asked for the webhooks to be registered. The live address is `https://store-desk-staging.vercel.app`. Register them after the webhook route is deployed, with the script named in stage 8 of the Shopify guide.
-- Step 9: every write to variants, locations or stock levels sets `synced_at`, and never to an earlier time. `now()` is the start of the transaction, so use `clock_timestamp()` or keep the later value. Otherwise an import could remove a valid row.
-- Step 9: the daily correction starts the same import, so the one-run-per-type index already keeps the two apart.
+- Step 9: after the next deployment, register the webhooks with stage 8 of the Shopify guide. The live address is `https://store-desk-staging.vercel.app`.
+- Step 9: check with a real change that the `updated_at` of a stock webhook is newer than the stored time. If it lags, the log says "A stock webhook was older than the stored number, or unknown" and only the daily correction fixes the number.
+- Every write to variants, locations or stock levels sets `synced_at`, and never to an earlier time. `now()` is the start of the transaction, so use `clock_timestamp()` or keep the later value. Otherwise an import could remove a valid row.
 - Steps 5 and 9: a stock level's `updatedAt` can lag behind its number. Just after the first real write, Shopify returned the new number with a time 55 minutes old; after the second write the times matched. Do not treat an older `updatedAt` from a read as proof that its number is old. Store the newer of the write time and the read time.
 - Step 10: Next.js prints raw page errors to stderr next to our redacted log line. Check this when monitoring is added.
 - Version 3: add the supplier page to the public paths in `src/proxy.ts`.

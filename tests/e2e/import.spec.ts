@@ -16,6 +16,7 @@ const running: SyncProgress = {
   rowsRead: 0,
   rowCount: null,
   rowsChanged: 0,
+  stockCorrected: 0,
   message: null,
 };
 const saving = { ...running, phase: "saving", rowsRead: 500, rowCount: 2000 } as const;

@@ -43,6 +43,7 @@ Use bun, never npm, yarn or pnpm, to install or run scripts.
 | `bun run shopify:token` | Checks the store connection. Read-only |
 | `bun run shopify:smoke` | Plans one stock change. Writes only with `--apply`, which needs the user's go-ahead |
 | `bun run shopify:import-check` | Runs the bulk query against the store and prints counts. Changes no store data |
+| `bun run shopify:webhooks` | Lists the webhooks. Registers missing ones only with `--url`, which needs the user's go-ahead |
 | `bun run shopify:check` | Checks our GraphQL against the pinned schema for errors and deprecated fields |
 | `bun run build` | Production build |
 

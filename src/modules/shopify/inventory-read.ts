@@ -7,6 +7,7 @@ import { graphql } from "./graphql-document";
 import type {
   ImportedLevel,
   ImportedVariant,
+  ShopProduct,
   StockPosition,
   StockReading,
 } from "./shopify-client";
@@ -40,6 +41,40 @@ const STOCK_OF_ITEMS = graphql`
             }
             quantities(names: ["available"]) {
               quantity
+            }
+          }
+        }
+      }
+    }
+  }
+`;
+
+const PRODUCT = graphql`
+  query ProductStock($id: ID!, $after: String) {
+    product(id: $id) {
+      title
+      variants(first: 50, after: $after) {
+        pageInfo {
+          hasNextPage
+          endCursor
+        }
+        nodes {
+          id
+          sku
+          title
+          inventoryItem {
+            id
+            tracked
+            inventoryLevels(first: 10) {
+              nodes {
+                updatedAt
+                location {
+                  id
+                }
+                quantities(names: ["available"]) {
+                  quantity
+                }
+              }
             }
           }
         }
@@ -124,6 +159,42 @@ const variantIdSchema = z
   .string()
   .regex(/^gid:\/\/shopify\/ProductVariant\/\d+$/);
 
+const productIdSchema = z.string().regex(/^gid:\/\/shopify\/Product\/\d+$/);
+
+const productSchema = z.object({
+  product: z
+    .object({
+      title: z.string(),
+      variants: z.object({
+        pageInfo: z.object({
+          hasNextPage: z.boolean(),
+          endCursor: z.string().nullable(),
+        }),
+        nodes: z.array(
+          z.object({
+            id: variantIdSchema,
+            sku: z.string().nullable(),
+            title: z.string(),
+            inventoryItem: z.object({
+              id: inventoryItemIdSchema,
+              tracked: z.boolean(),
+              inventoryLevels: z.object({
+                nodes: z.array(
+                  z.object({
+                    updatedAt: z.iso.datetime(),
+                    location: z.object({ id: locationIdSchema }),
+                    quantities: quantitiesSchema,
+                  }),
+                ),
+              }),
+            }),
+          }),
+        ),
+      }),
+    })
+    .nullable(),
+});
+
 const importRowSchema = z.union([
   z
     .object({
@@ -131,7 +202,7 @@ const importRowSchema = z.union([
       sku: z.string().nullable(),
       title: z.string(),
       product: z.object({
-        id: z.string().regex(/^gid:\/\/shopify\/Product\/\d+$/),
+        id: productIdSchema,
         title: z.string(),
       }),
       inventoryItem: z.object({
@@ -192,6 +263,58 @@ export async function readStockAtLocation(
     available: level.quantities[0].quantity,
     updatedAt: new Date(level.updatedAt),
   };
+}
+
+export async function readProduct(
+  send: ShopifyTransport,
+  productId: string,
+): Promise<ShopProduct | null> {
+  const id = productIdSchema.parse(productId);
+  const result: ShopProduct = { variants: [], levels: [] };
+  let after: string | null = null;
+  do {
+    const product = await readProductPage(send, id, after);
+    if (!product) return null;
+
+    const { nodes, pageInfo } = product.variants;
+    for (const { id: variantId, sku, title, inventoryItem } of nodes) {
+      result.variants.push({
+        variantId,
+        inventoryItemId: inventoryItem.id,
+        productId: id,
+        sku: sku ?? "",
+        productTitle: product.title,
+        variantTitle: title,
+        tracked: inventoryItem.tracked,
+      });
+      result.levels.push(
+        ...inventoryItem.inventoryLevels.nodes.map(
+          ({ updatedAt, location, quantities }) => ({
+            variantId,
+            locationId: location.id,
+            available: quantities[0].quantity,
+            updatedAt: new Date(updatedAt),
+          }),
+        ),
+      );
+    }
+    after = pageInfo.hasNextPage ? pageInfo.endCursor : null;
+  } while (after !== null);
+  return result;
+}
+
+async function readProductPage(
+  send: ShopifyTransport,
+  id: string,
+  after: string | null,
+) {
+  const { data } = await send({
+    document: PRODUCT,
+    variables: { id, after },
+    schema: productSchema,
+    kind: "read",
+  });
+  return data.product;
 }
 
 export interface ItemStock {

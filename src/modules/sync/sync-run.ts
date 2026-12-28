@@ -50,6 +50,7 @@ const progressFields = {
   rowCount: true,
   rowsRead: true,
   rowsChanged: true,
+  stockCorrected: true,
   error: true,
 } satisfies Prisma.SyncRunSelect;
 

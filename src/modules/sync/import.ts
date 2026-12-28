@@ -11,6 +11,7 @@ import type {
   UnfinishedImport,
 } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
+import { recordStockChanges } from "@/modules/stock/stock-events";
 import { ImportFailure, MESSAGES, shopifyFailure } from "./import-failure";
 import {
   removeMissingRows,
@@ -65,9 +66,14 @@ class Pause {
 
 export async function startImport(user: User) {
   requireManager(user);
+  return openImport(user.id);
+}
+
+/** Started by the daily job when the user is null. */
+export async function openImport(userId: string | null) {
   // Throws when Shopify is not set up, before a run exists that could never finish.
   getShopifyClient();
-  return openRun("import", user.id);
+  return openRun("import", userId);
 }
 
 export async function getLatestImport(user: User) {
@@ -75,13 +81,20 @@ export async function getLatestImport(user: User) {
   return findLatestRun("import");
 }
 
-/** Does up to about a minute of work, then says when to call again. */
 export async function processImport(
   user: User,
   runId: string,
   workMs = WORK_MS,
 ): Promise<ProcessAnswer> {
   requireManager(user);
+  return continueImport(runId, workMs);
+}
+
+/** Does up to about a minute of work, then says when to call again. */
+export async function continueImport(
+  runId: string,
+  workMs = WORK_MS,
+): Promise<ProcessAnswer> {
   const shopify = getShopifyClient();
 
   const claimed = await claimRun("import", runId);
@@ -267,13 +280,19 @@ async function readChunk(
   const { variants, levels, position, done } = chunk;
   const saved = await saveProgress(run, async (tx) => {
     const changedVariants = await saveVariants(tx, variants, snapshot);
-    const changedLevels = await saveLevels(tx, levels, snapshot);
+    const { changed, corrections } = await saveLevels(tx, levels, snapshot);
+    const corrected = await recordStockChanges(tx, corrections, {
+      type: "stock_reconciled",
+      actorType: run.startedById ? "user" : "system",
+      actorId: run.startedById,
+    });
     return {
       position: BigInt(position),
       // The end of the file is read again when finishing fails, and that is not progress.
       ...(position > Number(run.position) && { failedAttempts: 0 }),
       rowsRead: { increment: variants.length + levels.length },
-      rowsChanged: { increment: changedVariants + changedLevels },
+      rowsChanged: { increment: changedVariants + changed },
+      stockCorrected: { increment: corrected },
     };
   });
   if (!done) return saved;

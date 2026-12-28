@@ -16,6 +16,8 @@ export interface SyncProgress {
   rowCount: number | null;
   /** Rows that were added, changed or removed. */
   rowsChanged: number;
+  /** Stock numbers that differed from Shopify, not counting new rows. */
+  stockCorrected: number;
   /** Text for the user: why it failed or, while it is running, what it is waiting for. */
   message: string | null;
 }

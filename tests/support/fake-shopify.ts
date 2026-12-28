@@ -13,6 +13,7 @@ import type {
 } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
 import { parseStockChange } from "@/modules/shopify/stock-change";
+import { WEBHOOK_TOPICS } from "@/modules/shopify/webhook-subscriptions";
 
 export interface FakeStock extends StockPosition {
   available: number;
@@ -66,6 +67,9 @@ export class FakeShopify implements ShopifyClient {
 
   /** How many bulk queries ran, which a repeated start must not increase. */
   startedImports = 0;
+
+  /** Such as "PRODUCTS_CREATE https://example.com/api/webhooks/shopify". */
+  readonly webhooks = new Set<string>();
 
   private readonly locations: ShopLocation[] = [];
   private readonly variants = new Map<string, ImportedVariant>();
@@ -131,6 +135,10 @@ export class FakeShopify implements ShopifyClient {
     }
   }
 
+  removeVariant(variantId: string) {
+    this.variants.delete(variantId);
+  }
+
   planNextImport(plan: FakeImportPlan) {
     this.importPlan = plan;
   }
@@ -178,6 +186,28 @@ export class FakeShopify implements ShopifyClient {
       typeof fault === "object" ? fault.rejected : undefined,
     );
     return fault === "timeout_after_applying" ? unknown("timeout") : result;
+  }
+
+  async readProduct(productId: string) {
+    const variants = [...this.variants.values()].filter(
+      (variant) => variant.productId === productId,
+    );
+    if (variants.length === 0) return null;
+    const levels = variants.flatMap(({ variantId, inventoryItemId }) =>
+      this.locations.flatMap(({ id: locationId }) => {
+        const level = this.levels.get(levelKey({ inventoryItemId, locationId }));
+        return level ? [{ variantId, locationId, ...level }] : [];
+      }),
+    );
+    return { variants, levels };
+  }
+
+  async createMissingWebhooks(url: string) {
+    const missing = WEBHOOK_TOPICS.filter(
+      (topic) => !this.webhooks.has(`${topic} ${url}`),
+    );
+    missing.forEach((topic) => this.webhooks.add(`${topic} ${url}`));
+    return missing;
   }
 
   async listLocations() {

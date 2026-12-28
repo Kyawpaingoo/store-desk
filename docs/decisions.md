@@ -32,6 +32,8 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 - **No stock level at a location:** the variant is still listed, labelled "Not stocked here", and sorts last. It cannot be edited, because there is no number to compare with.
 - **Untracked or unstocked numbers:** they mean nothing, so the quantity filter never matches them and sorting by Available puts them last in both directions.
 - **Insert-only tables:** nothing deletes from them.
+- **Daily correction:** a normal import without a user, at 02:07 Asia/Bangkok. There is no separate `POST /api/sync/reconcile`, because the import button in Settings does the same. Every import records an event for each number it corrects.
+- **Alerts:** the workflow fails when an import fails, when more than 20 numbers were wrong, or when webhooks were missing. GitHub then sends an email.
 - **15-second check:** the grid loads its list again. There is no `GET /api/stock/changes`.
 - **Edits:** kept in the browser tab until saved. An edit keeps the number the user first saw, also when the cell is edited again.
 - **Pasting:** one column only. A refused value stays with its own row, and the grid lists what was not filled.
@@ -67,6 +69,7 @@ If a line is sent again after an unknown result and Shopify reports a stale numb
 
 ### Webhooks
 
+- A product webhook updates products and adds missing stock rows. It never replaces a stock number, because a read just after a change can still return the old one.
 - A webhook caused by our own save is not recorded as a change by "Shopify".
 - Shopify removes subscriptions created through the API after 8 failed deliveries in a row. The daily correction checks that they still exist and creates any that are missing.
 

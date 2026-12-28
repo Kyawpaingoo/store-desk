@@ -96,6 +96,11 @@ export interface ImportedLevel extends StockReading {
   locationId: string;
 }
 
+export interface ShopProduct {
+  variants: ImportedVariant[];
+  levels: ImportedLevel[];
+}
+
 export interface ImportChunk {
   status: "read";
   variants: ImportedVariant[];
@@ -112,6 +117,10 @@ export interface ShopifyClient {
   readStock(position: StockPosition): Promise<StockReading | null>;
   /** Throws only for invalid input. Every answer or failure from Shopify is a result. */
   setStock(change: StockChange): Promise<SetStockResult>;
+  /** Null when the product does not exist. */
+  readProduct(productId: string): Promise<ShopProduct | null>;
+  /** Returns the webhook topics that were missing for this address and now exist. */
+  createMissingWebhooks(url: string): Promise<string[]>;
   /** Includes inactive locations. */
   listLocations(): Promise<ShopLocation[]>;
   /**

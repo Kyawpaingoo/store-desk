@@ -26,7 +26,14 @@ Follow [the setup guide](docs/guides/shopify-setup.md) to connect a development 
 | `bun run shopify:token` | Checks the connection and the granted scopes. Read-only |
 | `bun run shopify:import-check` | Reads the whole catalogue and prints counts. Saves nothing |
 | `bun run shopify:smoke` | Plans one stock change. Writes to the store only with `--apply` |
+| `bun run shopify:webhooks` | Lists the registered webhooks. Registers missing ones only with `--url` |
 | `bun run shopify:check` | Checks our GraphQL against the pinned Shopify version |
+
+## Staying in step with Shopify
+
+Shopify sends a webhook for every stock or product change. A GitHub workflow also compares all stock with Shopify each night at about 02:07 Bangkok time, and registers webhooks that have gone missing. It fails, and GitHub sends an email, when something needs attention.
+
+GitHub runs schedules only from the default branch, can start them late, and may switch them off in public repositories after 60 days without activity.
 
 ## Checks
 
