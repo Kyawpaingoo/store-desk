@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { AppError } from "@/lib/errors";
 import { testEnv } from "../../../tests/support/test-env";
 import { shopifyConfigFrom } from "./config";
-import { findMissingScopes } from "./scopes";
+import { ORDERS_SCOPE, REQUIRED_SCOPES, findMissingScopes } from "./scopes";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -37,6 +37,10 @@ describe("scopes", () => {
     expect(
       findMissingScopes(["read_products", "write_inventory", "read_locations"]),
     ).toEqual([]);
+  });
+
+  test("read_orders is not required", () => {
+    expect(REQUIRED_SCOPES).not.toContain(ORDERS_SCOPE);
   });
 
   test("a read scope does not include writing", () => {

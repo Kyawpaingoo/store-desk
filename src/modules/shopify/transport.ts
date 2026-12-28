@@ -15,11 +15,16 @@ const MAX_WAIT_MS = 10_000;
 // Any other code leaves the outcome of a write unknown.
 const REFUSED_CODES = ["ACCESS_DENIED", "SHOP_INACTIVE"];
 
+// Shopify sends this without a code in some answers. The rest of the message is never kept.
+// https://shopify.dev/docs/apps/launch/protected-customer-data
+const NOT_APPROVED = /^This app is not approved to /;
+
 const envelopeSchema = z.object({
   data: z.unknown().optional(),
   errors: z
     .array(
       z.object({
+        message: z.string().optional().catch(undefined),
         extensions: z.object({ code: z.string().optional() }).optional(),
       }),
     )
@@ -164,6 +169,16 @@ function graphqlError(
       : 0;
     return throttled(
       cost ? (missingPoints / cost.throttleStatus.restoreRate) * 1000 : 0,
+    );
+  }
+
+  if (
+    kind === "read" &&
+    errors.some(({ message = "" }) => NOT_APPROVED.test(message))
+  ) {
+    return new ShopifyError(
+      "NOT_APPROVED",
+      "Shopify has not approved the app for this data.",
     );
   }
 

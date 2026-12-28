@@ -263,3 +263,47 @@ describe("import", () => {
     });
   });
 });
+
+describe("orders", () => {
+  const range = {
+    from: new Date("2026-12-01T00:00:00Z"),
+    to: new Date("2026-12-02T00:00:00Z"),
+  };
+  const order = (createdAt: string, units = 1) => ({
+    createdAt: new Date(createdAt),
+    cancelled: false,
+    lines: [{ variantId: "gid://shopify/ProductVariant/1", units }],
+  });
+
+  test("the orders in the range are returned, oldest first", async () => {
+    const [first, last] = [
+      order("2026-12-01T00:00:00Z"),
+      order("2026-12-01T23:59:59Z"),
+    ];
+    shopify.setOrders(last, first, order("2026-12-02T00:00:00Z"));
+
+    expect(await shopify.readOrders(range)).toEqual([first, last]);
+  });
+
+  test("setting the orders again replaces them", async () => {
+    shopify.setOrders(order("2026-12-01T10:00:00Z", 5));
+    shopify.setOrders(order("2026-12-01T10:00:00Z", 2));
+
+    expect(await shopify.readOrders(range)).toEqual([
+      order("2026-12-01T10:00:00Z", 2),
+    ]);
+  });
+
+  test("a read can be refused or fail once", async () => {
+    shopify.failNextOrderRead("ORDERS_SCOPE_MISSING", "timeout");
+
+    await expect(shopify.readOrders(range)).rejects.toMatchObject({
+      code: "ORDERS_SCOPE_MISSING",
+      reason: null,
+    });
+    await expect(shopify.readOrders(range)).rejects.toMatchObject({
+      reason: "timeout",
+    });
+    expect(await shopify.readOrders(range)).toEqual([]);
+  });
+});

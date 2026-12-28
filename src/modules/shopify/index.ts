@@ -6,6 +6,7 @@ import { shopifyConfigFrom } from "./config";
 import { readImportChunk } from "./import-chunk";
 import { readProduct, readStockAtLocation } from "./inventory-read";
 import { writeStock } from "./inventory-write";
+import { readOrders } from "./order-read";
 import { readShop } from "./shop-read";
 import type { ShopifyClient } from "./shopify-client";
 import { createTransport, type ShopifyTransport } from "./transport";
@@ -31,5 +32,6 @@ export function createShopifyClient(send: ShopifyTransport): ShopifyClient {
     readImportStatus: (operationId) => readImportStatus(send, operationId),
     readImportChunk: (operationId, position) =>
       readImportChunk(send, operationId, position),
+    readOrders: (range) => readOrders(send, range),
   };
 }

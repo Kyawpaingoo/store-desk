@@ -66,7 +66,7 @@ The data includes cases StockDesk must handle: sold-out and low stock, two candl
    | App URL | `https://shopify.dev/apps/default-app-home` |
    | Allowed redirection URL(s) | Leave empty |
    | Webhooks API version | `2026-10` |
-   | Scopes | `read_products`, `read_inventory`, `write_inventory`, `read_locations` |
+   | Scopes | `read_products`, `read_inventory`, `write_inventory`, `read_locations`. Stage 9 adds one more |
 
 5. Select **Release**. An app cannot be installed without a released version.
 
@@ -140,6 +140,49 @@ Do this only after StockDesk is deployed, because Shopify needs a public HTTPS a
 
 **Check:** both directions work, and `bun run shopify:webhooks` lists four webhooks. The activity feed, from build step 10, will show "Shopify" for the change you made in the admin.
 
+## 9. Let the app read orders
+
+Version 2 needs this for the sales history. Everything else works without it. StockDesk reads only the date of each order, whether it was cancelled, and its items. It never asks for a name, email, phone number or address.
+
+There are three parts, and all three are needed.
+
+**Release a new version of the app**
+
+1. In the [Dev Dashboard](https://dev.shopify.com/dashboard), select **Apps**, then open `StockDesk`.
+2. Open **Versions**, then select **Create version**.
+3. In **Scopes**, keep the four scopes that are there and add `read_orders`. The full list is `read_products`, `read_inventory`, `write_inventory`, `read_locations`, `read_orders`.
+4. Leave the other fields as they are, then select **Release**.
+
+**Allow order data**
+
+Shopify counts every order as protected customer data, even when no customer detail is read. For an app used only on a development store there is no review and no waiting.
+
+1. In the same app, open **Settings**, then **Access requests**.
+2. Look for **Protected customer data**. The next step depends on what you see:
+
+   | You see | Do this |
+   | --- | --- |
+   | A **Manage** button | Select it and continue with step 3 |
+   | **Included by default**, or no such entry | Nothing. Go on to "Approve the new scope" |
+
+3. Select **Customer data**, give the reason "Counting units sold per product to plan reorders", then select **Apply reasons**. If the page shows **Request access** instead, select that, and this part is done.
+4. Do not select name, address, email or phone. StockDesk does not need them.
+5. Fill in **Data protection details** truthfully, then select **Save**. Do not submit the app for review.
+
+**Approve the new scope in the store**
+
+A released version does not change a store that already has the app. Someone must approve it there.
+
+1. Log in to the store admin and open the `StockDesk` app from **Apps**.
+2. Shopify asks you to approve the new access. Check that it is about orders, then approve it.
+3. If Shopify does not ask, go back to the app in the Dev Dashboard, select **Install app** on the **Installs** card and choose the same store.
+
+**Check:** `bun run shopify:token` lists `read_orders` and prints a line such as `Orders in the last 28 days: 3, of which 1 cancelled.` It reads the orders but shows only these counts. Compare them with **Orders** in the store admin, including archived and cancelled orders.
+
+**Test orders count as sales.** A development store cannot take real payments, so all its checkout orders are test orders. To make one, turn on Shopify's test payment gateway in the store's payment settings and buy something in the store.
+
+Shopify gives this scope only the orders of the last 60 days. StockDesk uses 28, so that is enough.
+
 ## Troubleshooting
 
 | Problem | Likely cause and fix |
@@ -151,15 +194,11 @@ Do this only after StockDesk is deployed, because Shopify needs a public HTTPS a
 | Stock is 0 at one location after the import | The location name does not match the file. Correct the name, then import `shopify-inventory.csv` again |
 | `read_inventory` is missing from the granted scopes | Normal. Shopify lists only `write_inventory`, which includes reading |
 | Access denied for a field | A scope is missing. Release a new version, then approve the new scopes in the store admin |
+| `The app may not read orders yet` | `read_orders` is not approved in the store. Repeat the first and last part of stage 9 |
+| `Shopify holds back orders` | Repeat "Allow order data" in stage 9 |
 | Access denied for a bulk query | Repeat stage 4. It may have switched off after 31 days |
 | Webhook returns 401 | The client secret belongs to another app, or was replaced |
 | Webhooks stop arriving | Shopify removes a subscription after 8 failed deliveries in a row. The daily correction registers it again, or run stage 8 yourself |
-
-## Later: Version 2
-
-1. Release a new app version that adds `read_orders`.
-2. Approve the new scope in the store admin. Existing installs do not update by themselves.
-3. Orders are protected customer data. Development stores can read them without approval. A normal store would need Shopify's approval first.
 
 ## Sources
 
@@ -171,3 +210,5 @@ Do this only after StockDesk is deployed, because Shopify needs a public HTTPS a
 - [Bulk queries](https://shopify.dev/docs/api/usage/bulk-operations/queries)
 - [Webhooks](https://shopify.dev/docs/apps/build/webhooks/subscribe)
 - [Protected customer data](https://shopify.dev/docs/apps/launch/protected-customer-data)
+- [Change the scopes of an app](https://shopify.dev/docs/apps/build/authentication-authorization/manage-access-scopes)
+- [Orders query](https://shopify.dev/docs/api/admin-graphql/2026-10/queries/orders)

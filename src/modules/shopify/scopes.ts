@@ -5,6 +5,9 @@ export const REQUIRED_SCOPES = [
   "read_locations",
 ];
 
+/** Only the sales history needs it, so everything else works without it. */
+export const ORDERS_SCOPE = "read_orders";
+
 export function findMissingScopes(granted: string[]) {
   return REQUIRED_SCOPES.filter(
     (scope) =>

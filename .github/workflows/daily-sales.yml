@@ -1,0 +1,51 @@
+name: Daily sales update
+
+on:
+  schedule:
+    # 03:23 in Bangkok, well after the stock correction. The sales of yesterday are complete then.
+    - cron: "23 20 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: daily-sales
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Read the sales of the last 28 days
+        env:
+          APP_URL: ${{ secrets.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          if [ -z "$APP_URL" ] || [ -z "$CRON_SECRET" ]; then
+            echo "::error::Add the repository secrets APP_URL and CRON_SECRET."
+            exit 1
+          fi
+
+          APP_URL="${APP_URL%/}"
+          while true; do
+            if ! answer=$(curl --silent --show-error --fail --max-time 300 \
+              --retry 4 --retry-delay 15 --retry-all-errors \
+              --request POST --header "Authorization: Bearer $CRON_SECRET" \
+              "$APP_URL/api/cron/sales"); then
+              echo "::error::The app refused the request or did not answer. The status code is above. 401 means that CRON_SECRET differs from the one in Vercel."
+              exit 1
+            fi
+            # curl does not fail on a redirect, which a wrong address causes.
+            if ! jq --exit-status .runId <<< "$answer" > /dev/null 2>&1; then
+              echo "::error::The app did not answer with a run. APP_URL must start with https:// and have no path."
+              exit 1
+            fi
+            seconds=$(jq --raw-output '.nextRequestInSeconds // "done"' <<< "$answer")
+            if [ "$seconds" = "done" ]; then break; fi
+            # Another request is still working on the sales.
+            sleep "$seconds"
+          done
+
+          jq --raw-output '.problems[] | "::error::" + .' <<< "$answer"
+          jq --exit-status '.problems == []' <<< "$answer" > /dev/null
+          echo "The sales are up to date."

@@ -111,6 +111,25 @@ export interface ImportChunk {
   done: boolean;
 }
 
+export interface OrderRange {
+  from: Date;
+  /** Not included. */
+  to: Date;
+}
+
+export interface ShopOrder {
+  createdAt: Date;
+  cancelled: boolean;
+  lines: OrderLine[];
+}
+
+export interface OrderLine {
+  /** Null for a custom item, and for a variant that was deleted. */
+  variantId: string | null;
+  /** Left after refunds and removals, so it can be 0. */
+  units: number;
+}
+
 export interface ShopifyClient {
   getShop(): Promise<ShopInfo>;
   /** Null when the item does not exist or is not stocked at the location. */
@@ -134,4 +153,11 @@ export interface ShopifyClient {
     operationId: string,
     position: number,
   ): Promise<ImportChunk | UnfinishedImport>;
+  /**
+   * Every order created in the range, oldest first, with all its lines. Includes cancelled and
+   * test orders. Shopify leaves out orders older than 60 days without saying so.
+   * Throws a ShopifyError with the code ORDERS_SCOPE_MISSING or ORDERS_NOT_APPROVED when the
+   * app may not read orders. Its message tells the user what to do.
+   */
+  readOrders(range: OrderRange): Promise<ShopOrder[]>;
 }

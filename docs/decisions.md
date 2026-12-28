@@ -45,8 +45,12 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 Made on 28 December 2026 while building, so the user has not confirmed them one by one.
 
 - **Sales window:** the 28 complete days before today, in the store's time zone. The job replaces the whole `daily_sales` table in one transaction, so its sum is always the 28-day figure. Orders are read with normal paged queries, because the store is small. A run is a `sync_runs` row of type `sales`.
+- **Test orders count as sales:** a development store cannot take real payments, so all its checkout orders are test orders. Skip them if the app ever runs on a store with real sales.
+- **`read_orders` is optional:** only the sales job needs it. Without it, stock and purchasing keep working and the job says what is missing.
 - **Missing settings:** a variant without its own row uses a safety stock of 0 and 30 days of cover. A missing preferred supplier, lead time or carton size shows "Setup needed", so `lead_time_days` and `carton_size` can be empty.
 - **Untracked and deleted variants:** not on the reorder page.
+- **Activity feed:** supplier, setting, rate and sales changes are not recorded, because spec 5.6 does not list them.
+- **Supplier currency:** locked while the supplier has items. Accepted: a manager who has the item form open while another one changes the currency of a supplier without items saves the cost in the new currency.
 - **Creating orders:** one request holds one `client_request_id`. With the supplier it is unique, so a double click creates each order once.
 - **Unit cost and suggestion:** copied to the order line when the draft is made. Later supplier changes do not alter an order.
 - **Exchange rates:** a rate works in the direction it was entered and is never inverted. The newest `effective_at` that is not in the future counts. A missing rate shows "No rate" and does not stop an order from being submitted.
@@ -56,6 +60,7 @@ Made on 28 December 2026 while building, so the user has not confirmed them one 
 ### Version 3 choices
 
 - **Theme:** the label is written for Dawn, Shopify's free reference theme. It is delivered as files with install steps. Nothing is installed in the store without the user's go-ahead.
+- **Label condition:** the snippet also checks `variant.available`, so it never appears beside Dawn's "Sold out" badge.
 - **Resubmitting:** a rejected order returns to `draft` with its rates cleared. The next submit saves new ones.
 
 ## Spec adjustments

@@ -1,10 +1,17 @@
 import { BULK_QUERIES_OFF_MESSAGE } from "@/modules/shopify/bulk-import";
 import { MAX_CHUNK_ROWS, readImportRows } from "@/modules/shopify/import-rows";
+import { checkOrderRange, ordersInRange } from "@/modules/shopify/order-range";
+import {
+  type ORDER_ACCESS_MESSAGES,
+  orderAccessError,
+} from "@/modules/shopify/order-read";
 import type {
   ImportStatus,
   ImportedVariant,
+  OrderRange,
   SetStockResult,
   ShopLocation,
+  ShopOrder,
   ShopifyClient,
   StartImportResult,
   StockChange,
@@ -35,6 +42,9 @@ export type FakeStartFault =
   | "timeout_after_starting"
   | "busy"
   | "access_denied";
+
+/** What happens to the next read of the orders instead of a normal answer. */
+export type FakeOrderFault = keyof typeof ORDER_ACCESS_MESSAGES | UnknownReason;
 
 export interface FakeImportPlan {
   /** How many status or chunk reads answer "running" first. */
@@ -76,6 +86,8 @@ export class FakeShopify implements ShopifyClient {
   private readonly imports = new Map<string, FakeImport>();
   private readonly startFaults: FakeStartFault[] = [];
   private readonly chunkFaults: UnknownReason[] = [];
+  private orders: ShopOrder[] = [];
+  private readonly orderFaults: FakeOrderFault[] = [];
   private importPlan: FakeImportPlan = {};
   private readonly levels = new Map<string, Level>();
   private readonly answered = new Map<
@@ -139,6 +151,15 @@ export class FakeShopify implements ShopifyClient {
     this.variants.delete(variantId);
   }
 
+  /** Replaces every order, for example after a refund. */
+  setOrders(...orders: ShopOrder[]) {
+    this.orders = structuredClone(orders);
+  }
+
+  failNextOrderRead(...faults: FakeOrderFault[]) {
+    this.orderFaults.push(...faults);
+  }
+
   planNextImport(plan: FakeImportPlan) {
     this.importPlan = plan;
   }
@@ -160,7 +181,12 @@ export class FakeShopify implements ShopifyClient {
       name: "Fake store",
       timeZone: "Asia/Bangkok",
       apiVersion: "2026-10",
-      scopes: ["read_products", "write_inventory", "read_locations"],
+      scopes: [
+        "read_products",
+        "write_inventory",
+        "read_locations",
+        "read_orders",
+      ],
     };
   }
 
@@ -261,11 +287,7 @@ export class FakeShopify implements ShopifyClient {
 
   async readImportChunk(operationId: string, position: number) {
     const reason = this.chunkFaults.shift();
-    if (reason) {
-      throw new ShopifyError(reason.toUpperCase(), "A planned failure.", {
-        reason,
-      });
-    }
+    if (reason) throw plannedFailure(reason);
     const status = await this.readImportStatus(operationId);
     if (status.status !== "completed") return status;
 
@@ -275,6 +297,18 @@ export class FakeShopify implements ShopifyClient {
       fileSize: file.length,
       maxRows: this.chunkRows,
     });
+  }
+
+  async readOrders(range: OrderRange) {
+    checkOrderRange(range);
+    const fault = this.orderFaults.shift();
+    if (fault === "ORDERS_SCOPE_MISSING" || fault === "ORDERS_NOT_APPROVED") {
+      throw orderAccessError(fault);
+    }
+    if (fault) throw plannedFailure(fault);
+    return structuredClone(ordersInRange(this.orders, range)).sort(
+      (a, b) => a.createdAt.getTime() - b.createdAt.getTime(),
+    );
   }
 
   /** The rows as the real store writes them. */
@@ -338,6 +372,10 @@ export class FakeShopify implements ShopifyClient {
       changedAt: new Date(updatedAt.getTime() - LEVEL_DELAY_MS),
     };
   }
+}
+
+function plannedFailure(reason: UnknownReason) {
+  return new ShopifyError(reason.toUpperCase(), "A planned failure.", { reason });
 }
 
 function levelKey({ inventoryItemId, locationId }: StockPosition) {

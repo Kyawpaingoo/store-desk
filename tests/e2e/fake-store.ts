@@ -1,16 +1,17 @@
 import { createServer } from "node:http";
 import { text } from "node:stream/consumers";
-import type { SetStockResult } from "@/modules/shopify/shopify-client";
+import type { SetStockResult, ShopOrder } from "@/modules/shopify/shopify-client";
 import { FakeShopify } from "../support/fake-shopify";
 import type { generateStock } from "./stock-data";
 import { FAKE_STORE_URL, type StoreCommand } from "./store-commands";
 
-/** Answers the token request and the two operations of a save, as Shopify does. */
+/** Answers the token request and the operations of a save and of the sales job, as Shopify does. */
 export function startFakeStore({
   locations,
   variants,
   stockLevels,
-}: ReturnType<typeof generateStock>) {
+  orders = [],
+}: ReturnType<typeof generateStock> & { orders?: ShopOrder[] }) {
   const itemIds = new Map(
     variants.map(({ id, shopifyInventoryItemId }) => [id, shopifyInventoryItemId]),
   );
@@ -52,6 +53,21 @@ export function startFakeStore({
         },
       };
     }
+    if (input.query.includes("query Shop {")) {
+      const { name, timeZone, scopes } = await fake.getShop();
+      return {
+        data: {
+          shop: { name, ianaTimezone: timeZone },
+          currentAppInstallation: {
+            accessScopes: scopes.map((handle) => ({ handle })),
+          },
+        },
+      };
+    }
+    // One page with every order, because the client checks the times itself.
+    if (input.query.includes("query Orders(")) {
+      return { data: { orders: onePage(orders.map(toOrderNode)) } };
+    }
     return null;
   }
 
@@ -77,6 +93,24 @@ export function startFakeStore({
       SHOPIFY_API_VERSION: "2026-10",
     },
   };
+}
+
+function toOrderNode({ createdAt, cancelled, lines }: ShopOrder, index: number) {
+  return {
+    id: `gid://shopify/Order/${index + 1}`,
+    createdAt: createdAt.toISOString(),
+    cancelledAt: cancelled ? createdAt.toISOString() : null,
+    lineItems: onePage(
+      lines.map(({ variantId, units }) => ({
+        currentQuantity: units,
+        variant: variantId === null ? null : { id: variantId },
+      })),
+    ),
+  };
+}
+
+function onePage<Node>(nodes: Node[]) {
+  return { pageInfo: { hasNextPage: false, endCursor: null }, nodes };
 }
 
 /** Null stands for a server error, which leaves the result unknown. */
