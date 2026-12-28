@@ -14,7 +14,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 | 6. Inline editing and review screen | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 434, integration 167, e2e 49 passed. Simplified at the user's request: the 15-second check loads the list again. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a paste copied from a real spreadsheet program, touch, a real screen reader |
 | 7. Batch saving, line statuses, retries | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 438, integration 188, e2e 52 passed. shopify:check has 0 problems. 10 simultaneous saves make one batch and one Shopify change per line, and a save continues after its browser was closed, both against the fake store. Removing the key rule or the late-result rule makes tests fail. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a save to the real store |
 | 8. Conflict screen | Done | 28 Dec 2026: lint, typecheck, build pass. Unit 439, integration 195, e2e 54 passed. All three choices tested against the fake store, and only one of 5 simultaneous choices wins. Fixed on the way: a save made seconds after a conflict reached Shopify but left the old number in the grid. Not reviewed yet. Not run: a conflict in the real store |
-| 9. Webhooks and reconciliation | Done | 28 Dec 2026: lint, typecheck, deps:check, build pass. Unit 444, integration 219, e2e 54 passed. shopify:check has 0 problems. The product query was read from the real store. Removing the receipt, "only newer" or own-save rule makes tests fail. Not reviewed yet. Deployed at `b8ed34a`, CI passed, and the four webhooks are registered. Online, an unsigned webhook and a scheduled request without the secret get 401. Not run: a real webhook, the workflow on GitHub (its script passed in a container against a fake server) |
+| 9. Webhooks and reconciliation | Done | 28 Dec 2026: lint, typecheck, deps:check, build pass. Unit 444, integration 219, e2e 54 passed. shopify:check has 0 problems. The product query was read from the real store. Removing the receipt, "only newer" or own-save rule makes tests fail. Not reviewed yet. Deployed at `b8ed34a`, CI passed, and the four webhooks are registered. Online, an unsigned webhook and a scheduled request without the secret get 401. The daily correction passed on GitHub. Not run: a real webhook |
 | 10. Activity feed, README, first deployment | Done | 28 Dec 2026: lint, typecheck, deps:check, build pass. Unit 456, integration 230, e2e 55 passed. Version 1 was reviewed, and the findings are listed under Carry forward. The stock grid has pages now, at the user's request. The first deployment was made earlier, at `fc0e837`. Not run: a database restore, a real screen reader |
 
 ## Version 2
@@ -38,11 +38,10 @@ Update this file at the end of each step. Record what was run and its result. Wr
 ## Waiting for the user
 
 - Change one stock number in the Shopify admin and check that it appears in StockDesk.
-- Add `CRON_SECRET` in Vercel, and `CRON_SECRET` and `APP_URL` in GitHub. See part 3 of the hosting guide.
-- Run **Daily stock correction** on GitHub until it passes. On 28 Dec 2026 it failed 4 times: 3 without the secrets, then once on an answer that was not JSON, most likely a redirect from a wrong `APP_URL`. The workflow now accepts a slash at the end and names the problem. Its script passed in a container against a fake server. Not run: a passing run on GitHub.
 
 ## Carry forward
 
+- 28 Dec 2026: the daily correction passed on GitHub (run 5), started by hand, against the live app. Earlier runs failed on missing secrets, a wrong `APP_URL` and a `CRON_SECRET` that the live app refused. Not run yet: the nightly schedule.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
 - The live address is `https://store-desk-staging.vercel.app`.
 - Step 9: check with a real change that the `updated_at` of a stock webhook is newer than the stored time. If it lags, the log says "A stock webhook was older than the stored number, or unknown" and only the daily correction fixes the number.
