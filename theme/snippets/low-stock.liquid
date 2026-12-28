@@ -1,0 +1,42 @@
+{%- doc -%}
+  Shows how many items are left when a variant is nearly sold out.
+  Render it inside the price wrapper, because Dawn refreshes that part when the shopper changes variant.
+
+  @param {variant} variant - The variant the shopper has selected.
+
+  @example
+  {% render 'low-stock', variant: product.selected_or_first_available_variant %}
+{%- enddoc -%}
+
+{%- liquid
+  assign threshold = settings.low_stock_threshold | default: 5
+  assign show_label = false
+
+  # For an untracked variant, inventory_quantity is the number sold, not the stock.
+  # https://shopify.dev/docs/api/liquid/objects/variant
+  if variant.available and variant.inventory_management and variant.inventory_policy == 'deny'
+    if variant.inventory_quantity > 0 and variant.inventory_quantity <= threshold
+      assign show_label = true
+    endif
+  endif
+-%}
+
+{%- if show_label -%}
+  <p class="low-stock">{{ 'products.low_stock' | t: count: variant.inventory_quantity }}</p>
+{%- endif -%}
+
+{% stylesheet %}
+  .low-stock {
+    width: fit-content;
+    margin: 0.8rem 0 0;
+    padding: 0.4rem 1rem;
+    border: 0.1rem solid currentColor;
+    color: rgb(var(--color-foreground));
+    font-size: 1.4rem;
+    line-height: 1.4;
+  }
+
+  .product--no-media .low-stock {
+    margin-inline: auto;
+  }
+{% endstylesheet %}
