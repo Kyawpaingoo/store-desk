@@ -3,10 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 import { REQUEST_ID_HEADER } from "@/lib/request-id";
 
 const SIGN_IN_PATH = "/sign-in";
+// Exact paths, because "/suppliers" must stay private.
+const PUBLIC_PATHS = new Set([SIGN_IN_PATH, "/supplier"]);
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const isPublic = pathname === SIGN_IN_PATH || pathname.startsWith("/api/");
+  const isPublic = PUBLIC_PATHS.has(pathname) || pathname.startsWith("/api/");
 
   if (!isPublic && !getSessionCookie(request)) {
     return NextResponse.redirect(new URL(SIGN_IN_PATH, request.url));

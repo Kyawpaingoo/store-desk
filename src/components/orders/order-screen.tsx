@@ -8,7 +8,10 @@ import { TextField } from "@/components/forms/form-field";
 import { Button } from "@/components/ui/button";
 import { useUnsavedWarning } from "@/hooks/use-unsaved-warning";
 import { useWrite } from "@/hooks/use-write";
-import type { PurchaseOrderView } from "@/modules/purchasing/purchase-order";
+import type {
+  NewOrderLinkAnswer,
+  PurchaseOrderView,
+} from "@/modules/purchasing/purchase-order";
 import { nextStepText, type Viewer } from "./next-step";
 import { OrderActions } from "./order-actions";
 import {
@@ -24,6 +27,7 @@ import { OrderHistory, OrderReturned } from "./order-history";
 import { OrderLines } from "./order-lines";
 import { OrderStatusBadge } from "./order-status-badge";
 import { OrderTotals } from "./order-totals";
+import { SupplierLink } from "./supplier-link";
 
 interface OrderScreenProps {
   initial: PurchaseOrderView;
@@ -34,6 +38,7 @@ export function OrderScreen({ initial, viewer }: OrderScreenProps) {
   const router = useRouter();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [answer, setAnswer] = useState<PurchaseOrderView | null>(null);
+  const [newLink, setNewLink] = useState<NewOrderLinkAnswer | null>(null);
   const [edits, setEdits] = useState<OrderEdits>(NO_EDITS);
   const order = newestOrder(initial, answer);
   const canEdit = order.actions.includes("edit");
@@ -240,6 +245,15 @@ export function OrderScreen({ initial, viewer }: OrderScreenProps) {
           </p>
         </section>
       )}
+      <SupplierLink
+        context={actionContext}
+        newLink={newLink}
+        onCreated={(created) => {
+          setNewLink(created);
+          showAnswer(created.order);
+        }}
+        onCancelled={showAnswer}
+      />
       <OrderHistory order={order} />
     </>
   );
