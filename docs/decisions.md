@@ -34,6 +34,8 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 - **Insert-only tables:** nothing deletes from them.
 - **Daily correction:** a normal import without a user, at 02:07 Asia/Bangkok. There is no separate `POST /api/sync/reconcile`, because the import button in Settings does the same. Every import records an event for each number it corrects.
 - **Alerts:** the workflow fails when an import fails, when more than 20 numbers were wrong, or when webhooks were missing. GitHub then sends an email.
+- **Stock pages:** the browser loads the whole list and shows 50 rows at a time, so a paste can go on to the next page. The page number is in the address. This replaced endless scrolling on 28 December 2026.
+- **Activity feed:** a page rendered on the server, 50 events at a time. There is no `GET /api/activity`, because nothing in the browser needs it.
 - **15-second check:** the grid loads its list again. There is no `GET /api/stock/changes`.
 - **Edits:** kept in the browser tab until saved. An edit keeps the number the user first saw, also when the cell is edited again.
 - **Pasting:** one column only. A refused value stays with its own row, and the grid lists what was not filled.

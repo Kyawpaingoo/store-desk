@@ -10,7 +10,6 @@ test.each([
   [401, "UNAUTHENTICATED", "signIn", false],
   [403, "FORBIDDEN", "none", false],
   [404, "LOCATION_NOT_FOUND", "none", false],
-  [400, "INVALID_CURSOR", "restart", false],
   [400, "INVALID_INPUT", "retry", false],
   [500, "INTERNAL_ERROR", "retry", true],
   [0, NETWORK_ERROR, "retry", true],

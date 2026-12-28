@@ -114,9 +114,8 @@ describe("planPaste", () => {
       0,
       noEdits,
     );
-    expect(describePaste(plan, false)).toBe(
+    expect(describePaste(plan)).toBe(
       '2 cells filled. 1 already had the pasted number. 1 blank cell skipped. 1 value not accepted. 1 value not filled, starting with "5", because the list ended.',
     );
-    expect(describePaste(plan, true)).toContain("could not be loaded");
   });
 });

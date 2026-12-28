@@ -3,7 +3,7 @@ import { NETWORK_ERROR, RequestError } from "@/components/request";
 export interface StockErrorMessage {
   title: string;
   text: string;
-  action: "retry" | "restart" | "signIn" | "none";
+  action: "retry" | "signIn" | "none";
 }
 
 export function describeStockError(error: Error): StockErrorMessage {
@@ -23,13 +23,6 @@ export function describeStockError(error: Error): StockErrorMessage {
       };
     }
     if (error.code === "LOCATION_NOT_FOUND") return LOCATION_NOT_FOUND;
-    if (error.code === "INVALID_CURSOR") {
-      return {
-        title: "The list is out of date",
-        text: "Load it again from the start.",
-        action: "restart",
-      };
-    }
     if (error.code === NETWORK_ERROR) {
       return {
         title: "Could not reach StockDesk",

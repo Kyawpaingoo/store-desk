@@ -86,10 +86,7 @@ export function planPaste(
   return plan;
 }
 
-export function describePaste(
-  { cells, unchanged, blank, refused, beyond }: PastePlan,
-  hasLoadFailed: boolean,
-) {
+export function describePaste({ cells, unchanged, blank, refused, beyond }: PastePlan) {
   const parts = [`${count(cells.length, "cell")} filled.`];
   if (unchanged > 0) {
     parts.push(`${formatCount(unchanged)} already had the pasted number.`);
@@ -99,14 +96,40 @@ export function describePaste(
     parts.push(`${count(refused.length, "value")} not accepted.`);
   }
   if (beyond.length > 0) {
-    const reason = hasLoadFailed
-      ? "the next rows could not be loaded. Paste them again from the last filled row."
-      : "the list ended.";
     parts.push(
-      `${count(beyond.length, "value")} not filled, starting with ${shorten(beyond[0])}, because ${reason}`,
+      `${count(beyond.length, "value")} not filled, starting with ${shorten(beyond[0])}, because the list ended.`,
     );
   }
   return parts.join(" ");
+}
+
+/** The edits of a paste, and what to tell the user. */
+export function pasteColumn(
+  text: string,
+  rows: ListedRow[],
+  start: number,
+  editedFrom: (row: ListedRow) => number | undefined,
+): { cells: CellEdit[]; notice: { text: string; refused?: RefusedValue[] } } {
+  const values = readPastedColumn(text);
+  if (values === null) {
+    return nothingPasted(
+      "the copied cells have more than one column. Copy only the column with the quantities.",
+    );
+  }
+  if (values.length === 0) return nothingPasted("the copied cells are empty.");
+
+  const plan = planPaste(values, rows, start, editedFrom);
+  return {
+    cells: plan.cells,
+    notice: { text: describePaste(plan), refused: plan.refused },
+  };
+}
+
+function nothingPasted(reason: string) {
+  return {
+    cells: [],
+    notice: { text: `Nothing was pasted, because ${reason}` },
+  };
 }
 
 export function shorten(value: string) {

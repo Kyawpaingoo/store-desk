@@ -5,7 +5,7 @@ import {
 } from "@tanstack/react-query";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { stockListOptions } from "@/components/stock/stock-list";
+import { loadAllStock, stockListOptions } from "@/components/stock/stock-list";
 import { StockScreen } from "@/components/stock/stock-screen";
 import { StockSkeleton } from "@/components/stock/stock-skeleton";
 import { readStockView } from "@/components/stock/stock-view";
@@ -38,9 +38,10 @@ async function Stock({ searchParams }: { searchParams: SearchParams }) {
 
   const queryClient = new QueryClient();
   if (locations.some(({ id }) => id === view.location)) {
-    await queryClient.infiniteQuery({
+    await queryClient.query({
       ...stockListOptions(view),
-      queryFn: () => getStockPage(view),
+      queryFn: () =>
+        loadAllStock((cursor) => getStockPage({ ...view, cursor })),
     });
   }
 

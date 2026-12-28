@@ -1,14 +1,9 @@
 "use client";
 
-import {
-  useInfiniteQuery,
-  useQueryClient,
-  type UseInfiniteQueryResult,
-} from "@tanstack/react-query";
+import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { useRef } from "react";
 import { formatCount } from "@/components/format";
 import { Message } from "@/components/message";
-import type { LoadedRows } from "@/hooks/use-paste-column";
 import type { StockRow } from "@/modules/stock/stock-query";
 import { StockActionButton } from "./stock-action-button";
 import { isRefused } from "./stock-check";
@@ -27,14 +22,15 @@ export const SECTION_CLASS =
 
 export interface StockListProps {
   view: StockView;
+  /** From 1. It can be past the last page. */
+  page: number;
+  onPageChange: (page: number) => void;
   onSortChange: (sort: Pick<StockView, "sort" | "direction">) => void;
 }
 
-export function StockList({ view, onSortChange }: StockListProps) {
-  const queryClient = useQueryClient();
+export function StockList(props: StockListProps) {
   const listRef = useRef<HTMLElement>(null);
-  const options = stockListOptions(view);
-  const list = useInfiniteQuery(options);
+  const list = useQuery(stockListOptions(props.view));
   const checkError = useStockCheckError();
 
   const rowCount = list.data?.length ?? 0;
@@ -46,31 +42,11 @@ export function StockList({ view, onSortChange }: StockListProps) {
     void list.refetch();
   }
 
-  function restart() {
-    listRef.current?.focus();
-    void queryClient.resetQueries({ queryKey: options.queryKey, exact: true });
-  }
-
-  async function loadRows(count: number): Promise<LoadedRows | null> {
-    const query = queryClient
-      .getQueryCache()
-      .find({ queryKey: options.queryKey, exact: true });
-    let result: Pick<StockListResult, "data" | "hasNextPage" | "isError"> =
-      list;
-    while ((result.data?.length ?? 0) < count && result.hasNextPage) {
-      result = await list.fetchNextPage({ cancelRefetch: false });
-      if (!query?.isActive()) return null;
-      if (result.isError) break;
-    }
-    return { rows: result.data ?? [], hasFailed: result.isError };
-  }
-
   function statusText() {
     if (list.isPending || isOldEmptyResult(list)) return "Loading stock...";
     if (list.isPlaceholderData) return "Updating...";
     if (list.data === undefined) return "";
-    const rows = `${formatCount(rowCount)} ${rowCount === 1 ? "row" : "rows"}`;
-    return list.hasNextPage ? `${rows} loaded. Scroll for more.` : rows;
+    return `${formatCount(rowCount)} ${rowCount === 1 ? "row" : "rows"}`;
   }
 
   return (
@@ -86,19 +62,16 @@ export function StockList({ view, onSortChange }: StockListProps) {
       />
       {refusal && list.data && <StockRefusal error={refusal} />}
       <StockListContent
+        {...props}
         list={list}
-        view={view}
         onRetry={retry}
-        onRestart={restart}
-        onLoadRows={loadRows}
-        onSortChange={onSortChange}
         onEmptied={() => listRef.current?.focus()}
       />
     </section>
   );
 }
 
-type StockListResult = UseInfiniteQueryResult<StockRow[]>;
+type StockListResult = UseQueryResult<StockRow[]>;
 
 /** The last view had no rows. That says nothing about this view, which is still loading. */
 function isOldEmptyResult({ isPlaceholderData, data }: StockListResult) {
@@ -108,17 +81,15 @@ function isOldEmptyResult({ isPlaceholderData, data }: StockListResult) {
 interface StockListContentProps extends StockListProps {
   list: StockListResult;
   onRetry: () => void;
-  onRestart: () => void;
-  onLoadRows: (count: number) => Promise<LoadedRows | null>;
   onEmptied: () => void;
 }
 
 function StockListContent({
   list,
   view,
+  page,
+  onPageChange,
   onRetry,
-  onRestart,
-  onLoadRows,
   onSortChange,
   onEmptied,
 }: StockListContentProps) {
@@ -130,11 +101,7 @@ function StockListContent({
     const { title, text, action } = describeStockError(list.error);
     return (
       <Message title={title} text={text} isError>
-        <StockActionButton
-          action={action}
-          onLoad={onRetry}
-          onRestart={onRestart}
-        />
+        <StockActionButton action={action} onRetry={onRetry} />
       </Message>
     );
   }
@@ -156,12 +123,8 @@ function StockListContent({
       rows={rows}
       view={view}
       isUpdating={list.isPlaceholderData}
-      hasMore={list.hasNextPage}
-      isLoadingMore={list.isFetchingNextPage}
-      loadMoreError={list.isFetchNextPageError ? list.error : null}
-      onLoadMore={() => list.fetchNextPage({ cancelRefetch: false })}
-      onLoadRows={onLoadRows}
-      onRestart={onRestart}
+      page={page}
+      onPageChange={onPageChange}
       onSortChange={onSortChange}
       onEdit={(cells) =>
         dispatch({ type: "set", locationId: view.location, cells })

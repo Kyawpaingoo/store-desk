@@ -1,5 +1,3 @@
-import type { VirtualItem } from "@tanstack/react-virtual";
-
 export interface CellPosition {
   row: number;
   column: number;
@@ -72,35 +70,4 @@ export function stepCell(
       right: Math.min(columns - 1, column + 1),
     }[direction],
   };
-}
-
-/** Keeps the focused row in the page after it scrolls out of view, so focus is not lost. */
-export function includeRow(indexes: number[], row: number) {
-  return indexes.includes(row)
-    ? indexes
-    : [...indexes, row].sort((a, b) => a - b);
-}
-
-type Placed = Pick<VirtualItem, "index" | "start" | "end">;
-
-export type BodyPart =
-  | { type: "row"; index: number }
-  | { type: "gap"; before: number | "end"; height: number };
-
-/** Lists the rendered rows, with a gap wherever rows are left out. */
-export function bodyParts(items: Placed[], totalHeight: number): BodyPart[] {
-  const parts: BodyPart[] = [];
-  let bottom = 0;
-
-  for (const { index, start, end } of items) {
-    if (start > bottom) {
-      parts.push({ type: "gap", before: index, height: start - bottom });
-    }
-    parts.push({ type: "row", index });
-    bottom = end;
-  }
-  if (totalHeight > bottom) {
-    parts.push({ type: "gap", before: "end", height: totalHeight - bottom });
-  }
-  return parts;
 }

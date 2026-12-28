@@ -2,6 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   hasStockFilters,
   readEditedOnly,
+  readPage,
   readStockView,
   stockPageParams,
   stockViewParams,
@@ -102,4 +103,21 @@ test("only the page address says that the list shows edited rows", () => {
   expect(stockPageParams(defaultView, false).toString()).toBe(
     stockViewParams(defaultView).toString(),
   );
+});
+
+test.each([
+  [undefined, 1],
+  ["1", 1],
+  ["12", 12],
+  ["0", 1],
+  ["-2", 1],
+  ["1.5", 1],
+  ["x", 1],
+])("page=%s in the address is page %i", (value, expected) => {
+  expect(readPage(() => value)).toBe(expected);
+});
+
+test("the first page is left out of the address", () => {
+  expect(stockPageParams(defaultView, false, 1).get("page")).toBeNull();
+  expect(stockPageParams(defaultView, false, 3).get("page")).toBe("3");
 });

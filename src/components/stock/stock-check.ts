@@ -1,7 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { RequestError } from "@/components/request";
 import type { StockEdits, StockEditsAction } from "./stock-edits";
-import { fetchAllStock, STOCK_LIST_KEY } from "./stock-list";
+import { fetchLocationStock, STOCK_LIST_KEY } from "./stock-list";
 
 export const CHECK_INTERVAL_MS = 15_000;
 
@@ -46,7 +46,7 @@ export async function checkStock(
 /** Null when the location is gone. */
 async function loadLocation(locationId: string) {
   try {
-    return await fetchAllStock(locationId);
+    return await fetchLocationStock(locationId);
   } catch (error) {
     if (error instanceof RequestError && error.status === 404) return null;
     throw error;

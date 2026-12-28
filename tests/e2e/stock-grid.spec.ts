@@ -1,10 +1,19 @@
 import type { Page } from "@playwright/test";
-import { STOCK_PAGE_SIZE, type StockPage } from "@/modules/stock/stock-query";
+import { GRID_PAGE_SIZE } from "@/components/stock/stock-view";
+import type { StockPage } from "@/modules/stock/stock-query";
 import { expect, test } from "./session";
 
 const grid = (page: Page) => page.getByRole("grid", { name: "Stock" });
 const scroller = (page: Page) => page.locator("div:has(> table)");
 const status = (page: Page) => page.getByRole("status");
+const pager = (page: Page) => page.getByRole("navigation", { name: "Stock pages" });
+const pagerButton = (page: Page, name: string) =>
+  pager(page).getByRole("button", { name });
+const rowAt = (page: Page, position: number) =>
+  page.locator(`tr[aria-rowindex='${position + 1}']`);
+
+// The seed deletes one of its 480 variants.
+const ALL_ROWS = "479 rows";
 const header = (page: Page, name: string) =>
   page.getByRole("columnheader", { name, exact: true });
 const columnTexts = (page: Page, column: number) =>
@@ -54,7 +63,7 @@ test("the first page comes with the document", async ({ page }) => {
 
   await openGrid(page);
 
-  await expect(status(page)).toHaveText("200 rows loaded. Scroll for more.");
+  await expect(status(page)).toHaveText(ALL_ROWS);
   await expect(header(page, "Product")).toHaveAttribute(
     "aria-sort",
     "ascending",
@@ -63,46 +72,56 @@ test("the first page comes with the document", async ({ page }) => {
   expect(requests.filter((url) => url.includes("/api/stock"))).toEqual([]);
 });
 
-test("scrolling reaches the end with fewer than 60 rows in the page", async ({
+test("the pages show every row once, 50 at a time", async ({ page }) => {
+  await openGrid(page);
+  await expect(pager(page)).toContainText("Page 1 of 10 (1 to 50 of 479 rows)");
+  await expect(pagerButton(page, "Previous")).toHaveAttribute("aria-disabled", "true");
+
+  const seen: string[] = [];
+  for (let number = 1; ; number += 1) {
+    await expect(pager(page)).toContainText(`Page ${number} of 10`);
+    const rows = page.locator("tbody tr[data-index]");
+    await expect(rows).toHaveCount(number === 10 ? 29 : GRID_PAGE_SIZE);
+    seen.push(...(await rows.evaluateAll((all) =>
+      all.map((row) => row.getAttribute("aria-rowindex") ?? ""))));
+    if (number === 10) break;
+    await pagerButton(page, "Next").click();
+  }
+
+  expect(seen).toEqual(Array.from({ length: 479 }, (_, index) => String(index + 2)));
+  await expect(grid(page)).toHaveAttribute("aria-rowcount", "480");
+  await expect(pagerButton(page, "Next")).toHaveAttribute("aria-disabled", "true");
+  await expect(pagerButton(page, "Next")).toBeFocused();
+});
+
+test("the page is in the address, and another list starts at its first page", async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 2400 });
-  await openGrid(page);
+  await openGrid(page, "?page=3");
+  await expect(rowAt(page, 101)).toBeVisible();
+  await pagerButton(page, "Next").click();
+  await expect(page).toHaveURL(/page=4/);
+  await page.goBack();
+  await expect(pager(page)).toContainText("Page 3 of 10");
 
-  const result = await scroller(page).evaluate(async (element) => {
-    const isAtEnd = () => element.textContent.includes("End of list.");
-    const deadline = performance.now() + 20_000;
-    let mostRows = 0;
-    const observer = new MutationObserver(() => {
-      mostRows = Math.max(mostRows, element.querySelectorAll("tr").length);
-    });
-    observer.observe(element, { childList: true, subtree: true });
+  await sortBy(page, "SKU", "ascending");
+  await expect(pager(page)).toContainText("Page 1 of 10");
+  await expect(page).not.toHaveURL(/page=/);
 
-    while (!isAtEnd() && performance.now() < deadline) {
-      element.scrollTop += element.clientHeight * 0.8;
-      await new Promise(requestAnimationFrame);
-    }
-    element.scrollTop = element.scrollHeight;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-    observer.disconnect();
-    return { mostRows, atEnd: isAtEnd() };
-  });
+  await pagerButton(page, "Next").click();
+  await page.getByLabel("Search").fill("canvas shirt");
+  await expect(status(page)).toHaveText("48 rows");
+  await expect(pager(page)).toBeHidden();
 
-  expect(result.atEnd).toBe(true);
-  expect(result.mostRows).toBeGreaterThan(20);
-  expect(result.mostRows).toBeLessThan(60);
-
-  // The seed deletes one of its 480 variants.
-  await expect(status(page)).toHaveText("479 rows");
-  await expect(grid(page)).toHaveAttribute("aria-rowcount", "480");
-  await expect(page.locator("tr[aria-rowindex='480']")).toBeVisible();
+  await page.goto("/?page=999");
+  await expect(pager(page)).toContainText("Page 10 of 10");
 });
 
 test("sorting by a header orders the whole list and stays in the address", async ({
   page,
 }) => {
   await openGrid(page);
-  await scroller(page).evaluate((element) => element.scrollTo(0, 2000));
+  await scroller(page).evaluate((element) => element.scrollTo(0, 1000));
 
   await sortBy(page, "Available", "ascending");
   expect(await scroller(page).evaluate((element) => element.scrollTop)).toBe(0);
@@ -159,7 +178,7 @@ test("search and the quantity filter narrow the list and can be cleared", async 
   await expect(quantity).toHaveValue("5");
 
   await page.getByRole("button", { name: "Clear filters" }).click();
-  await expect(status(page)).toHaveText("200 rows loaded. Scroll for more.");
+  await expect(status(page)).toHaveText(ALL_ROWS);
   await expect(page.getByLabel("Search")).toHaveValue("");
   await expect(page.getByLabel("Search")).toBeFocused();
   await expect(quantity).toHaveValue("");
@@ -205,7 +224,7 @@ test("clearing an empty search does not say that nothing is imported", async ({
   await expect(status(page)).toHaveText("Loading stock...");
   await expect(page.getByText("No stock imported yet")).toBeHidden();
   release();
-  await expect(status(page)).toHaveText("200 rows loaded. Scroll for more.");
+  await expect(status(page)).toHaveText(ALL_ROWS);
 });
 
 test("one status element announces the count, the update and an empty list", async ({
@@ -344,7 +363,7 @@ test("a broken stored width falls back to the default widths", async ({
   ).toHaveAttribute("aria-valuenow", "230");
 });
 
-test("the keyboard moves between cells, also past the loaded screen", async ({
+test("the keyboard moves between cells, also out of view", async ({
   page,
 }) => {
   await openGrid(page);
@@ -354,13 +373,12 @@ test("the keyboard moves between cells, also past the loaded screen", async ({
 
   await page.keyboard.press("Control+End");
   await expect(
-    page.locator(`tr[aria-rowindex='${STOCK_PAGE_SIZE + 1}'] > :last-child`),
+    rowAt(page, GRID_PAGE_SIZE).locator("> :last-child"),
   ).toBeFocused();
 
-  // The first cell leaves the page while it is focused, and the arrow key still works.
+  // The focused cell is scrolled out of view, and the arrow key still works.
   await page.keyboard.press("Control+Home");
-  await scroller(page).evaluate((element) => element.scrollTo(0, 3000));
-  await expect(page.locator("tr[aria-rowindex='90']")).toBeVisible();
+  await scroller(page).evaluate((element) => element.scrollTo(0, 1500));
   await page.keyboard.press("ArrowDown");
   await expect(
     page.locator("tr[aria-rowindex='3']").getByRole("rowheader"),
@@ -378,72 +396,8 @@ test("an API error offers a retry that loads the list", async ({ page }) => {
 
   await page.unroute("**/api/stock?*");
   await page.getByRole("button", { name: "Try again" }).press("Enter");
-  await expect(status(page)).toHaveText("200 rows loaded. Scroll for more.");
+  await expect(status(page)).toHaveText(ALL_ROWS);
   await expect(page.getByRole("region", { name: "Stock list" })).toBeFocused();
-});
-
-test("an error on a later page keeps the loaded rows and offers a retry", async ({
-  page,
-}) => {
-  await openGrid(page);
-  await failStockRequests(page, 500, "INTERNAL_ERROR");
-  await scroller(page).evaluate((element) =>
-    element.scrollTo(0, element.scrollHeight),
-  );
-
-  const retry = page.getByRole("button", { name: "Try again" });
-  await expect(retry).toBeVisible({ timeout: 10_000 });
-  await expect(status(page)).toHaveText("200 rows loaded. Scroll for more.");
-
-  await page.unroute("**/api/stock?*");
-  const release = await holdStockRequests(page);
-  await retry.press("Enter");
-  const loading = page.getByRole("button", { name: "Loading more rows..." });
-  await expect(loading).toBeFocused();
-  await expect(loading).toHaveAttribute("aria-disabled", "true");
-  release();
-  await expect(status(page)).toHaveText("400 rows loaded. Scroll for more.");
-  await expect(
-    page.getByRole("button", { name: "Load more rows" }),
-  ).toBeFocused();
-});
-
-test("loading the last page keeps the focus at the end of the list", async ({
-  page,
-}) => {
-  await openGrid(page);
-  const lastPage: StockPage = { rows: [], nextCursor: null };
-  await page.route("**/api/stock?*", (route) =>
-    route.fulfill({ json: lastPage }),
-  );
-  // Focus without scrolling, because scrolling to the button would load the page first.
-  const loadMore = page.getByRole("button", { name: "Load more rows" });
-  await loadMore.evaluate((button) => button.focus({ preventScroll: true }));
-  await page.keyboard.press("Enter");
-
-  await expect(status(page)).toHaveText("200 rows");
-  const focused = page.locator(":focus");
-  await expect(focused).toHaveText("End of list. 200 rows.");
-});
-
-test("a refused cursor loads the list again from the start", async ({
-  page,
-}) => {
-  await openGrid(page);
-  await failStockRequests(page, 400, "INVALID_CURSOR");
-  await scroller(page).evaluate((element) =>
-    element.scrollTo(0, element.scrollHeight),
-  );
-  const loadAgain = page.getByRole("button", { name: "Load again" });
-  await expect(loadAgain).toBeVisible();
-
-  await page.unroute("**/api/stock?*");
-  const request = page.waitForRequest("**/api/stock?*");
-  await loadAgain.press("Enter");
-  expect((await request).url()).not.toContain("cursor=");
-  await expect(loadAgain).toBeHidden();
-  await expect(page.getByRole("region", { name: "Stock list" })).toBeFocused();
-  await expect(status(page)).toHaveText(/rows loaded/);
 });
 
 test("an ended session asks to sign in again", async ({ page, context }) => {

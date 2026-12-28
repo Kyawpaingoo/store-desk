@@ -2,45 +2,21 @@ import { Button } from "@/components/ui/button";
 import { loadPageForNewSession } from "@/lib/auth-client";
 import type { StockErrorMessage } from "./stock-error";
 
-export type StockAction = StockErrorMessage["action"] | "loadMore";
-
-const LABELS = {
-  loadMore: "Load more rows",
-  retry: "Try again",
-  restart: "Load again",
-  signIn: "Sign in",
-};
-
 interface StockActionButtonProps {
-  action: StockAction;
-  isLoading?: boolean;
-  onLoad: () => void;
-  onRestart: () => void;
+  action: StockErrorMessage["action"];
+  onRetry: () => void;
 }
 
-export function StockActionButton({
-  action,
-  isLoading = false,
-  onLoad,
-  onRestart,
-}: StockActionButtonProps) {
+export function StockActionButton({ action, onRetry }: StockActionButtonProps) {
   if (action === "none") return null;
 
-  function handleClick() {
-    if (isLoading) return;
-    if (action === "signIn") loadPageForNewSession("/sign-in");
-    else if (action === "restart") onRestart();
-    else onLoad();
-  }
-
-  return (
-    <Button
-      variant="outline"
-      aria-disabled={isLoading}
-      className="aria-disabled:cursor-default aria-disabled:opacity-50"
-      onClick={handleClick}
-    >
-      {isLoading ? "Loading more rows..." : LABELS[action]}
+  return action === "signIn" ? (
+    <Button variant="outline" onClick={() => loadPageForNewSession("/sign-in")}>
+      Sign in
+    </Button>
+  ) : (
+    <Button variant="outline" onClick={onRetry}>
+      Try again
     </Button>
   );
 }

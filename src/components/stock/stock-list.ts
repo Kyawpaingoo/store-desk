@@ -1,17 +1,15 @@
-import { infiniteQueryOptions } from "@tanstack/react-query";
+import { queryOptions } from "@tanstack/react-query";
 import { isTemporaryError, requestJson } from "@/components/request";
 import type { StockPage, StockRow } from "@/modules/stock/stock-query";
 import { stockViewParams, type StockView } from "./stock-view";
 
 export const STOCK_LIST_KEY = "stock";
 
+/** The whole list. The grid shows it in pages, and edits and pastes can reach every row. */
 export function stockListOptions(view: StockView) {
-  return infiniteQueryOptions({
+  return queryOptions({
     queryKey: [STOCK_LIST_KEY, view] as const,
-    queryFn: ({ pageParam, signal }) => fetchStockPage(view, pageParam, signal),
-    initialPageParam: null as string | null,
-    getNextPageParam: (page: StockPage) => page.nextCursor,
-    select: ({ pages }) => joinPages(pages),
+    queryFn: ({ signal }) => fetchStock(view, signal),
     placeholderData: (previousData, previousQuery) =>
       previousQuery?.queryKey[1].location === view.location
         ? previousData
@@ -25,35 +23,34 @@ export function stockListOptions(view: StockView) {
   });
 }
 
-/** Rows can move between pages while the list loads, so one variant can arrive twice. */
-export function joinPages(pages: StockPage[]): StockRow[] {
-  const rows = pages.flatMap((page) => page.rows);
-  return [...new Map(rows.map((row) => [row.variantId, row])).values()];
+/** The server answers in parts of 200 rows. */
+export async function loadAllStock(
+  loadPart: (cursor: string | undefined) => Promise<StockPage>,
+): Promise<StockRow[]> {
+  // Rows can move between parts while the list loads, so one variant can arrive twice.
+  const rows = new Map<string, StockRow>();
+  let cursor: string | undefined;
+  do {
+    const part = await loadPart(cursor);
+    for (const row of part.rows) rows.set(row.variantId, row);
+    cursor = part.nextCursor ?? undefined;
+  } while (cursor !== undefined);
+  return [...rows.values()];
 }
 
-export async function fetchAllStock(location: string): Promise<StockRow[]> {
-  const view: StockView = {
+export function fetchLocationStock(location: string) {
+  return fetchStock({
     location,
     search: "",
     sort: "product",
     direction: "asc",
-  };
-  const pages: StockPage[] = [];
-  let cursor: string | null = null;
-  do {
-    const page: StockPage = await fetchStockPage(view, cursor);
-    pages.push(page);
-    cursor = page.nextCursor;
-  } while (cursor !== null);
-  return joinPages(pages);
+  });
 }
 
-function fetchStockPage(
-  view: StockView,
-  cursor: string | null,
-  signal?: AbortSignal,
-): Promise<StockPage> {
-  const params = stockViewParams(view);
-  if (cursor !== null) params.set("cursor", cursor);
-  return requestJson(`/api/stock?${params}`, { signal });
+function fetchStock(view: StockView, signal?: AbortSignal) {
+  return loadAllStock((cursor) => {
+    const params = stockViewParams(view);
+    if (cursor !== undefined) params.set("cursor", cursor);
+    return requestJson(`/api/stock?${params}`, { signal });
+  });
 }

@@ -116,6 +116,23 @@ test("a pasted column fills the cells below and lists what was refused", async (
   await expect(review(page)).toHaveText("Review changes (2)");
 });
 
+test("a paste goes on over the end of the page", async ({ page }) => {
+  await page.goto("/?sort=available&direction=desc");
+  const quantity = (row: number) =>
+    page.locator(`tr[aria-rowindex='${row + 1}']`).getByRole("gridcell").nth(2);
+  await quantity(50).click();
+  await paste(page, "4001\r\n4002\r\n4003");
+
+  await expect(quantity(50)).toContainText("4,001");
+  await expect(review(page)).toHaveText("Review changes (3)");
+  await page
+    .getByRole("navigation", { name: "Stock pages" })
+    .getByRole("button", { name: "Next" })
+    .click();
+  await expect(quantity(51)).toContainText("4,002");
+  await expect(quantity(52)).toContainText("4,003");
+});
+
 test("edits stay between pages and views until they are removed", async ({
   page,
 }) => {

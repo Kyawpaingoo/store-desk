@@ -20,6 +20,8 @@ import { PrismaClient } from "@/db/generated/client";
 import { auth } from "@/lib/auth";
 import { createUser } from "@/lib/create-user";
 import { AppError } from "@/lib/errors";
+import { activityQuerySchema } from "@/modules/activity/activity";
+import { getActivityPage } from "@/modules/activity/activity-feed";
 import type { ShopifyClient } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
 import {
@@ -1106,6 +1108,23 @@ describe("the daily correction", () => {
     fake.planNextImport({ end: "cancelled" });
     expect((await runDaily()).problems).toEqual([
       expect.stringContaining("cancelled"),
+    ]);
+  });
+
+  test("the activity feed can read every kind of import event", async () => {
+    silence("error");
+    const fake = await connectAndImport(1);
+    fake.changeInShopify({ inventoryItemId: itemId(1), locationId: MAIN }, 90);
+    await runDaily();
+    fake.planNextImport({ end: "cancelled" });
+    await runDaily();
+
+    const { entries } = await getActivityPage(activityQuerySchema.parse({}));
+    expect(entries.slice(0, 4).map(({ who, details }) => [who, details.type])).toEqual([
+      ["Scheduled job", "import_failed"],
+      ["Scheduled job", "import_completed"],
+      ["Scheduled job", "stock_reconciled"],
+      ["Import manager", "import_completed"],
     ]);
   });
 

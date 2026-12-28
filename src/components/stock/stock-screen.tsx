@@ -9,6 +9,7 @@ import { StockFilters } from "./stock-filters";
 import { NoStockYet, StockList } from "./stock-list-section";
 import {
   readEditedOnly,
+  readPage,
   readStockView,
   stockPageParams,
   type StockView,
@@ -17,16 +18,18 @@ import {
 interface Address {
   view: StockView;
   editedOnly: boolean;
+  page: number;
 }
 
 export function StockScreen({ locations }: { locations: StockLocation[] }) {
-  const { view, editedOnly } = readAddress(useSearchParams());
+  const { view, editedOnly, page } = readAddress(useSearchParams());
 
   function readAddress(params: Pick<URLSearchParams, "get">): Address {
     const read = (name: string) => params.get(name);
     return {
       view: readStockView(read, locations),
       editedOnly: readEditedOnly(read),
+      page: readPage(read),
     };
   }
 
@@ -37,20 +40,31 @@ export function StockScreen({ locations }: { locations: StockLocation[] }) {
     // The address is current even when React has not rendered the last change yet.
     const current = readAddress(new URLSearchParams(window.location.search));
     const next = change(current);
-    const params = stockPageParams(next.view, next.editedOnly).toString();
-    if (
-      params === stockPageParams(current.view, current.editedOnly).toString()
-    ) {
-      return;
-    }
+    const params = addressParams(next);
+    if (params === addressParams(current)) return;
 
     if (history === "push") window.history.pushState(null, "", `?${params}`);
     else window.history.replaceState(null, "", `?${params}`);
   }
 
+  function addressParams(address: Address) {
+    return stockPageParams(
+      address.view,
+      address.editedOnly,
+      address.page,
+    ).toString();
+  }
+
+  /** Another list starts at its first page. */
   function changeView(change: Partial<StockView>, history: "push" | "replace") {
     changeAddress(
-      (address) => ({ ...address, view: { ...address.view, ...change } }),
+      (address) => {
+        const view = { ...address.view, ...change };
+        const isSame =
+          stockPageParams(view, false).toString() ===
+          stockPageParams(address.view, false).toString();
+        return isSame ? address : { ...address, view, page: 1 };
+      },
       history,
     );
   }
@@ -68,13 +82,20 @@ export function StockScreen({ locations }: { locations: StockLocation[] }) {
         onFilterChange={(change) => changeView(change, "replace")}
         onEditedOnlyChange={(isChecked) =>
           changeAddress(
-            (address) => ({ ...address, editedOnly: isChecked }),
+            (address) => ({ ...address, editedOnly: isChecked, page: 1 }),
             "replace",
           )
         }
       />
       {locations.some(({ id }) => id === view.location) ? (
-        <List view={view} onSortChange={(sort) => changeView(sort, "push")} />
+        <List
+          view={view}
+          page={page}
+          onPageChange={(next) =>
+            changeAddress((address) => ({ ...address, page: next }), "push")
+          }
+          onSortChange={(sort) => changeView(sort, "push")}
+        />
       ) : (
         <Message
           title={LOCATION_NOT_FOUND.title}

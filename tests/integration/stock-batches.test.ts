@@ -12,6 +12,8 @@ import { createUser } from "@/lib/create-user";
 import type { ErrorBody } from "@/lib/errors";
 import type { StockChange } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
+import { activityQuerySchema } from "@/modules/activity/activity";
+import { getActivityPage } from "@/modules/activity/activity-feed";
 import type { NewBatch } from "@/modules/stock-batches/new-batch";
 import type { StockBatchView } from "@/modules/stock-batches/stock-batch";
 import { FakeShopify } from "../support/fake-shopify";
@@ -612,6 +614,23 @@ describe("resolving a conflict", () => {
     expect(await errorOf(resolve(open.line.id, null))).toEqual([
       401,
       "UNAUTHENTICATED",
+    ]);
+  });
+
+  test("the activity feed can read every event of a save and its conflict", async () => {
+    const [place] = await stock();
+    fake.changeInShopify(place.shopify, 41);
+    const batch = await process((await create([place])).id);
+    await read(RESOLVE(post({ quantity: 60 }), params(batch.lines[0].id)));
+
+    const { entries } = await getActivityPage(activityQuerySchema.parse({}));
+    const types = entries.slice(0, 5).map(({ details }) => details.type);
+    expect(types.toSorted()).toEqual([
+      "batch_saved",
+      "batch_saved",
+      "conflict_resolved",
+      "stock_applied",
+      "stock_conflict",
     ]);
   });
 

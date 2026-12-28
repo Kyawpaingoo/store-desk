@@ -13,7 +13,12 @@ import { SECTION_CLASS, type StockListProps } from "./stock-list-section";
 import { StockRefusal } from "./stock-refusal";
 
 /** Every edited row of the location. The rows come from the edits, not from the loaded pages. */
-export function EditedStockList({ view, onSortChange }: StockListProps) {
+export function EditedStockList({
+  view,
+  page,
+  onPageChange,
+  onSortChange,
+}: StockListProps) {
   const listRef = useRef<HTMLElement>(null);
   const { edits } = useStockEdits();
   const dispatch = useStockEditsDispatch();
@@ -57,12 +62,8 @@ export function EditedStockList({ view, onSortChange }: StockListProps) {
           rows={rows}
           view={view}
           isUpdating={false}
-          hasMore={false}
-          isLoadingMore={false}
-          loadMoreError={null}
-          onLoadMore={async () => ({ hasNextPage: false, error: null })}
-          onLoadRows={async () => ({ rows, hasFailed: false })}
-          onRestart={() => {}}
+          page={page}
+          onPageChange={onPageChange}
           onSortChange={onSortChange}
           onEdit={(cells) =>
             dispatch({ type: "set", locationId: location, cells })

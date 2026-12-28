@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { bodyParts, includeRow, moveCell } from "./grid-navigation";
+import { moveCell } from "./grid-navigation";
 
 const size = { rows: 100, columns: 6, pageRows: 20 };
 const press = (key: string, modifiers = {}) => ({
@@ -64,36 +64,5 @@ describe("moveCell", () => {
     press("ArrowDown", { ctrlKey: true }),
   ])("%o does not move", (event) => {
     expect(moveCell({ row: 50, column: 3 }, event, size)).toBeNull();
-  });
-});
-
-test("includeRow adds a missing row in order", () => {
-  expect(includeRow([10, 11, 12], 2)).toEqual([2, 10, 11, 12]);
-  expect(includeRow([10, 11, 12], 30)).toEqual([10, 11, 12, 30]);
-  expect(includeRow([10, 11, 12], 11)).toEqual([10, 11, 12]);
-});
-
-describe("bodyParts", () => {
-  const item = (index: number) => ({
-    index,
-    start: index * 10,
-    end: index * 10 + 10,
-  });
-
-  test("fills every range without rows", () => {
-    expect(bodyParts([item(0), item(5), item(6)], 100)).toEqual([
-      { type: "row", index: 0 },
-      { type: "gap", before: 5, height: 40 },
-      { type: "row", index: 5 },
-      { type: "row", index: 6 },
-      { type: "gap", before: "end", height: 30 },
-    ]);
-  });
-
-  test("a short list has no gaps", () => {
-    expect(bodyParts([item(0), item(1)], 20)).toEqual([
-      { type: "row", index: 0 },
-      { type: "row", index: 1 },
-    ]);
   });
 });

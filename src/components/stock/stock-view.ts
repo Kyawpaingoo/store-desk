@@ -57,16 +57,32 @@ export function stockViewParams(view: StockView) {
   return params;
 }
 
+export const GRID_PAGE_SIZE = 50;
+
 const EDITED_PARAM = "edited";
+const PAGE_PARAM = "page";
 
 /** Only in the page address. The server does not know the edits. */
 export function readEditedOnly(readParam: ReadParam) {
   return readParam(EDITED_PARAM) === "1";
 }
 
-export function stockPageParams(view: StockView, editedOnly: boolean) {
+/** Only in the page address. The grid shows the last page when this one does not exist. */
+export function readPage(readParam: ReadParam) {
+  const value = readParam(PAGE_PARAM);
+  return typeof value === "string" && /^[1-9]\d{0,5}$/.test(value)
+    ? Number(value)
+    : 1;
+}
+
+export function stockPageParams(
+  view: StockView,
+  editedOnly: boolean,
+  page = 1,
+) {
   const params = stockViewParams(view);
   if (editedOnly) params.set(EDITED_PARAM, "1");
+  if (page > 1) params.set(PAGE_PARAM, String(page));
   return params;
 }
 

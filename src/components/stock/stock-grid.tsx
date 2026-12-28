@@ -6,10 +6,10 @@ import {
   type SortingState,
   type Updater,
 } from "@tanstack/react-table";
-import { defaultRangeExtractor, useVirtualizer } from "@tanstack/react-virtual";
 import {
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ClipboardEvent,
@@ -19,14 +19,11 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { useColumnWidths } from "@/hooks/use-column-widths";
-import { usePasteColumn, type LoadedRows } from "@/hooks/use-paste-column";
 import { cn } from "@/lib/utils";
 import type { StockSort } from "@/modules/stock/stock-query";
 import { CLEAR_EDIT_ATTRIBUTE } from "./edited-quantity";
 import { GridNotice, type Notice } from "./grid-notice";
 import {
-  bodyParts,
-  includeRow,
   moveCell,
   stepCell,
   type CellPosition,
@@ -37,10 +34,10 @@ import { QuantityEditor } from "./quantity-editor";
 import { stockColumns, stockFeatures } from "./stock-columns";
 import { editKey, type CellEdit } from "./stock-edits";
 import { useStockEdits, useStockEditsDispatch } from "./stock-edits-provider";
-import { StockGridFooter, type LoadMoreResult } from "./stock-grid-footer";
 import { GridRow, ROW_HEIGHT } from "./stock-grid-row";
 import { StockHeaderCell } from "./stock-header-cell";
-import { shorten } from "./stock-paste";
+import { StockPager } from "./stock-pager";
+import { pasteColumn, shorten } from "./stock-paste";
 import {
   describeRow,
   READ_ONLY_TEXT,
@@ -48,13 +45,13 @@ import {
   type ListedRow,
   type ReadOnlyReason,
 } from "./stock-row";
-import { stockViewParams, type StockView } from "./stock-view";
+import {
+  GRID_PAGE_SIZE,
+  stockViewParams,
+  type StockView,
+} from "./stock-view";
 
-// Together with the height limit below, this keeps fewer than 60 rows in the page.
-const OVERSCAN = 6;
 const MAX_VISIBLE_ROWS = 40;
-const LOAD_AHEAD = 100 * ROW_HEIGHT;
-const SERVER_RECT = { width: 1200, height: 20 * ROW_HEIGHT };
 const PINNED = { start: ["sku"], end: [] };
 
 const QUANTITY_COLUMN = stockColumns.findIndex(({ id }) => id === "available");
@@ -82,15 +79,13 @@ interface OpenEditor {
 }
 
 interface StockGridProps {
+  /** The whole list, of which one page is shown. */
   rows: ListedRow[];
   view: StockView;
+  /** From 1. It can be past the last page. */
+  page: number;
   isUpdating: boolean;
-  hasMore: boolean;
-  isLoadingMore: boolean;
-  loadMoreError: Error | null;
-  onLoadMore: () => Promise<LoadMoreResult>;
-  onLoadRows: (count: number) => Promise<LoadedRows | null>;
-  onRestart: () => void;
+  onPageChange: (page: number) => void;
   onSortChange: (sort: Pick<StockView, "sort" | "direction">) => void;
   onEdit: (cells: CellEdit[]) => void;
   /** Called when the last row, and with it the grid, is gone. */
@@ -98,15 +93,11 @@ interface StockGridProps {
 }
 
 export function StockGrid({
-  rows: data,
+  rows: list,
   view,
+  page: requestedPage,
   isUpdating,
-  hasMore,
-  isLoadingMore,
-  loadMoreError,
-  onLoadMore,
-  onLoadRows,
-  onRestart,
+  onPageChange,
   onSortChange,
   onEdit,
   onEmptied,
@@ -120,7 +111,16 @@ export function StockGrid({
   const [editor, setEditor] = useState<OpenEditor | null>(null);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const viewKey = stockViewParams(view).toString();
+  const pageCount = Math.ceil(list.length / GRID_PAGE_SIZE);
+  const page = Math.min(requestedPage, pageCount);
+  const pageStart = (page - 1) * GRID_PAGE_SIZE;
+  // The table needs the same array until something changes.
+  const data = useMemo(
+    () => list.slice(pageStart, pageStart + GRID_PAGE_SIZE),
+    [list, pageStart],
+  );
+
+  const viewKey = `${stockViewParams(view)} ${page}`;
   const shownView = useRef(viewKey);
   useLayoutEffect(() => {
     if (shownView.current === viewKey) return;
@@ -168,30 +168,21 @@ export function StockGrid({
         }
       : { row: 0, column: 0 };
 
-  // eslint-disable-next-line react-hooks/incompatible-library -- The virtualizer stays in this component. GridRow receives plain values, never its functions.
-  const virtualizer = useVirtualizer({
-    count: rows.length,
-    getScrollElement: () => scrollRef.current,
-    estimateSize: () => ROW_HEIGHT,
-    getItemKey: (index) => rows[index].id,
-    rangeExtractor: (range) =>
-      includeRow(defaultRangeExtractor(range), active.row),
-    overscan: OVERSCAN,
-    initialRect: SERVER_RECT,
-  });
-
   function editOf({ variantId }: ListedRow) {
     return edits.get(editKey(view.location, variantId));
   }
 
-  const paste = usePasteColumn({
-    rows: data,
-    hasMore,
-    editedFrom: (row) => editOf(row)?.fromQuantity,
-    onLoadRows,
-    onEdit,
-    onNotice: setNotice,
-  });
+  /** Goes on to the next pages when the page ends. */
+  function paste(text: string) {
+    const { cells, notice: result } = pasteColumn(
+      text,
+      list,
+      pageStart + active.row,
+      (row) => editOf(row)?.fromQuantity,
+    );
+    if (cells.length > 0) onEdit(cells);
+    setNotice(result);
+  }
 
   // The browser drops the focus when the focused element goes, for example the editor or a row that
   // is not in the list any more. This runs after every render, because each of them can do that.
@@ -214,7 +205,7 @@ export function StockGrid({
     );
   }
 
-  /** The target row may not be in the page yet, and only a rendered cell can take focus. */
+  /** Focus follows the active cell, which has to be rendered first. */
   function moveTo({ row, column }: CellPosition, update?: () => void) {
     flushSync(() => {
       update?.();
@@ -327,7 +318,7 @@ export function StockGrid({
       });
       return;
     }
-    void paste(event.clipboardData.getData("text/plain"), active.row);
+    paste(event.clipboardData.getData("text/plain"));
   }
 
   function handleKeyDown(event: KeyboardEvent) {
@@ -380,21 +371,10 @@ export function StockGrid({
         }}
         onPasteColumn={(text) => {
           moveTo(active, () => setEditor(null));
-          void paste(text, active.row);
+          paste(text);
         }}
       />
     );
-  }
-
-  function handleScroll() {
-    const element = scrollRef.current;
-    if (!element || !hasMore || isLoadingMore || isUpdating || loadMoreError) {
-      return;
-    }
-    const { scrollHeight, scrollTop, clientHeight } = element;
-    if (scrollHeight - scrollTop - clientHeight < LOAD_AHEAD) {
-      void onLoadMore();
-    }
   }
 
   return (
@@ -408,7 +388,6 @@ export function StockGrid({
       />
       <div
         ref={scrollRef}
-        onScroll={handleScroll}
         className="min-h-60 w-fit max-w-full flex-initial overflow-auto rounded-lg border"
         style={{
           maxHeight: MAX_VISIBLE_ROWS * ROW_HEIGHT,
@@ -420,7 +399,7 @@ export function StockGrid({
           role="grid"
           aria-label="Stock"
           aria-busy={isUpdating}
-          aria-rowcount={hasMore ? -1 : rows.length + 1}
+          aria-rowcount={list.length + 1}
           className="table-fixed border-separate border-spacing-0 text-sm"
           style={{ width: table.getTotalSize() }}
         >
@@ -466,48 +445,34 @@ export function StockGrid({
             onPaste={handlePaste}
             className={cn(isUpdating && "opacity-60")}
           >
-            {bodyParts(
-              virtualizer.getVirtualItems(),
-              virtualizer.getTotalSize(),
-            ).map((part) =>
-              part.type === "gap" ? (
-                <tr key={`gap-${part.before}`} aria-hidden="true">
-                  <td
-                    colSpan={columns.length}
-                    className="p-0"
-                    style={{ height: part.height }}
-                  />
-                </tr>
-              ) : (
-                <GridRow
-                  key={rows[part.index].id}
-                  row={rows[part.index]}
-                  index={part.index}
-                  activeColumn={
-                    part.index === active.row ? active.column : null
-                  }
-                  edit={editOf(data[part.index])}
-                  editor={editorFor(data[part.index])}
-                  reasonId={reasonId}
-                />
-              ),
-            )}
+            {rows.map((row, index) => (
+              <GridRow
+                key={row.id}
+                row={row}
+                index={index}
+                listIndex={pageStart + index}
+                activeColumn={index === active.row ? active.column : null}
+                edit={editOf(row.original)}
+                editor={editorFor(row.original)}
+                reasonId={reasonId}
+              />
+            ))}
           </tbody>
         </table>
-        <StockGridFooter
-          rowCount={rows.length}
-          hasMore={hasMore}
-          isLoading={isLoadingMore}
-          error={loadMoreError}
-          onLoadMore={onLoadMore}
-          onRestart={onRestart}
-        />
         {READ_ONLY_REASONS.map(([reason, text]) => (
           <p key={reason} id={`${reasonId}-${reason}`} hidden>
             {text}
           </p>
         ))}
       </div>
+      {pageCount > 1 && (
+        <StockPager
+          page={page}
+          pageCount={pageCount}
+          rowCount={list.length}
+          onPageChange={onPageChange}
+        />
+      )}
     </>
   );
 }

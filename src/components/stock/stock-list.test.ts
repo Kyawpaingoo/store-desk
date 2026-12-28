@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test, vi } from "vitest";
 import { QueryClient } from "@tanstack/react-query";
 import type { StockRow } from "@/modules/stock/stock-query";
 import { NETWORK_ERROR } from "@/components/request";
-import { joinPages, stockListOptions } from "./stock-list";
+import { loadAllStock, stockListOptions } from "./stock-list";
 import type { StockView } from "./stock-view";
 
 const row = (variantId: string, available = 1): StockRow => ({
@@ -15,29 +15,27 @@ const row = (variantId: string, available = 1): StockRow => ({
   lastSyncedAt: null,
 });
 
-describe("joinPages", () => {
-  test("keeps the order of the pages", () => {
-    const pages = [
-      { rows: [row("a"), row("b")], nextCursor: "1" },
-      { rows: [row("c")], nextCursor: null },
-    ];
-    expect(joinPages(pages).map(({ variantId }) => variantId)).toEqual([
-      "a",
-      "b",
-      "c",
-    ]);
+describe("loadAllStock", () => {
+  test("follows the cursor to the end", async () => {
+    const loadPart = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [row("a"), row("b")], nextCursor: "1" })
+      .mockResolvedValueOnce({ rows: [row("c")], nextCursor: null });
+    const rows = await loadAllStock(loadPart);
+    expect(rows.map(({ variantId }) => variantId)).toEqual(["a", "b", "c"]);
+    expect(loadPart.mock.calls).toEqual([[undefined], ["1"]]);
   });
 
-  test("shows a repeated variant once, with its newest values", () => {
-    const pages = [
-      { rows: [row("a", 1), row("b")], nextCursor: "1" },
-      { rows: [row("a", 9), row("c")], nextCursor: null },
-    ];
-    expect(joinPages(pages)).toEqual([row("a", 9), row("b"), row("c")]);
+  test("shows a repeated variant once, with its newest values", async () => {
+    const loadPart = vi
+      .fn()
+      .mockResolvedValueOnce({ rows: [row("a", 1), row("b")], nextCursor: "1" })
+      .mockResolvedValueOnce({ rows: [row("a", 9), row("c")], nextCursor: null });
+    expect(await loadAllStock(loadPart)).toEqual([row("a", 9), row("b"), row("c")]);
   });
 });
 
-describe("loading a page", () => {
+describe("loading the list", () => {
   const view: StockView = {
     location: "l1",
     search: "",
@@ -46,14 +44,14 @@ describe("loading a page", () => {
     direction: "asc",
   };
   const load = () =>
-    new QueryClient().infiniteQuery({
+    new QueryClient().query({
       ...stockListOptions(view),
       retry: false,
     });
 
   afterEach(() => vi.unstubAllGlobals());
 
-  test("requests the view and returns the page", async () => {
+  test("requests the view and returns its rows", async () => {
     const page = { rows: [row("a")], nextCursor: null };
     const fetchMock = vi.fn(async (url: string) => {
       expect(url).toBe("/api/stock?location=l1&maxQuantity=5");
@@ -61,7 +59,7 @@ describe("loading a page", () => {
     });
     vi.stubGlobal("fetch", fetchMock);
 
-    await load();
+    expect(await load()).toEqual([row("a")]);
     expect(fetchMock).toHaveBeenCalledOnce();
   });
 

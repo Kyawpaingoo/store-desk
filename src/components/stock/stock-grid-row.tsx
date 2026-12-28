@@ -14,6 +14,8 @@ export const ROW_HEIGHT = 36;
 interface GridRowProps {
   row: StockTableRow;
   index: number;
+  /** Its place in the whole list, counted from 0. */
+  listIndex: number;
   activeColumn: number | null;
   edit: StockEdit | undefined;
   /** Replaces the quantity while the user edits it. */
@@ -25,6 +27,7 @@ interface GridRowProps {
 export const GridRow = memo(function GridRow({
   row,
   index,
+  listIndex,
   activeColumn,
   edit,
   editor,
@@ -34,7 +37,7 @@ export const GridRow = memo(function GridRow({
   const reason = readOnlyReason(edit?.row ?? original);
 
   return (
-    <tr data-index={index} aria-rowindex={index + 2} className="group">
+    <tr data-index={index} aria-rowindex={listIndex + 2} className="group">
       {row.getAllCells().map((cell, column) => {
         const frozen = cell.column.getIsPinned() !== false;
         const isQuantity = cell.column.id === "available";

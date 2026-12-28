@@ -1,5 +1,5 @@
 import type { Page, Route } from "@playwright/test";
-import { STOCK_PAGE_SIZE, type StockPage } from "@/modules/stock/stock-query";
+import type { StockPage } from "@/modules/stock/stock-query";
 import type { SyncProgress } from "@/modules/sync/sync-progress";
 import { expect, managerTest as test, test as staffTest } from "./session";
 
@@ -328,9 +328,7 @@ async function showOldStock(page: Page) {
 }
 
 async function expectNewStock(page: Page) {
-  await expect(page.getByRole("status")).toHaveText(
-    `${STOCK_PAGE_SIZE} rows loaded. Scroll for more.`,
-  );
+  await expect(page.getByRole("status")).toHaveText("479 rows");
   await expect(oldRow(page)).toHaveCount(0);
 }
 
