@@ -57,7 +57,7 @@ managerTest("a manager adds a supplier and changes its items", async ({ page }) 
   await expect(dialog(page).getByText(/^Enter a whole number/)).toBeVisible();
   await dialog(page).getByLabel("Lead time").fill("14");
   await dialog(page).getByRole("button", { name: "Save supplier" }).click();
-  await expect(page.getByText("14 days")).toBeVisible();
+  await expect(page.getByRole("definition").filter({ hasText: "14 days" })).toBeVisible();
 
   await page.getByRole("link", { name: "All suppliers" }).click();
   const supplierRow = page.getByRole("row").filter({ hasText: "Lanna Textiles" });

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import type { ShopOrder } from "@/modules/shopify/shopify-client";
 
 // More than two pages of the grid.
 const VARIANT_COUNT = 480;
@@ -134,4 +135,23 @@ export function generateStock() {
   );
 
   return { locations, variants, stockLevels };
+}
+
+/** The units sold in the last 28 days, by the place of the variant in the generated stock. */
+export const SOLD_UNITS: [index: number, units: number][] = [
+  [80, 2_800],
+  [81, 5_600],
+];
+
+export function generateOrders(variants: { shopifyVariantId: string }[]): ShopOrder[] {
+  return [
+    {
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * MINUTE),
+      cancelled: false,
+      lines: SOLD_UNITS.map(([index, units]) => ({
+        variantId: variants[index].shopifyVariantId,
+        units,
+      })),
+    },
+  ];
 }

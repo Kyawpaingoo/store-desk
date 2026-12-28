@@ -61,7 +61,9 @@ export function StockHeaderCell({
       )}
     >
       {sorted === null ? (
-        <span className="block truncate px-3">{title}</span>
+        <span className={cn("block truncate px-3", numeric && "text-right")}>
+          {title}
+        </span>
       ) : (
         <button
           type="button"

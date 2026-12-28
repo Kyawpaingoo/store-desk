@@ -4,9 +4,11 @@ export function formatCount(count: number) {
   return numberFormat.format(count);
 }
 
-/** Groups the thousands of an amount such as "1234.50". It stays text, so nothing is rounded. */
+/** Groups the thousands of a decimal such as "1234.50". It stays text, so nothing is rounded. */
 export function formatAmount(amount: string) {
-  return amount.replace(/\B(?=(\d{3})+(?!\d)(?=\.|$))/g, ",");
+  const [whole, decimals] = amount.split(".");
+  const grouped = whole.replace(/\B(?=(\d{3})+$)/g, ",");
+  return decimals === undefined ? grouped : `${grouped}.${decimals}`;
 }
 
 const dateFormats = new Map<string, Intl.DateTimeFormat>();

@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { startTestDatabase } from "../support/database";
 import { testEnv } from "../support/test-env";
 import { startFakeStore } from "./fake-store";
-import { generateStock } from "./stock-data";
+import { generateOrders, generateStock } from "./stock-data";
 import { manager, staff } from "./users";
 
 if (!existsSync(".next/BUILD_ID")) {
@@ -26,7 +26,12 @@ await prisma.variant.createMany({ data: variants });
 await prisma.stockLevel.createMany({ data: stockLevels });
 await prisma.$disconnect();
 
-const store = startFakeStore({ locations, variants, stockLevels });
+const store = startFakeStore({
+  locations,
+  variants,
+  stockLevels,
+  orders: generateOrders(variants),
+});
 
 const server = spawn(
   "node",

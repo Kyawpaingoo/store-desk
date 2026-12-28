@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { GRID_PAGE_SIZE } from "./stock-view";
 
 interface StockPagerProps {
+  label?: string;
   page: number;
   pageCount: number;
   rowCount: number;
@@ -10,6 +11,7 @@ interface StockPagerProps {
 }
 
 export function StockPager({
+  label = "Stock pages",
   page,
   pageCount,
   rowCount,
@@ -20,7 +22,7 @@ export function StockPager({
 
   return (
     <nav
-      aria-label="Stock pages"
+      aria-label={label}
       className="flex flex-wrap items-center gap-3 text-sm tabular-nums"
     >
       <PageButton

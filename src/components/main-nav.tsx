@@ -14,6 +14,8 @@ import {
 const PAGES = [
   { href: "/", label: "Stock", managerOnly: false },
   { href: "/batches", label: "Saves", managerOnly: false },
+  { href: "/reorder", label: "Reorder", managerOnly: false },
+  { href: "/orders", label: "Orders", managerOnly: false },
   { href: "/suppliers", label: "Suppliers", managerOnly: false },
   { href: "/activity", label: "Activity", managerOnly: false },
   { href: "/settings", label: "Settings", managerOnly: true },

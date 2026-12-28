@@ -11,6 +11,7 @@ test("formatAmount groups thousands and keeps every digit", () => {
   expect(formatAmount("90071992547409931.10")).toBe(
     "90,071,992,547,409,931.10",
   );
+  expect(formatAmount("1234.3571428571")).toBe("1,234.3571428571");
 });
 
 test("formatDateTime uses the given time zone", () => {
