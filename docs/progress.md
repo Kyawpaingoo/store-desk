@@ -43,6 +43,9 @@ Nothing now.
 
 - Step 9: `CRON_SECRET` is optional until then. The scheduled routes must refuse every request while it is not set.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
+- Step 9: a save stores its send time or Shopify's time, whichever is later, as `shopify_updated_at` (`appliedAt` in `batch-process.ts`). The webhook of that save arrives with a later time but the same number, so record an event only when the number differs.
+- Step 9: the time of the daily correction is not decided. 02:00 Asia/Bangkok was suggested. GitHub schedules use UTC.
+- Step 9: the user asked for the webhooks to be registered. The live address is `https://store-desk-staging.vercel.app`. Register them after the webhook route is deployed, with the script named in stage 8 of the Shopify guide.
 - Step 9: every write to variants, locations or stock levels sets `synced_at`, and never to an earlier time. `now()` is the start of the transaction, so use `clock_timestamp()` or keep the later value. Otherwise an import could remove a valid row.
 - Step 9: the daily correction starts the same import, so the one-run-per-type index already keeps the two apart.
 - Steps 5 and 9: a stock level's `updatedAt` can lag behind its number. Just after the first real write, Shopify returned the new number with a time 55 minutes old; after the second write the times matched. Do not treat an older `updatedAt` from a read as proof that its number is old. Store the newer of the write time and the read time.
