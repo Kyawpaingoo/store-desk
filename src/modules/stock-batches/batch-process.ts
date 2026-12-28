@@ -1,5 +1,7 @@
 import "server-only";
 import { prisma } from "@/db/client";
+import type { Prisma } from "@/db/generated/client";
+import { recordEvent } from "@/modules/activity/record-event";
 import { getShopifyClient } from "@/modules/shopify";
 import type { ShopifyClient } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
@@ -84,7 +86,7 @@ async function completeBatch(id: string) {
     // A retry locks the same row, so it cannot queue a line between the check and the update.
     await tx.$queryRaw`
       SELECT id FROM stock_batches WHERE id = ${id}::uuid FOR UPDATE`;
-    await tx.stockBatch.updateMany({
+    const { count } = await tx.stockBatch.updateMany({
       where: {
         id,
         status: "processing",
@@ -92,7 +94,29 @@ async function completeBatch(id: string) {
       },
       data: { status: "completed" },
     });
+    if (count > 0) await reportConflicts(tx, id);
   });
+}
+
+/** Once per batch: after a retry it completes again, and its old conflicts can still be there. */
+async function reportConflicts(tx: Prisma.TransactionClient, id: string) {
+  const type = "batch_finished_with_conflicts";
+  const conflicts = await tx.stockBatchLine.count({
+    where: { batchId: id, status: "conflict" },
+  });
+  if (conflicts === 0) return;
+  const reported = await tx.activityEvent.count({ where: { entityId: id, type } });
+  if (reported > 0) return;
+
+  const { createdById } = await tx.stockBatch.findUniqueOrThrow({
+    where: { id },
+    select: { createdById: true },
+  });
+  await recordEvent(
+    tx,
+    { type, data: { conflicts }, actorId: createdById, entityId: id },
+    [createdById],
+  );
 }
 
 async function sendLine(

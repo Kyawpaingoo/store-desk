@@ -643,8 +643,9 @@ describe("resolving a conflict", () => {
     await read(RESOLVE(post({ quantity: 60 }), params(batch.lines[0].id)));
 
     const { entries } = await getActivityPage(activityQuerySchema.parse({}));
-    const types = entries.slice(0, 5).map(({ details }) => details.type);
+    const types = entries.slice(0, 6).map(({ details }) => details.type);
     expect(types.toSorted()).toEqual([
+      "batch_finished_with_conflicts",
       "batch_saved",
       "batch_saved",
       "conflict_resolved",

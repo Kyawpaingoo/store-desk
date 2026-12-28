@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { MainNav, NavLinks } from "@/components/main-nav";
+import { Notifications } from "@/components/notifications/notifications";
 import { QueryProvider } from "@/components/query-provider";
 import { SignOutButton } from "@/components/sign-out-button";
 import { StockEditsProvider } from "@/components/stock/stock-edits-provider";
@@ -19,7 +20,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
             <Suspense fallback={<NavLinks className="max-lg:hidden" />}>
               <Navigation />
             </Suspense>
-            <div className="ml-auto">
+            <div className="ml-auto flex items-center gap-2 sm:gap-3">
+              <Notifications />
               <Suspense fallback={<Skeleton className="h-8 w-20 sm:w-56" />}>
                 <Account />
               </Suspense>

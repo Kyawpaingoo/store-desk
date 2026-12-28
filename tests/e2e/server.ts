@@ -4,7 +4,7 @@ import { startTestDatabase } from "../support/database";
 import { testEnv } from "../support/test-env";
 import { startFakeStore } from "./fake-store";
 import { generateOrders, generateStock } from "./stock-data";
-import { manager, staff } from "./users";
+import { manager, secondManager, staff } from "./users";
 
 if (!existsSync(".next/BUILD_ID")) {
   throw new Error("Run `bun run build` before the end-to-end tests.");
@@ -20,6 +20,7 @@ const { createUser } = await import("@/lib/create-user");
 const { prisma } = await import("@/db/client");
 await createUser(staff);
 await createUser(manager);
+await createUser(secondManager);
 const { locations, variants, stockLevels } = generateStock();
 await prisma.location.createMany({ data: locations });
 await prisma.variant.createMany({ data: variants });

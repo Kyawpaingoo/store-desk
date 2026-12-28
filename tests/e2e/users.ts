@@ -11,3 +11,11 @@ export const manager = {
   role: "manager",
   password: "e2e manager password",
 } as const;
+
+/** An order needs a manager who did not create it. */
+export const secondManager = {
+  email: "second.manager@example.com",
+  name: "Noah Manager",
+  role: "manager",
+  password: "e2e second manager password",
+} as const;

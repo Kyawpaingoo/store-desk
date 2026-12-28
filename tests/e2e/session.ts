@@ -1,5 +1,5 @@
 import { test as base, expect, type PlaywrightWorkerArgs } from "@playwright/test";
-import { manager, staff } from "./users";
+import { manager, secondManager, staff } from "./users";
 
 type StorageState = Awaited<
   ReturnType<import("@playwright/test").APIRequestContext["storageState"]>
@@ -8,6 +8,7 @@ type StorageState = Awaited<
 interface Sessions {
   staffSession: StorageState;
   managerSession: StorageState;
+  secondManagerSession: StorageState;
 }
 
 // Sign-in allows 3 attempts in 10 seconds, so the tests of a worker share one session per user.
@@ -22,6 +23,14 @@ export const test = base.extend<object, Sessions>({
     async ({ playwright }, provide, workerInfo) => {
       await provide(
         await signIn(playwright, workerInfo.project.use.baseURL, manager),
+      );
+    },
+    { scope: "worker" },
+  ],
+  secondManagerSession: [
+    async ({ playwright }, provide, workerInfo) => {
+      await provide(
+        await signIn(playwright, workerInfo.project.use.baseURL, secondManager),
       );
     },
     { scope: "worker" },
