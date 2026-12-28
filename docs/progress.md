@@ -39,6 +39,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 - Change one stock number in the Shopify admin and check that it appears in StockDesk.
 - Add `CRON_SECRET` in Vercel, and `CRON_SECRET` and `APP_URL` in GitHub. See part 3 of the hosting guide.
+- Run **Daily stock correction** on GitHub until it passes. On 28 Dec 2026 it failed 4 times: 3 without the secrets, then once on an answer that was not JSON, most likely a redirect from a wrong `APP_URL`. The workflow now accepts a slash at the end and names the problem. Its script passed in a container against a fake server. Not run: a passing run on GitHub.
 
 ## Carry forward
 

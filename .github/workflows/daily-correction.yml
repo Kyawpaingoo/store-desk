@@ -26,12 +26,18 @@ jobs:
             exit 1
           fi
 
+          APP_URL="${APP_URL%/}"
           query=""
           while true; do
             answer=$(curl --silent --show-error --fail --max-time 300 \
               --retry 4 --retry-delay 15 --retry-all-errors \
               --request POST --header "Authorization: Bearer $CRON_SECRET" \
               "$APP_URL/api/cron/reconcile$query")
+            # curl does not fail on a redirect, which a wrong address causes.
+            if ! jq --exit-status .runId <<< "$answer" > /dev/null 2>&1; then
+              echo "::error::The app did not answer with a run. APP_URL must start with https:// and have no path."
+              exit 1
+            fi
             query="?run=$(jq --raw-output .runId <<< "$answer")"
             seconds=$(jq --raw-output '.nextRequestInSeconds // "done"' <<< "$answer")
             if [ "$seconds" = "done" ]; then break; fi
