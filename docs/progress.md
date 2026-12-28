@@ -24,7 +24,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 | 11. Reorder and money functions | Done | 28 Dec 2026: lint passes, and all 570 unit tests, 101 of them for these functions: every row of the formula table, the worked example, the freight example and random inputs. Dividing before multiplying makes a test fail. Not run at this commit: integration, e2e and build, because nothing uses the functions yet |
 | 12. Suppliers, settings, exchange rates | Done | 28 Dec 2026, at `3f3edf7` in a separate checkout: lint, typecheck, deps:check, build pass. Unit 628, integration 320, e2e 61 passed. Removing the variant or supplier lock makes a test fail. Screens checked by the frontend agent in Chromium, light and dark, at 1280 and 360 px. Not reviewed yet, because the one review comes at the end of Version 2. Not run: Neon, a real screen reader, touch |
 | 13. Sales job | Done | The same run as step 12. shopify:check has 0 problems. Running the job twice gives the same totals, and a failure keeps the earlier figures. Not reviewed yet. Not run: a real order, because the app does not have `read_orders` yet, and the workflow on GitHub |
-| 14. Reorder page and draft purchase orders | Not started | |
+| 14. Reorder page and draft purchase orders | Done | 28 Dec 2026, at `e3039bd` in a separate checkout: lint, typecheck, deps:check, build pass. Unit 653, integration 339, e2e 65 passed. The worked example of spec 6.5 matches to the cent through the API, and a later rate does not change a submitted order. Removing the version condition or the request lock makes tests fail. Version 2 was reviewed: approved, no must-fix findings, see Carry forward. Not run: Neon, a real screen reader, touch, browsers other than Chromium |
 
 ## Version 3
 
@@ -43,6 +43,8 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 ## Carry forward
 
+- Version 2 review, 28 Dec 2026: 3 should-fix findings. Closing a form while it saves hid the result, two guards covered values the app cannot reach, and this file was behind.
+- An order made before the first sales update later shows "0 sold" in its stored calculation, although the sales were unknown. Accepted.
 - 28 Dec 2026: the daily correction passed on GitHub (run 5), started by hand, against the live app. Earlier runs failed on missing secrets, a wrong `APP_URL` and a `CRON_SECRET` that the live app refused. Not run yet: the nightly schedule.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
 - The live address is `https://store-desk-staging.vercel.app`.

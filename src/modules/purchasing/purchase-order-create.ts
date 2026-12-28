@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { prisma } from "@/db/client";
 import type { Prisma } from "@/db/generated/client";
 import { AppError } from "@/lib/errors";
+import { calculateOrderCosts } from "@/modules/reorder";
 import type { PurchasingUser } from "./manager";
-import { orderCosts } from "./order-costs";
 import type {
   NewPurchaseOrders,
   NewPurchaseOrdersAnswer,
@@ -84,7 +84,7 @@ async function insertOrders(
 
   const orders = [...bySupplier.values()].map((orderLines) => {
     const { id: supplierId, currency } = orderLines[0].supplier;
-    const costs = orderCosts({
+    const costs = calculateOrderCosts({
       lines: orderLines,
       freightMinor: NO_FREIGHT,
       dutyRate: NO_DUTY,

@@ -86,6 +86,33 @@ managerTest("the server's message about a used name shows at the field", async (
   await expect(dialog(page).getByRole("alert")).toContainText("Not saved");
 });
 
+managerTest("a dialog stays open until the answer of its request is there", async ({ page }) => {
+  let answer = () => {};
+  const answered = new Promise<void>((resolve) => {
+    answer = resolve;
+  });
+  await page.route("**/api/suppliers", async (route) => {
+    await answered;
+    await route.fulfill({ status: 500, body: "" });
+  });
+  await page.goto("/suppliers");
+  await page.getByRole("button", { name: "Add supplier" }).click();
+  await dialog(page).getByLabel("Name").fill("Slow Mill");
+  await dialog(page).getByLabel("Currency").selectOption("USD");
+  await dialog(page).getByRole("button", { name: "Add supplier" }).click();
+  await expect(dialog(page).getByRole("button", { name: "Saving..." })).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await dialog(page).getByRole("button", { name: "Cancel" }).click({ force: true });
+  answer();
+  await expect(dialog(page).getByRole("alert")).toContainText("Not saved");
+
+  await page.keyboard.press("Escape");
+  await expect(dialog(page)).toHaveCount(0);
+  await page.getByRole("button", { name: "Add supplier" }).click();
+  await expect(dialog(page).getByRole("alert")).toHaveCount(0);
+});
+
 managerTest("a manager adds an exchange rate", async ({ page }) => {
   await page.goto("/suppliers");
   await page.getByRole("link", { name: "Exchange rates" }).click();

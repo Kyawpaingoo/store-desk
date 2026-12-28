@@ -29,16 +29,16 @@ import {
   type FieldErrors,
 } from "./input-errors";
 
-interface FormProps<Answer> {
-  request: WriteRequest;
+interface FormProps {
   schema: z.ZodType;
   readInput: (data: FormData) => unknown;
   submitLabel: string;
-  onSaved?: (answer: Answer) => void;
   children: (errors: FieldErrors) => ReactNode;
 }
 
-interface FormDialogProps<Answer> extends FormProps<Answer> {
+interface FormDialogProps<Answer> extends FormProps {
+  request: WriteRequest;
+  onSaved?: (answer: Answer) => void;
   /** The button that opens the dialog. */
   trigger: ReactElement;
   title: string;
@@ -49,13 +49,22 @@ export function FormDialog<Answer>({
   trigger,
   title,
   description,
+  request,
   onSaved,
   ...form
 }: FormDialogProps<Answer>) {
   const [isOpen, setIsOpen] = useState(false);
+  const write = useWrite<Answer>(request);
+
+  function changeOpen(open: boolean) {
+    // Closing now would hide the answer.
+    if (write.isPending) return;
+    write.clearError();
+    setIsOpen(open);
+  }
 
   return (
-    <Dialog open={isOpen} onOpenChange={setIsOpen}>
+    <Dialog open={isOpen} onOpenChange={changeOpen}>
       <DialogTrigger asChild>{trigger}</DialogTrigger>
       <DialogContent
         showCloseButton={false}
@@ -69,6 +78,7 @@ export function FormDialog<Answer>({
         </DialogHeader>
         <DialogForm<Answer>
           {...form}
+          write={write}
           onSaved={(answer) => {
             setIsOpen(false);
             onSaved?.(answer);
@@ -79,17 +89,21 @@ export function FormDialog<Answer>({
   );
 }
 
+interface DialogFormProps<Answer> extends FormProps {
+  write: ReturnType<typeof useWrite<Answer>>;
+  onSaved: (answer: Answer) => void;
+}
+
 function DialogForm<Answer>({
-  request,
+  write: { send, clearError, isPending, error },
   schema,
   readInput,
   submitLabel,
   onSaved,
   children,
-}: FormProps<Answer>) {
+}: DialogFormProps<Answer>) {
   const formRef = useRef<HTMLFormElement>(null);
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
-  const { send, clearError, isPending, error } = useWrite<Answer>(request);
 
   function showErrors(errors: FieldErrors) {
     flushSync(() => setFieldErrors(errors));
@@ -120,7 +134,13 @@ function DialogForm<Answer>({
       {error && <BatchError message={describeWriteError(error, "Not saved")} />}
       <DialogFooter>
         <DialogClose asChild>
-          <Button variant="outline">Cancel</Button>
+          <Button
+            variant="outline"
+            aria-disabled={isPending}
+            className="aria-disabled:cursor-default aria-disabled:opacity-50"
+          >
+            Cancel
+          </Button>
         </DialogClose>
         <Button type="submit" aria-disabled={isPending}>
           {isPending ? "Saving..." : submitLabel}

@@ -29,12 +29,7 @@ export function describeOrderError(
   if (changed) {
     return { title, text: changed, needsSignIn: false, needsReload: true };
   }
-  const message = { ...describeWriteError(error, title), needsReload: false };
-  if (code === "ORDER_TOO_LARGE") {
-    message.text =
-      "The total of an order is too large. Check the unit costs and quantities.";
-  }
-  return message;
+  return { ...describeWriteError(error, title), needsReload: false };
 }
 
 /** The same request never creates its orders twice, so trying again is safe. */

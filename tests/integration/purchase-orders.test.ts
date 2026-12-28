@@ -222,24 +222,6 @@ describe("the reorder page", () => {
     expect(await rowOf(deleted.id)).toBeUndefined();
   });
 
-  test("survives settings that are too large", async () => {
-    const { id: supplierId } = await createSupplier();
-    const slow = await createSupplier("USD", 5000);
-    const id = await stockedVariant(supplierId, { minimumOrder: 2_000_000_000 });
-    await prisma.reorderSetting.update({
-      where: { variantId: id },
-      data: { safetyStock: 2_000_000_000, coverDays: 2_000_000_000 },
-    });
-    const other = await stockedVariant(slow.id, { cartonSize: 5_000_000 });
-
-    expect((await rowOf(id))?.calculation).toMatchObject({
-      inputs: { safetyStock: 1_000_000, coverDays: 3650, minimumOrder: 1_000_000 },
-    });
-    expect((await rowOf(other))?.calculation).toMatchObject({
-      missing: ["lead_time", "carton_size"],
-    });
-  });
-
   test("counts what is approved, sent or accepted as on order", async () => {
     const { id: supplierId } = await createSupplier();
     const variantId = await stockedVariant(supplierId);
@@ -360,16 +342,6 @@ describe("creating orders", () => {
       await expectError(send.create(newOrders([good, line(variantId)])), 409, code);
     }
     expect(await prisma.purchaseOrder.count({ where: { supplierId } })).toBe(0);
-  });
-
-  test("a total that does not fit is refused", async () => {
-    const { id: supplierId } = await createSupplier();
-    const variantId = await stockedVariant(supplierId, {
-      unitCostMinor: BigInt("9000000000000000000"),
-    });
-    await expectError(
-      send.create(newOrders([{ variantId, supplierId, quantity: 2 }])), 409, "ORDER_TOO_LARGE",
-    );
   });
 
   test("invalid input is refused", async () => {

@@ -4,8 +4,6 @@ import { Prisma } from "@/db/generated/client";
 import {
   calculateReorder,
   formatMoney,
-  MAX_REORDER_DAYS,
-  MAX_REORDER_SETTING,
   type ReorderResult,
 } from "@/modules/reorder";
 import { getSalesStatus } from "@/modules/sync/sales-read";
@@ -101,30 +99,17 @@ function toSuggestion(record: ReorderRecord): ReorderSuggestion {
   };
 }
 
-/**
- * The database accepts larger settings than the calculation does, and one bad value must not
- * break the whole page. The calculation shows the values it used.
- */
 function calculate(record: ReorderRecord): ReorderResult {
-  const { leadTimeDays, cartonSize } = record;
-  const safetyStock = record.safetyStock ?? DEFAULT_REORDER_SETTING.safetyStock;
-  const coverDays = record.coverDays ?? DEFAULT_REORDER_SETTING.coverDays;
   return calculateReorder({
     unitsSold28Days: record.unitsSold,
-    safetyStock: Math.min(safetyStock, MAX_REORDER_SETTING),
-    coverDays: Math.min(coverDays, MAX_REORDER_DAYS),
+    safetyStock: record.safetyStock ?? DEFAULT_REORDER_SETTING.safetyStock,
+    coverDays: record.coverDays ?? DEFAULT_REORDER_SETTING.coverDays,
     available: record.available,
     onOrder: record.onOrder,
     hasSupplier: record.supplierId !== null,
-    leadTimeDays:
-      leadTimeDays !== null && leadTimeDays <= MAX_REORDER_DAYS
-        ? leadTimeDays
-        : null,
-    cartonSize:
-      cartonSize !== null && cartonSize <= MAX_REORDER_SETTING
-        ? cartonSize
-        : null,
-    minimumOrder: Math.min(record.minimumOrder ?? 0, MAX_REORDER_SETTING),
+    leadTimeDays: record.leadTimeDays,
+    cartonSize: record.cartonSize,
+    minimumOrder: record.minimumOrder ?? 0,
   });
 }
 

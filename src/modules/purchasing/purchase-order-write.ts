@@ -2,7 +2,7 @@ import "server-only";
 import { prisma } from "@/db/client";
 import type { Prisma } from "@/db/generated/client";
 import { AppError } from "@/lib/errors";
-import { orderCosts } from "./order-costs";
+import { calculateOrderCosts } from "@/modules/reorder";
 import { findOrderRates } from "./order-rates";
 import type { PurchaseOrderChange, PurchaseOrderDetails } from "./purchase-order";
 import { getPurchaseOrder, LINE_ORDER } from "./purchase-order-read";
@@ -32,7 +32,7 @@ export async function changePurchaseOrder(
     });
     if (kept.length !== lines.length) throw unknownLine();
 
-    const costs = orderCosts({
+    const costs = calculateOrderCosts({
       lines: kept,
       freightMinor: freight,
       dutyRate: dutyPercent,

@@ -38,6 +38,13 @@ export function RemoveItemButton({
     method: "DELETE",
   });
 
+  function changeOpen(open: boolean) {
+    // Closing now would hide the answer.
+    if (isPending) return;
+    clearError();
+    setIsOpen(open);
+  }
+
   function remove() {
     send(undefined, {
       onSuccess: () => {
@@ -48,13 +55,7 @@ export function RemoveItemButton({
   }
 
   return (
-    <AlertDialog
-      open={isOpen}
-      onOpenChange={(open) => {
-        clearError();
-        setIsOpen(open);
-      }}
-    >
+    <AlertDialog open={isOpen} onOpenChange={changeOpen}>
       <AlertDialogTrigger asChild>
         <Button
           variant="ghost"
@@ -85,7 +86,12 @@ export function RemoveItemButton({
           <BatchError message={describeWriteError(error, "Not removed")} />
         )}
         <AlertDialogFooter>
-          <AlertDialogCancel>Keep item</AlertDialogCancel>
+          <AlertDialogCancel
+            aria-disabled={isPending}
+            className="aria-disabled:cursor-default aria-disabled:opacity-50"
+          >
+            Keep item
+          </AlertDialogCancel>
           <Button
             variant="destructive"
             aria-disabled={isPending}
