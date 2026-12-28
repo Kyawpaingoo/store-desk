@@ -14,6 +14,7 @@ import type { StockChange } from "@/modules/shopify/shopify-client";
 import { ShopifyError } from "@/modules/shopify/shopify-error";
 import { activityQuerySchema } from "@/modules/activity/activity";
 import { getActivityPage } from "@/modules/activity/activity-feed";
+import type * as BatchLine from "@/modules/stock-batches/batch-line";
 import type { NewBatch } from "@/modules/stock-batches/new-batch";
 import type { StockBatchView } from "@/modules/stock-batches/stock-batch";
 import { FakeShopify } from "../support/fake-shopify";
@@ -22,13 +23,28 @@ const APP_URL = "http://localhost:3000";
 const PASSWORD = "correct horse battery";
 const START = 40;
 
-const { requestHeaders, shopify } = vi.hoisted(() => ({
+const { claims, requestHeaders, shopify } = vi.hoisted(() => ({
+  claims: new Set<Promise<unknown>>(),
   requestHeaders: { current: new Headers() },
   shopify: { current: null as unknown },
 }));
 vi.mock("next/headers", () => ({
   headers: () => Promise.resolve(requestHeaders.current),
 }));
+vi.mock(
+  "@/modules/stock-batches/batch-line",
+  async (importOriginal: () => Promise<typeof BatchLine>) => {
+    const original = await importOriginal();
+    return {
+      ...original,
+      claimLine: (batchId: string) => {
+        const claim = original.claimLine(batchId);
+        claims.add(claim);
+        return claim.finally(() => claims.delete(claim));
+      },
+    };
+  },
+);
 vi.mock("@/modules/shopify", () => ({
   getShopifyClient: () => shopify.current,
 }));
@@ -451,6 +467,9 @@ describe("a request that stops halfway", () => {
     };
     const answer = process(batchId);
     await arrived.promise;
+    // The other workers of this request look for a line too. A slow one could take over the line
+    // after its claim has expired, before the next request does.
+    await Promise.all(claims);
     return { release: gate.resolve, answer };
   }
 
