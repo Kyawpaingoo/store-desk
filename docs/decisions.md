@@ -40,6 +40,24 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 - **Edits:** kept in the browser tab until saved. An edit keeps the number the user first saw, also when the cell is edited again.
 - **Pasting:** one column only. A refused value stays with its own row, and the grid lists what was not filled.
 
+### Version 2 choices
+
+Made on 28 December 2026 while building, so the user has not confirmed them one by one.
+
+- **Sales window:** the 28 complete days before today, in the store's time zone. The job replaces the whole `daily_sales` table in one transaction, so its sum is always the 28-day figure. Orders are read with normal paged queries, because the store is small. A run is a `sync_runs` row of type `sales`.
+- **Missing settings:** a variant without its own row uses a safety stock of 0 and 30 days of cover. A missing preferred supplier, lead time or carton size shows "Setup needed", so `lead_time_days` and `carton_size` can be empty.
+- **Untracked and deleted variants:** not on the reorder page.
+- **Creating orders:** one request holds one `client_request_id`. With the supplier it is unique, so a double click creates each order once.
+- **Unit cost and suggestion:** copied to the order line when the draft is made. Later supplier changes do not alter an order.
+- **Exchange rates:** a rate works in the direction it was entered and is never inverted. The newest `effective_at` that is not in the future counts. A missing rate shows "No rate" and does not stop an order from being submitted.
+- **Order statuses:** the database type holds all of the Version 3 statuses from the start. Version 2 uses `draft` and `submitted`.
+- **`GET` routes:** left out where a server-rendered page reads the module directly and nothing in the browser needs them.
+
+### Version 3 choices
+
+- **Theme:** the label is written for Dawn, Shopify's free reference theme. It is delivered as files with install steps. Nothing is installed in the store without the user's go-ahead.
+- **Resubmitting:** a rejected order returns to `draft` with its rates cleared. The next submit saves new ones.
+
 ## Spec adjustments
 
 ### Jobs run in short chunks
@@ -83,5 +101,5 @@ SKU and titles use the `en-x-icu` collation. Neon's default puts every capital l
 
 ## Open
 
-- The free Shopify theme for the Version 3 label.
+- Whether Dawn is the right theme for the Version 3 label.
 - Whether the name "StockDesk" is free to use.

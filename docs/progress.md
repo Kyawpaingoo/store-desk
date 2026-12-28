@@ -21,7 +21,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 | Step | Status | Evidence |
 | --- | --- | --- |
-| 11. Reorder and money functions | Not started | |
+| 11. Reorder and money functions | Done | 28 Dec 2026: lint passes, and all 570 unit tests, 101 of them for these functions: every row of the formula table, the worked example, the freight example and random inputs. Dividing before multiplying makes a test fail. Not run at this commit: integration, e2e and build, because nothing uses the functions yet |
 | 12. Suppliers, settings, exchange rates | Not started | |
 | 13. Sales job | Not started | |
 | 14. Reorder page and draft purchase orders | Not started | |
