@@ -323,6 +323,37 @@ test("the SKU column stays in place while the grid scrolls sideways", async ({
   await expect.poll(lefts).toEqual([skuHeader, sku, product - 200]);
 });
 
+test("the grid fills the page, and a laptop shows every column", async ({ page }) => {
+  await page.setViewportSize({ width: 1600, height: 900 });
+  await openGrid(page);
+  const box = await scroller(page).boundingBox();
+  const table = await grid(page).boundingBox();
+  expect(box?.width).toBe(1600 - 32);
+  expect(table?.width).toBe(1600 - 32 - 2);
+
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(page.getByText("Not tracked", { exact: true }).first()).toBeInViewport({ ratio: 1 });
+});
+
+test("a phone shows the SKU and the quantity together, also after an edit", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await openGrid(page);
+  const sku = page.getByRole("rowheader").first();
+  const quantity = rowAt(page, 1).locator("> :nth-child(4)");
+  await expect(sku).toBeInViewport({ ratio: 1 });
+  await expect(quantity).toBeInViewport({ ratio: 1 });
+
+  await quantity.dblclick();
+  await page.keyboard.type("77");
+  await page.keyboard.press("Enter");
+  await expect(quantity).toContainText("77");
+  await expect(quantity).toBeInViewport({ ratio: 1 });
+
+  const buttons = [pagerButton(page, "Previous"), pagerButton(page, "Next")];
+  const [previous, next] = await Promise.all(buttons.map((button) => button.boundingBox()));
+  expect(next?.y).toBe(previous?.y);
+});
+
 test("column widths change by keyboard and mouse and survive a reload", async ({
   page,
 }) => {
@@ -343,11 +374,11 @@ test("column widths change by keyboard and mouse and survive a reload", async ({
   await page.mouse.down();
   await page.mouse.move(box.x + 44, box.y + 10, { steps: 4 });
   await page.mouse.up();
-  await expect(handle("Variant")).toHaveAttribute("aria-valuenow", "220");
+  await expect(handle("Variant")).toHaveAttribute("aria-valuenow", "160");
 
   await page.reload();
   await expect.poll(() => width("SKU")).toBe(250);
-  await expect.poll(() => width("Variant")).toBe(220);
+  await expect.poll(() => width("Variant")).toBe(160);
 });
 
 test("a broken stored width falls back to the default widths", async ({

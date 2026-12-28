@@ -68,12 +68,12 @@ export function StockFilters({
   }
 
   return (
-    <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-3">
-      <div className="flex flex-col gap-1.5">
+    <div role="search" className="flex flex-wrap items-start gap-x-4 gap-y-3 max-sm:grid max-sm:grid-cols-[1fr_auto]">
+      <div className="flex flex-col gap-1.5 max-sm:col-span-2">
         <Label htmlFor={`${id}-location`}>Location</Label>
         <NativeSelect
           id={`${id}-location`}
-          className="w-48"
+          className="w-48 max-sm:w-full"
           value={isKnownLocation ? view.location : ""}
           onChange={(event) => onLocationChange(event.target.value)}
         >
@@ -89,13 +89,13 @@ export function StockFilters({
           ))}
         </NativeSelect>
       </div>
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 max-sm:col-span-2">
         <Label htmlFor={`${id}-search`}>Search</Label>
         <Input
           ref={searchRef}
           id={`${id}-search`}
           type="search"
-          className="w-64"
+          className="w-64 max-sm:w-full"
           placeholder="SKU or product"
           autoComplete="off"
           value={search.text}
@@ -111,7 +111,7 @@ export function StockFilters({
         <Input
           id={`${id}-quantity`}
           inputMode="numeric"
-          className="w-40 tabular-nums"
+          className="w-40 tabular-nums max-sm:w-full"
           placeholder="Any quantity"
           autoComplete="off"
           value={quantity.text}
@@ -125,7 +125,7 @@ export function StockFilters({
           message={quantityError?.message}
         />
       </div>
-      <div className="flex h-8 items-center gap-2 sm:mt-5">
+      <div className="mt-5 flex h-8 items-center gap-2">
         <Checkbox
           id={`${id}-edited`}
           checked={editedOnly}
@@ -134,7 +134,7 @@ export function StockFilters({
         <Label htmlFor={`${id}-edited`}>Edited rows only</Label>
       </div>
       {(search.text !== "" || quantity.text !== "") && (
-        <Button variant="ghost" className="mt-5" onClick={clearFilters}>
+        <Button variant="ghost" className="mt-5 max-sm:col-span-2 max-sm:mt-0 max-sm:justify-self-start" onClick={clearFilters}>
           Clear filters
         </Button>
       )}

@@ -12,7 +12,7 @@ export function EditedQuantity({ edit }: { edit: StockEdit }) {
     <span className="flex items-center justify-end gap-1.5">
       <PencilIcon
         aria-hidden="true"
-        className="size-3 shrink-0 text-muted-foreground"
+        className="size-3 shrink-0 text-muted-foreground max-sm:hidden"
       />
       <span className="truncate text-muted-foreground">
         <span className="sr-only">Edited, was </span>

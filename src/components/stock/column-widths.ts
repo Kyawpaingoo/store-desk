@@ -12,11 +12,12 @@ interface WidthLimits {
 
 export const COLUMN_WIDTHS: Record<StockColumnId, WidthLimits> = {
   sku: { size: 230, minSize: 100, maxSize: 400 },
-  product: { size: 300, minSize: 100, maxSize: 600 },
-  variant: { size: 180, minSize: 90, maxSize: 600 },
-  available: { size: 170, minSize: 100, maxSize: 240 },
-  lastSynced: { size: 180, minSize: 120, maxSize: 300 },
-  status: { size: 230, minSize: 100, maxSize: 300 },
+  product: { size: 210, minSize: 100, maxSize: 600 },
+  variant: { size: 120, minSize: 90, maxSize: 600 },
+  available: { size: 145, minSize: 100, maxSize: 240 },
+  lastSynced: { size: 155, minSize: 120, maxSize: 300 },
+  // The last column also takes the space that is left, so a user cannot resize it.
+  status: { size: 210, minSize: 210, maxSize: 210 },
 };
 
 const storedSchema = z.record(z.string(), z.unknown());

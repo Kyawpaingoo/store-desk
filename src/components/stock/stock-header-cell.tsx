@@ -9,6 +9,9 @@ interface StockHeaderCellProps {
   title: string;
   numeric: boolean;
   frozen: boolean;
+  /** On a phone it has a fixed width and stays at its edge. */
+  pinnedOnPhone?: boolean;
+  resizable?: boolean;
   /** Null when the column cannot be sorted. */
   sorted: SortDirection | false | null;
   onSort: () => void;
@@ -26,6 +29,8 @@ export function StockHeaderCell({
   title,
   numeric,
   frozen,
+  pinnedOnPhone = false,
+  resizable = true,
   sorted,
   onSort,
   width,
@@ -58,6 +63,7 @@ export function StockHeaderCell({
       className={cn(
         "sticky top-0 z-20 h-9 border-b bg-muted p-0 text-left font-medium",
         frozen && "left-0 z-30 border-r",
+        pinnedOnPhone && !frozen && "max-sm:right-0 max-sm:border-l",
       )}
     >
       {sorted === null ? (
@@ -83,19 +89,24 @@ export function StockHeaderCell({
           />
         </button>
       )}
-      <div
-        role="separator"
-        aria-orientation="vertical"
-        aria-label={`${title} column width`}
-        aria-valuenow={width}
-        aria-valuemin={minWidth}
-        aria-valuemax={maxWidth}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        onMouseDown={onDragStart}
-        onTouchStart={onDragStart}
-        className="absolute inset-y-0 right-0 w-2 cursor-col-resize touch-none outline-foreground select-none after:absolute after:inset-y-2 after:right-0 after:w-px after:bg-foreground/25 hover:after:inset-y-0 hover:after:w-0.5 hover:after:bg-foreground focus-visible:outline-2 focus-visible:-outline-offset-2"
-      />
+      {resizable && (
+        <div
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={`${title} column width`}
+          aria-valuenow={width}
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          tabIndex={0}
+          onKeyDown={handleKeyDown}
+          onMouseDown={onDragStart}
+          onTouchStart={onDragStart}
+          className={cn(
+            "absolute inset-y-0 right-0 w-2 cursor-col-resize touch-none outline-foreground select-none after:absolute after:inset-y-2 after:right-0 after:w-px after:bg-foreground/25 hover:after:inset-y-0 hover:after:w-0.5 hover:after:bg-foreground focus-visible:outline-2 focus-visible:-outline-offset-2",
+            pinnedOnPhone && "max-sm:hidden",
+          )}
+        />
+      )}
     </th>
   );
 }

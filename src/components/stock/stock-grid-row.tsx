@@ -57,7 +57,9 @@ export const GridRow = memo(function GridRow({
               "truncate border-b bg-background px-3 py-0 text-left font-normal tabular-nums outline-foreground group-hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2",
               cell.column.columnDef.meta?.numeric && "text-right",
               frozen &&
-                "sticky left-0 z-10 border-r font-medium max-sm:text-xs/4 max-sm:break-all max-sm:whitespace-normal",
+                "sticky left-0 z-10 border-r font-medium max-sm:px-2 max-sm:text-xs/4 max-sm:break-all max-sm:whitespace-normal",
+              isQuantity && "max-sm:sticky max-sm:right-0 max-sm:border-l",
+              isQuantity && !editor && "max-sm:z-10",
               isEditable && "cursor-text",
               isQuantity && edit && "bg-muted",
               isQuantity &&

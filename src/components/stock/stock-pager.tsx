@@ -23,16 +23,16 @@ export function StockPager({
   return (
     <nav
       aria-label={label}
-      className="flex flex-wrap items-center gap-3 text-sm tabular-nums"
+      className="flex items-center gap-3 text-sm tabular-nums max-sm:justify-between"
     >
       <PageButton
         label="Previous"
         isDisabled={page === 1}
         onClick={() => onPageChange(page - 1)}
       />
-      <p aria-live="polite">
+      <p aria-live="polite" className="max-sm:text-center">
         Page {formatCount(page)} of {formatCount(pageCount)}
-        <span className="text-muted-foreground">
+        <span className="text-muted-foreground max-sm:block">
           {" "}
           ({formatCount(first)} to {formatCount(last)} of{" "}
           {formatCount(rowCount)} rows)

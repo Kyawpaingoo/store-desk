@@ -43,6 +43,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 ## Carry forward
 
+- Stock page layout, asked for by the user, 28 Dec 2026: the grid fills the page, a 1024 px laptop shows every column, and a phone keeps the SKU and the quantity in view together. Lint, typecheck, deps:check, build pass. Unit 744, e2e 74 passed. Checked by eye in Chromium at 320 to 1600 px. Not run: integration, because only screens changed, a real phone, other browsers.
 - Version 2 review, 28 Dec 2026: 3 should-fix findings. Closing a form while it saves hid the result, two guards covered values the app cannot reach, and this file was behind. Fixed at `93f07ea`.
 - Open orders warning, asked for by the user, at `a49b11f`. That commit was checked in a separate checkout: lint, typecheck, deps:check, build pass. Unit 654, integration 340, e2e 67 passed. The warning shows what was true when the page loaded.
 - Version 3 review, 28 Dec 2026: 2 should-fix findings, both fixed before the commits. A manager could not cancel a link after the supplier had answered, so a link sent to the wrong person stayed open until its 7 days were over. Code that nothing used any more is gone.

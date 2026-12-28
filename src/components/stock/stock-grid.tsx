@@ -13,6 +13,7 @@ import {
   useRef,
   useState,
   type ClipboardEvent,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -50,6 +51,12 @@ import {
   stockViewParams,
   type StockView,
 } from "./stock-view";
+
+// On a phone the SKU and the quantity stay in view, and the other columns scroll between them.
+const PHONE_WIDTHS: Record<string, string> = {
+  sku: "max-sm:w-28!",
+  available: "max-sm:w-33!",
+};
 
 const MAX_VISIBLE_ROWS = 40;
 const PINNED = { start: ["sku"], end: [] };
@@ -401,24 +408,32 @@ export function StockGrid({
       />
       <div
         ref={scrollRef}
-        className="min-h-60 w-fit max-w-full flex-initial overflow-auto rounded-lg border"
-        style={{
-          maxHeight: MAX_VISIBLE_ROWS * ROW_HEIGHT,
-          scrollPaddingTop: ROW_HEIGHT,
-          scrollPaddingInlineStart: columns[0].getSize(),
-        }}
+        className="min-h-60 flex-initial scroll-ps-(--sku-width) overflow-auto rounded-lg border max-sm:scroll-ps-28 max-sm:scroll-pe-33"
+        style={
+          {
+            maxHeight: MAX_VISIBLE_ROWS * ROW_HEIGHT,
+            scrollPaddingTop: ROW_HEIGHT,
+            "--sku-width": `${columns[0].getSize()}px`,
+          } as CSSProperties
+        }
       >
         <table
           role="grid"
           aria-label="Stock"
           aria-busy={isUpdating}
           aria-rowcount={list.length + 1}
-          className="table-fixed border-separate border-spacing-0 text-sm"
-          style={{ width: table.getTotalSize() }}
+          className="w-full table-fixed border-separate border-spacing-0 text-sm"
+          style={{ minWidth: table.getTotalSize() }}
         >
           <colgroup>
             {columns.map((column) => (
-              <col key={column.id} style={{ width: column.getSize() }} />
+              <col
+                key={column.id}
+                className={PHONE_WIDTHS[column.id]}
+                style={{
+                  width: column.getCanResize() ? column.getSize() : undefined,
+                }}
+              />
             ))}
           </colgroup>
           <thead>
@@ -429,6 +444,8 @@ export function StockGrid({
                   title={header.column.columnDef.meta?.title ?? header.id}
                   numeric={header.column.columnDef.meta?.numeric ?? false}
                   frozen={header.column.getIsPinned() !== false}
+                  pinnedOnPhone={header.column.id in PHONE_WIDTHS}
+                  resizable={header.column.getCanResize()}
                   sorted={
                     header.column.getCanSort()
                       ? header.column.getIsSorted()

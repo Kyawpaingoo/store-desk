@@ -3,9 +3,9 @@ import { cleanWidths, COLUMN_WIDTHS, parseWidths } from "./column-widths";
 
 describe("parseWidths", () => {
   test("reads stored widths", () => {
-    expect(parseWidths('{"sku":240,"status":150}')).toEqual({
+    expect(parseWidths('{"sku":240,"variant":150}')).toEqual({
       sku: 240,
-      status: 150,
+      variant: 150,
     });
   });
 

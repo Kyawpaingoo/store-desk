@@ -58,6 +58,7 @@ export const stockColumns = helper.columns([
   helper.accessor((row) => stockStatus(row), {
     ...settings("status", { title: "Status" }),
     enableSorting: false,
+    enableResizing: false,
     cell: ({ getValue }) => <StockStatusBadge status={getValue()} />,
   }),
 ]);
