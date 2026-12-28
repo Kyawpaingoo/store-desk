@@ -6,7 +6,6 @@ const local = {
   DIRECT_URL: "postgresql://app:db-password@localhost:5432/app",
   BETTER_AUTH_SECRET: "a".repeat(32),
   BETTER_AUTH_URL: "http://localhost:3000",
-  CRON_SECRET: "b".repeat(32),
 };
 
 const deployed = {
@@ -91,8 +90,15 @@ test("every missing variable is named", () => {
 });
 
 test("an empty value counts as missing", () => {
-  expect(messageFrom({ ...local, CRON_SECRET: "" })).toBe(
-    "Invalid environment: CRON_SECRET is missing",
+  expect(messageFrom({ ...local, BETTER_AUTH_SECRET: "" })).toBe(
+    "Invalid environment: BETTER_AUTH_SECRET is missing",
+  );
+});
+
+test("the secret of the scheduled jobs is optional, but never short", () => {
+  expect(parseEnv({ ...local, CRON_SECRET: "" }).CRON_SECRET).toBeUndefined();
+  expect(messageFrom({ ...local, CRON_SECRET: "short" })).toContain(
+    "CRON_SECRET must be at least",
   );
 });
 

@@ -41,6 +41,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 ## Carry forward
 
+- Step 9: `CRON_SECRET` is optional until then. The scheduled routes must refuse every request while it is not set.
 - Step 9: every write to variants, locations or stock levels sets `synced_at`, and never to an earlier time. `now()` is the start of the transaction, so use `clock_timestamp()` or keep the later value. Otherwise an import could remove a valid row.
 - Step 9: the daily correction starts the same import, so the one-run-per-type index already keeps the two apart.
 - Steps 5 and 9: a stock level's `updatedAt` can lag behind its number. Just after the first real write, Shopify returned the new number with a time 55 minutes old; after the second write the times matched. Do not treat an older `updatedAt` from a read as proof that its number is old. Store the newer of the write time and the read time.

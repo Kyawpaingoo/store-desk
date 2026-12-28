@@ -29,7 +29,7 @@ There is one environment online: one Shopify store, one Neon database and one Ve
    | Variable | Value |
    | --- | --- |
    | `DATABASE_URL`, `DIRECT_URL` | The two Neon strings from part 1 |
-   | `BETTER_AUTH_SECRET`, `CRON_SECRET` | Two different new random values, see below |
+   | `BETTER_AUTH_SECRET` | A new random value, see below |
    | `BETTER_AUTH_URL` | The project's production address, such as `https://your-project.vercel.app`, with no slash at the end |
    | `SHOPIFY_STORE_DOMAIN` | Such as `your-store.myshopify.com`, without `https://` |
    | `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | The same values as in `.env.local` |
@@ -51,7 +51,7 @@ After this, every push to `main` goes live. Errors are in the project's **Logs**
 
 ## 3. Daily stock correction
 
-Built in step 9. It will need the public address and `CRON_SECRET` as GitHub repository secrets.
+Built in step 9. It will need `CRON_SECRET`, another new random value, in Vercel. GitHub needs the same value and the public address as repository secrets.
 
 ## Limits to know
 

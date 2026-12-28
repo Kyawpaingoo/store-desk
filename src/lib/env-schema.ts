@@ -14,7 +14,8 @@ const envSchema = z.object({
     protocol: /^https?$/,
     error: "must be an http or https URL",
   }),
-  CRON_SECRET: secret,
+  // Only the scheduled jobs need it. Their routes must refuse every request while it is not set.
+  CRON_SECRET: secret.optional(),
   SHOPIFY_STORE_DOMAIN: z
     .string()
     .regex(
