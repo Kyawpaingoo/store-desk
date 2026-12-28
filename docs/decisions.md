@@ -12,7 +12,8 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 | Accounts | Created by a script. Public sign-up is disabled |
 | Size | Built for the store's 200 or so variants. No 10,000-row dataset or speed targets for one |
 | Environments | One online: one Shopify store, one Neon database, one Vercel project. Local work uses Docker |
-| Left out | Demo reset, demo accounts and Sentry. Vercel's logs are enough to start with |
+| Left out | Demo reset and Sentry. Vercel's logs are enough to start with |
+| Demo account | One public staff account on the live app, with its password in the README. Asked for by the user on 28 December 2026. Remove it before the app is ever connected to a store with real sales |
 | Way of working | Built directly, with tests for the parts that can lose or overwrite stock. One review at the end of each version |
 | UI | shadcn/ui and Tailwind 4, light and dark |
 | Client data | TanStack Query for client loading and polling |

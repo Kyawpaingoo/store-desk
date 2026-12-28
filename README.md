@@ -6,6 +6,17 @@ It is a personal project that runs on Shopify development stores, built for abou
 
 ![The stock page: a grid with the SKU, product, variant, available quantity, last sync time and status of each item](docs/images/stock.png)
 
+## Try it
+
+Open <https://store-desk-staging.vercel.app> and sign in with the demo account:
+
+| | |
+| --- | --- |
+| Email | `demo@storedesk.example` |
+| Password | `storedesk-demo-2026` |
+
+This is a staff account on a development store with test products. Everybody shares it, and a stock change that you save really goes to that store. Please do not enter personal information. The account does not exist on a local copy, see [Run it locally](#run-it-locally).
+
 ## The problem it solves
 
 Two people can change the same stock number at the same time. One of them counts 40 shirts while an order lowers the number to 37. If the first person then saves 50, the sale is lost without a trace.
