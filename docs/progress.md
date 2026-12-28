@@ -30,22 +30,23 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 | Step | Status | Evidence |
 | --- | --- | --- |
-| 15. Order statuses and approvals | Not started | |
-| 16. Supplier link | Not started | |
-| 17. Notifications | Not started | |
-| 18. Liquid label | Not started | |
+| 15. Order statuses and approvals | Done | 28 Dec 2026, at `7b645b3` in a separate checkout: lint and typecheck pass. Unit 737, integration 401 passed. The migration was also run on a throwaway database with Version 2 rows: it applied, and those rows did not change. Version 3 was reviewed: approved, no must-fix findings, see Carry forward. Not run at this commit: build and e2e, which ran on the final code, see step 17. Not run: Neon |
+| 16. Supplier link | Done | 28 Dec 2026, at `446c734` in a separate checkout: lint and typecheck pass. Unit 742, integration 421 passed. Not run at this commit: build and e2e, as for step 15. Not run: the limit by IP address on Vercel, a real supplier |
+| 17. Notifications | Done | 28 Dec 2026, at `c588965` in a separate checkout: lint and typecheck pass. Unit 744, integration 433 passed. On the same code in the main folder: deps:check, build pass, e2e 72 passed. "Mark all as read" also marks the ones that are not listed. The order, supplier, notification and activity screens were checked by eye in Chromium, light only, at 1280 and 375 px. Not run: a real screen reader, touch, browsers other than Chromium |
+| 18. Liquid label | Done, not tried in a store | 28 Dec 2026, at `c19a5de`: with stand-ins on this computer, 13 LiquidJS cases and 11 variant changes in Chromium passed, and theme check gives 0 errors. These checks are not in the repository. Not run: a real theme |
 
 ## Waiting for the user
 
 - Change one stock number in the Shopify admin and check that it appears in StockDesk.
 - Give the app the `read_orders` scope: stage 9 of [shopify-setup.md](guides/shopify-setup.md). Until then the sales job stops with a message.
-- Install the low stock label on a copy of the theme and go through the checklist in `theme/README.md`, which is not committed yet. Also confirm that the store uses Dawn.
+- Install the low stock label on a copy of the theme and go through the checklist in [theme/README.md](../theme/README.md). Also confirm that the store uses Dawn.
 
 ## Carry forward
 
 - Version 2 review, 28 Dec 2026: 3 should-fix findings. Closing a form while it saves hid the result, two guards covered values the app cannot reach, and this file was behind. Fixed at `93f07ea`.
 - Open orders warning, asked for by the user, at `a49b11f`. That commit was checked in a separate checkout: lint, typecheck, deps:check, build pass. Unit 654, integration 340, e2e 67 passed. The warning shows what was true when the page loaded.
-- Version 3 is written but not committed or reviewed, and its screens have not been checked by eye. The user paused the frontend work on 28 December 2026. Known gap: "Mark all as read" clears only the newest 20.
+- Version 3 review, 28 Dec 2026: 2 should-fix findings, both fixed before the commits. A manager could not cancel a link after the supplier had answered, so a link sent to the wrong person stayed open until its 7 days were over. Code that nothing used any more is gone.
+- After the first order events exist, do not go back to the Version 2 code: its activity page does not know the new event types. Not tested.
 - An order made before the first sales update later shows "0 sold" in its stored calculation, although the sales were unknown. Accepted.
 - 28 Dec 2026: the daily correction passed on GitHub (run 5), started by hand, against the live app. Earlier runs failed on missing secrets, a wrong `APP_URL` and a `CRON_SECRET` that the live app refused. Not run yet: the nightly schedule.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
@@ -55,7 +56,6 @@ Update this file at the end of each step. Record what was run and its result. Wr
 - Every write to variants, locations or stock levels sets `synced_at`, and never to an earlier time. `now()` is the start of the transaction, so use `clock_timestamp()` or keep the later value. Otherwise an import could remove a valid row.
 - Steps 5 and 9: a stock level's `updatedAt` can lag behind its number. Just after the first real write, Shopify returned the new number with a time 55 minutes old; after the second write the times matched. Do not treat an older `updatedAt` from a read as proof that its number is old. Store the newer of the write time and the read time.
 - Next.js prints raw page errors to stderr next to our redacted log line. Accepted, because only the project owner can read the Vercel logs and Sentry was left out.
-- Version 3: add the supplier page to the public paths in `src/proxy.ts`.
 - 27 Dec 2026: the user asked for a simpler project. See decisions.md. The 10,000-row dataset, second environment, demo reset and Sentry are gone.
 - 28 Dec 2026: first deployment at `fc0e837`, with all migrations on Neon. CI passed. Health, the sign-in page, a refused sign-in and a refused stock request answer as expected. The user signed in and imported the catalogue there. Not run online yet: a save.
 - 27 Dec 2026: store connected. Token, scopes, API 2026-10 and a bulk query work. Both sample CSV files imported, and all 396 stock rows match the file.
