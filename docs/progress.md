@@ -12,7 +12,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 | 4. Shopify token and one real stock change | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 291, integration 126, e2e 26 passed. shopify:token and shopify:check pass on the staging store. Real change approved by the user: `HARTEE-BLA-S` at Main warehouse 40 to 41 and back to 40, both applied, and all 396 stock rows matched the file afterwards. Review findings fixed. Not run: a live conflict, a live repeated key |
 | 5. Bulk import | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 386, integration 171, e2e 44 passed. shopify:check has 0 problems. Real import from staging through the Settings page into a throwaway local database, before the review fixes: 200 variants, all 396 tracked stock rows match the file, about 9 seconds. The page was closed halfway and reopened in two tabs, and the import finished. A second import changed 0 rows. Review findings fixed. Not run: Neon, Vercel's time limit, 10,000 variants from a real store, a real screen reader |
 | 6. Inline editing and review screen | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 434, integration 167, e2e 49 passed. Simplified at the user's request: the 15-second check loads the list again. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a paste copied from a real spreadsheet program, touch, a real screen reader |
-| 7. Batch saving, line statuses, retries | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 438, integration 188, e2e 52 passed. shopify:check has 0 problems. 10 simultaneous saves make one batch and one Shopify change per line, and a save continues after its browser was closed, both against the fake store. Removing the key rule or the late-result rule makes tests fail. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a save to the real store, Vercel, Neon |
+| 7. Batch saving, line statuses, retries | Done | 27 Dec 2026: lint, typecheck, deps:check, build pass. Unit 438, integration 188, e2e 52 passed. shopify:check has 0 problems. 10 simultaneous saves make one batch and one Shopify change per line, and a save continues after its browser was closed, both against the fake store. Removing the key rule or the late-result rule makes tests fail. Not reviewed yet, because the one review comes at the end of Version 1. Not run: a save to the real store |
 | 8. Conflict screen | Not started | |
 | 9. Webhooks and reconciliation | Not started | |
 | 10. Activity feed, README, first deployment | Not started | |
@@ -37,7 +37,7 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 ## Waiting for the user
 
-- [Hosting setup](guides/hosting-setup.md), before the first deployment.
+- Create the first manager account online, see the [hosting guide](guides/hosting-setup.md), then import the catalogue.
 
 ## Carry forward
 
@@ -50,4 +50,5 @@ Update this file at the end of each step. Record what was run and its result. Wr
 - Step 10: Next.js prints raw page errors to stderr next to our redacted log line. Check this when monitoring is added.
 - Version 3: add the supplier page to the public paths in `src/proxy.ts`.
 - 27 Dec 2026: the user asked for a simpler project. See decisions.md. The 10,000-row dataset, second environment, demo reset and Sentry are gone.
+- 28 Dec 2026: first deployment at `fc0e837`, with all migrations on Neon. CI passed. Health, the sign-in page, a refused sign-in and a refused stock request answer as expected. Not run online yet: a real sign-in, an import, a save.
 - 27 Dec 2026: store connected. Token, scopes, API 2026-10 and a bulk query work. Both sample CSV files imported, and all 396 stock rows match the file. No webhooks registered.

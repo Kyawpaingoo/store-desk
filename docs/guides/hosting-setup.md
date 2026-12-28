@@ -47,6 +47,14 @@ There is one environment online: one Shopify store, one Neon database and one Ve
 
 If the build stops with `Invalid environment`, the message names each variable that is missing or wrong.
 
+Then create your account in the Neon database. This reads the git-ignored `.env.prod` instead of `.env.local`, and asks for a password:
+
+```powershell
+bun --env-file=.env.prod --conditions=react-server scripts/create-user.ts --email you@example.com --name "Your Name" --role manager
+```
+
+Sign in at the public address, open **Settings** and import the catalogue.
+
 After this, every push to `main` goes live. Errors are in the project's **Logs** page.
 
 ## 3. Daily stock correction
