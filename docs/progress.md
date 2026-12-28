@@ -39,11 +39,13 @@ Update this file at the end of each step. Record what was run and its result. Wr
 
 - Change one stock number in the Shopify admin and check that it appears in StockDesk.
 - Give the app the `read_orders` scope: stage 9 of [shopify-setup.md](guides/shopify-setup.md). Until then the sales job stops with a message.
-- Install the low stock label on a copy of the theme and go through the checklist in [theme/README.md](../theme/README.md). Also confirm that the store uses Dawn.
+- Install the low stock label on a copy of the theme and go through the checklist in `theme/README.md`, which is not committed yet. Also confirm that the store uses Dawn.
 
 ## Carry forward
 
-- Version 2 review, 28 Dec 2026: 3 should-fix findings. Closing a form while it saves hid the result, two guards covered values the app cannot reach, and this file was behind.
+- Version 2 review, 28 Dec 2026: 3 should-fix findings. Closing a form while it saves hid the result, two guards covered values the app cannot reach, and this file was behind. Fixed at `93f07ea`.
+- Open orders warning, asked for by the user, at `a49b11f`. That commit was checked in a separate checkout: lint, typecheck, deps:check, build pass. Unit 654, integration 340, e2e 67 passed. The warning shows what was true when the page loaded.
+- Version 3 is written but not committed or reviewed, and its screens have not been checked by eye. The user paused the frontend work on 28 December 2026. Known gap: "Mark all as read" clears only the newest 20.
 - An order made before the first sales update later shows "0 sold" in its stored calculation, although the sales were unknown. Accepted.
 - 28 Dec 2026: the daily correction passed on GitHub (run 5), started by hand, against the live app. Earlier runs failed on missing secrets, a wrong `APP_URL` and a `CRON_SECRET` that the live app refused. Not run yet: the nightly schedule.
 - The e2e server runs a fake store on port 3101 that a test can change, see `tests/e2e/store-commands.ts`.
