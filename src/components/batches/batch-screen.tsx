@@ -17,17 +17,19 @@ import {
   waitingLines,
 } from "./batch-progress";
 import { BatchTable } from "./batch-table";
+import { ConflictList } from "./conflict-list";
 
 export function BatchScreen({ initial }: { initial: StockBatchView }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const { query, retry } = useStockBatch(initial);
+  const { query, retry, resolve } = useStockBatch(initial);
   const batch = query.data;
   const { lines, canProcess } = batch;
 
   const counts = countLines(lines);
   const done = lines.length - waitingLines(counts);
   const isProcessing = batch.status === "processing";
-  const { conflict = 0, failed = 0 } = counts;
+  const { failed = 0 } = counts;
+  const conflicts = lines.filter(({ status }) => status === "conflict");
   const canRetryLines = canProcess && !isProcessing && !retry.isPending;
   const hasStopped =
     isProcessing &&
@@ -39,6 +41,13 @@ export function BatchScreen({ initial }: { initial: StockBatchView }) {
     // The pressed button is about to disappear.
     sectionRef.current?.focus();
     retry.mutate(lineId);
+  }
+
+  function resolveLine(lineId: string, quantity: number | null) {
+    if (resolve.isPending) return;
+    // The pressed button is about to disappear.
+    sectionRef.current?.focus();
+    resolve.mutate({ lineId, quantity });
   }
 
   return (
@@ -86,13 +95,6 @@ export function BatchScreen({ initial }: { initial: StockBatchView }) {
         {isProcessing && query.error && !hasStopped && (
           <p>StockDesk could not continue. It tries again in a few seconds.</p>
         )}
-        {!isProcessing && conflict > 0 && (
-          <p className="text-muted-foreground">
-            A conflict means that the number in Shopify changed after you saw
-            it. Shopify kept its own number. To change it, edit the variant
-            again on the Stock page.
-          </p>
-        )}
       </div>
 
       {hasStopped && query.error && (
@@ -104,6 +106,21 @@ export function BatchScreen({ initial }: { initial: StockBatchView }) {
       {retry.error && (
         <BatchError
           message={describeBatchError(retry.error, "Could not retry")}
+        />
+      )}
+      {resolve.error && (
+        <BatchError
+          message={describeBatchError(
+            resolve.error,
+            "Could not confirm your choice",
+          )}
+        />
+      )}
+      {!isProcessing && canProcess && conflicts.length > 0 && (
+        <ConflictList
+          lines={conflicts}
+          isBusy={resolve.isPending}
+          onResolve={resolveLine}
         />
       )}
       {canRetryLines && failed > 1 && (

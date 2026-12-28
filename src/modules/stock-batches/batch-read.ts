@@ -56,6 +56,9 @@ export async function getBatch(
             select: { sku: true, productTitle: true, variantTitle: true },
           },
           location: { select: { name: true } },
+          resolvedByLine: {
+            select: { batchId: true, toQuantity: true, status: true },
+          },
         },
       },
     },
@@ -68,12 +71,15 @@ export async function getBatch(
     createdAt: createdAt.toISOString(),
     createdBy: createdBy.name,
     canProcess: mayProcess(user, createdById),
-    lines: lines.map(({ variant, location, errorCode, ...line }) => ({
-      ...line,
-      ...variant,
-      locationName: location.name,
-      problem: errorCode && describeLineProblem(errorCode),
-    })),
+    lines: lines.map(
+      ({ variant, location, errorCode, resolvedByLine, ...line }) => ({
+        ...line,
+        ...variant,
+        locationName: location.name,
+        problem: errorCode && describeLineProblem(errorCode),
+        replacement: resolvedByLine,
+      }),
+    ),
   };
 }
 

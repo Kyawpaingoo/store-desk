@@ -25,6 +25,7 @@ Agreed on 27 December 2026, and simplified the same day. Where this file and [pr
 
 - **More than 200 edits:** one save holds the first 200. The others stay on the review page for the next save.
 - **Finding a save again:** the Saves page lists the newest 50. Opening an unfinished one continues it, if the user may.
+- **Resolving a conflict:** the new number is sent at once, compared with the Shopify number that was on screen. If that changed again, the new save has a conflict of its own.
 - **Failed lines:** Retry on each line, and one button for all of them. A failed line never retries by itself.
 - **Resume, retry and resolve:** the batch creator or any manager. Every signed-in user can view a batch.
 - **Untracked variants:** shown with the status "Not tracked". They cannot be edited, and the server refuses them too.

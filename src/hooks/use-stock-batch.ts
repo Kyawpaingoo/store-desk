@@ -4,6 +4,12 @@ import { requestJson } from "@/components/request";
 import type { StockBatchView } from "@/modules/stock-batches/stock-batch";
 import { useDropOldStock } from "./use-drop-old-stock";
 
+export interface Resolution {
+  lineId: string;
+  /** Null keeps the number that Shopify has. */
+  quantity: number | null;
+}
+
 /** Shows a batch and, while it has lines to send, asks the server to send the next ones. */
 export function useStockBatch(initial: StockBatchView) {
   const client = useQueryClient();
@@ -46,5 +52,22 @@ export function useStockBatch(initial: StockBatchView) {
     onSuccess: (batch) => client.setQueryData(queryKey, batch),
   });
 
-  return { query, retry };
+  const resolve = useMutation<StockBatchView, Error, Resolution>({
+    mutationFn: ({ lineId, quantity }) =>
+      requestJson(`/api/stock-batch-lines/${lineId}/resolve`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ quantity }),
+      }),
+    networkMode: "always",
+    onMutate: () => client.cancelQueries({ queryKey }),
+    onSuccess: (batch) => {
+      client.setQueryData(queryKey, batch);
+      dropOldStock();
+    },
+    // The choice may have been saved even though the answer was lost.
+    onError: () => client.invalidateQueries({ queryKey }),
+  });
+
+  return { query, retry, resolve };
 }

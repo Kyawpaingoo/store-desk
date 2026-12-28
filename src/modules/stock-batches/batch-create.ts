@@ -5,6 +5,10 @@ import { AppError } from "@/lib/errors";
 import { getBatch, type BatchUser } from "./batch-read";
 import type { NewBatch } from "./new-batch";
 
+interface BatchToInsert extends Omit<NewBatch, "lines"> {
+  lines: (NewBatch["lines"][number] & { resolvesLineId?: string })[];
+}
+
 /** The same request ID always gives the same batch, however often it is sent. */
 export async function createBatch(user: BatchUser, input: NewBatch) {
   const existingId = await findExisting(user, input.clientRequestId);
@@ -14,7 +18,7 @@ export async function createBatch(user: BatchUser, input: NewBatch) {
 
   await assertSavable(input.lines);
   try {
-    const id = await insertBatch(user, input);
+    const id = await prisma.$transaction((tx) => insertBatch(tx, user, input));
     return { created: true, batch: await getBatch(user, id) };
   } catch (error) {
     if (
@@ -44,7 +48,9 @@ async function findExisting(user: BatchUser, clientRequestId: string) {
   return batch?.id ?? null;
 }
 
-async function assertSavable(lines: NewBatch["lines"]) {
+export async function assertSavable(
+  lines: Pick<NewBatch["lines"][number], "variantId" | "locationId">[],
+) {
   const levels = await prisma.stockLevel.findMany({
     where: {
       variantId: { in: lines.map(({ variantId }) => variantId) },
@@ -68,31 +74,30 @@ async function assertSavable(lines: NewBatch["lines"]) {
   }
 }
 
-function insertBatch(
+export async function insertBatch(
+  tx: Prisma.TransactionClient,
   user: BatchUser,
-  { clientRequestId, note, lines }: NewBatch,
+  { clientRequestId, note, lines }: BatchToInsert,
 ) {
-  return prisma.$transaction(async (tx) => {
-    const { id } = await tx.stockBatch.create({
-      data: {
-        clientRequestId,
-        note: note || null,
-        createdById: user.id,
-        lines: { createMany: { data: lines } },
-      },
-      select: { id: true },
-    });
-    await tx.activityEvent.create({
-      data: {
-        actorType: "user",
-        actorId: user.id,
-        type: "batch_saved",
-        entityType: "stock_batch",
-        entityId: id,
-        data: { lines: lines.length, note: note || null },
-      },
-      select: { id: true },
-    });
-    return id;
+  const { id } = await tx.stockBatch.create({
+    data: {
+      clientRequestId,
+      note: note || null,
+      createdById: user.id,
+      lines: { createMany: { data: lines } },
+    },
+    select: { id: true },
   });
+  await tx.activityEvent.create({
+    data: {
+      actorType: "user",
+      actorId: user.id,
+      type: "batch_saved",
+      entityType: "stock_batch",
+      entityId: id,
+      data: { lines: lines.length, note: note || null },
+    },
+    select: { id: true },
+  });
+  return id;
 }

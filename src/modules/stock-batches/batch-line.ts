@@ -96,7 +96,9 @@ export async function saveResult(line: ClaimedLine, result: LineResult) {
   });
 }
 
-function lineData(result: LineResult): Prisma.StockBatchLineUpdateManyArgs["data"] {
+function lineData(
+  result: LineResult,
+): Prisma.StockBatchLineUpdateManyArgs["data"] {
   switch (result.status) {
     case "applied":
       return { status: "applied", resultUnknown: false };

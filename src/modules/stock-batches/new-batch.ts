@@ -2,12 +2,14 @@ import { z } from "zod";
 import { MAX_QUANTITY } from "@/modules/shopify/stock-change";
 import { BATCH_MAX_LINES, NOTE_MAX_LENGTH } from "./stock-batch";
 
+const quantitySchema = z.int().min(0).max(MAX_QUANTITY);
+
 const lineSchema = z
   .strictObject({
     variantId: z.uuid(),
     locationId: z.uuid(),
     fromQuantity: z.int32(),
-    toQuantity: z.int().min(0).max(MAX_QUANTITY),
+    toQuantity: quantitySchema,
   })
   .refine(({ fromQuantity, toQuantity }) => fromQuantity !== toQuantity, {
     error: "The new number is the same as the old one.",
@@ -29,3 +31,8 @@ export const newBatchSchema = z.strictObject({
 });
 
 export type NewBatch = z.output<typeof newBatchSchema>;
+
+export const resolutionSchema = z.strictObject({
+  /** Null keeps the number that Shopify has. */
+  quantity: quantitySchema.nullable(),
+});

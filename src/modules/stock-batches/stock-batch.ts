@@ -15,10 +15,16 @@ export interface StockBatchLineView {
   fromQuantity: number;
   toQuantity: number;
   status: StockBatchLineStatus;
-  /** What Shopify held when it refused the change. Null unless there was a conflict. */
+  /** What Shopify held when it refused the change. Null if there was never a conflict. */
   shopifyQuantity: number | null;
   /** Why the line failed. Null for every other status. */
   problem: string | null;
+  /** The line that settled the conflict with another number. Null when Shopify's was kept. */
+  replacement: {
+    batchId: string;
+    toQuantity: number;
+    status: StockBatchLineStatus;
+  } | null;
 }
 
 export interface StockBatchView {
@@ -32,7 +38,9 @@ export interface StockBatchView {
   lines: StockBatchLineView[];
 }
 
-export interface StockBatchSummary
-  extends Omit<StockBatchView, "canProcess" | "lines"> {
+export interface StockBatchSummary extends Omit<
+  StockBatchView,
+  "canProcess" | "lines"
+> {
   counts: Partial<Record<StockBatchLineStatus, number>>;
 }

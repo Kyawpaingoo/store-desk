@@ -42,6 +42,20 @@ test("a network failure during sign-in shows a message", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Sign in" })).toBeEnabled();
 });
 
+test("signing in at another address points to the right one", async ({
+  page,
+  baseURL,
+}) => {
+  await page.goto(`${baseURL?.replace("localhost", "127.0.0.1")}/sign-in`);
+  await submitSignIn(page, manager.email, manager.password);
+
+  await expect(page.getByText("You cannot sign in at this address.")).toBeVisible();
+  // The address comes from the build, so its port can differ from this server's.
+  await expect(
+    page.getByRole("link", { name: /^http:\/\/localhost:\d+$/ }),
+  ).toHaveAttribute("href", /\/sign-in$/);
+});
+
 test("the session cannot be read over HTTP", async ({ request }) => {
   const response = await request.get("/api/auth/get-session");
 

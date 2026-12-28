@@ -107,6 +107,7 @@ async function sendLine(
     if (!isUnchanged) return current;
   }
 
+  const sentAt = new Date();
   const result = await shopify.setStock({
     inventoryItemId: line.inventoryItemId,
     locationId: line.shopifyLocationId,
@@ -116,7 +117,10 @@ async function sendLine(
   });
   switch (result.status) {
     case "applied":
-      return { status: "applied", at: result.changedAt ?? new Date() };
+      return {
+        status: "applied",
+        at: appliedAt(line, sentAt, result.changedAt),
+      };
     case "stale":
       return compareWithShopify(shopify, line);
     case "rejected":
@@ -136,10 +140,27 @@ async function sendLine(
   }
 }
 
+/** From when the new number is certain. */
+function appliedAt(
+  { resultUnknown }: ClaimedLine,
+  sentAt: Date,
+  changedAt: Date | null,
+) {
+  // Shopify can repeat its answer to an earlier attempt, and the number can have changed since.
+  if (resultUnknown) return changedAt ?? sentAt;
+  // Shopify's time for a change can be a few seconds before that of an older reading.
+  return changedAt && changedAt > sentAt ? changedAt : sentAt;
+}
+
 /** Decides what happened to a line when Shopify no longer holds the number the user saw. */
 async function compareWithShopify(
   shopify: ShopifyClient,
-  { inventoryItemId, shopifyLocationId, toQuantity, resultUnknown }: ClaimedLine,
+  {
+    inventoryItemId,
+    shopifyLocationId,
+    toQuantity,
+    resultUnknown,
+  }: ClaimedLine,
 ): Promise<LineResult> {
   const readAt = new Date();
   let level;

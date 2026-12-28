@@ -86,7 +86,10 @@ export function describeBatchError(
 
 function errorText(status: number, code: string) {
   if (code === "LINES_NOT_SAVABLE") {
-    return "Some variants were deleted, or are no longer tracked or stocked. Remove the lines marked “Cannot be saved”, then save again.";
+    return "A variant was deleted in Shopify, or is no longer tracked or stocked there, so its number cannot be changed.";
+  }
+  if (code === "NOT_IN_CONFLICT") {
+    return "Somebody has already resolved this conflict. The page now shows the result.";
   }
   if (code === "INVALID_ORIGIN") {
     return "Open StockDesk at its usual address and try again.";

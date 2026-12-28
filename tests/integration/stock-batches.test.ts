@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
+import { POST as RESOLVE } from "@/app/api/stock-batch-lines/[id]/resolve/route";
 import { POST as RETRY_LINE } from "@/app/api/stock-batch-lines/[id]/retry/route";
 import { GET } from "@/app/api/stock-batches/[id]/route";
 import { POST as PROCESS } from "@/app/api/stock-batches/[id]/process/route";
@@ -505,5 +506,125 @@ describe("a request that stops halfway", () => {
       lines: [{ status: "applied" }],
     });
     expect(fake.appliedCount).toBe(1);
+  });
+});
+
+describe("resolving a conflict", () => {
+  const resolve = (lineId: string, quantity: unknown) =>
+    RESOLVE(post({ quantity }), params(lineId));
+
+  /** Shopify has 37, the user saw 40 and wants 50. */
+  async function conflict() {
+    const [place] = await stock();
+    const batch = await create([place]);
+    fake.changeInShopify(place.shopify, 37);
+    const [line] = (await process(batch.id)).lines;
+    expect(line.status).toBe("conflict");
+    return { place, line };
+  }
+
+  const eventsOf = async ({ variantId }: Place) =>
+    (
+      await prisma.activityEvent.findMany({
+        where: { entityId: variantId },
+        orderBy: { createdAt: "asc" },
+      })
+    ).map(({ type }) => type);
+
+  test.each([
+    ["null", null],
+    ["the same number", 37],
+  ])("%s keeps Shopify's number and sends nothing", async (_name, quantity) => {
+    const { place, line } = await conflict();
+    const sent = fake.writes.length;
+    const batch = await read(resolve(line.id, quantity));
+    expect(batch.lines[0]).toMatchObject({
+      status: "resolved",
+      replacement: null,
+    });
+    expect(fake.writes).toHaveLength(sent);
+    expect(await eventsOf(place)).toEqual([
+      "stock_conflict",
+      "conflict_resolved",
+    ]);
+  });
+
+  test("another number is saved from Shopify's number, with a new key", async () => {
+    const { place, line } = await conflict();
+    const batch = await read(resolve(line.id, 50));
+    expect(batch).toMatchObject({
+      status: "completed",
+      lines: [
+        {
+          status: "resolved",
+          replacement: { toQuantity: 50, status: "applied" },
+        },
+      ],
+    });
+    const [first, second] = fake.writes;
+    expect(second).toMatchObject({ changeFromQuantity: 37, quantity: 50 });
+    expect(second.idempotencyKey).not.toBe(first.idempotencyKey);
+    expect(await numbers(place)).toEqual({ local: 50, shopify: 50 });
+    expect(await eventsOf(place)).toEqual([
+      "stock_conflict",
+      "conflict_resolved",
+      "stock_applied",
+    ]);
+  });
+
+  test("a number that changed again is a new conflict", async () => {
+    const { place, line } = await conflict();
+    fake.changeInShopify(place.shopify, 31);
+    const [resolved] = (await read(resolve(line.id, 50))).lines;
+    expect(resolved.replacement?.status).toBe("conflict");
+    expect(await numbers(place)).toEqual({ local: 31, shopify: 31 });
+  });
+
+  test("only one of many simultaneous choices wins", async () => {
+    const { line } = await conflict();
+    const answers = await Promise.all(
+      [null, 50, 51, 52, 50].map((quantity) => resolve(line.id, quantity)),
+    );
+    expect(answers.map(({ status }) => status).sort()).toEqual([
+      200, 409, 409, 409, 409,
+    ]);
+    expect(fake.appliedCount).toBeLessThanOrEqual(1);
+    expect(
+      await prisma.stockBatchLine.count({ where: { resolvesLineId: line.id } }),
+    ).toBe(fake.appliedCount);
+  });
+
+  test("a line without a conflict, a bad number and other users are refused", async () => {
+    const applied = await create(await stock());
+    const [line] = (await process(applied.id)).lines;
+    expect(await errorOf(resolve(line.id, 5))).toEqual([409, "NOT_IN_CONFLICT"]);
+
+    const open = await conflict();
+    for (const quantity of [-1, 1.5, 1_000_001, "5", undefined]) {
+      expect(await errorOf(resolve(open.line.id, quantity))).toEqual([
+        400,
+        "INVALID_INPUT",
+      ]);
+    }
+    requestHeaders.current = sessions.colleague;
+    expect(await errorOf(resolve(open.line.id, null))).toEqual([403, "FORBIDDEN"]);
+    requestHeaders.current = new Headers();
+    expect(await errorOf(resolve(open.line.id, null))).toEqual([
+      401,
+      "UNAUTHENTICATED",
+    ]);
+  });
+
+  test("a variant that was deleted since stays in conflict", async () => {
+    const { place, line } = await conflict();
+    await prisma.variant.update({
+      where: { id: place.variantId },
+      data: { deletedAt: new Date() },
+    });
+    expect(await errorOf(resolve(line.id, 50))).toEqual([
+      409,
+      "LINES_NOT_SAVABLE",
+    ]);
+    expect((await read(resolve(line.id, null))).lines[0].status).toBe("resolved");
   });
 });

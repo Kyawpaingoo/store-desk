@@ -11,6 +11,7 @@ const SIGN_IN_FAILED = "Could not sign in. Try again.";
 interface SignInState {
   email: string;
   error: string | null;
+  isWrongAddress?: boolean;
 }
 
 async function signIn(
@@ -22,7 +23,13 @@ async function signIn(
 
   try {
     const { error } = await authClient.signIn.email({ email, password });
-    if (error) return { email, error: messageFor(error.status) };
+    if (error) {
+      return {
+        email,
+        error: messageFor(error.status),
+        isWrongAddress: error.status === 403,
+      };
+    }
   } catch {
     return { email, error: SIGN_IN_FAILED };
   }
@@ -33,11 +40,13 @@ async function signIn(
 
 function messageFor(status: number) {
   if (status === 400 || status === 401) return "Wrong email or password.";
+  if (status === 403) return "You cannot sign in at this address.";
   if (status === 429) return "Too many attempts. Wait a moment and try again.";
   return SIGN_IN_FAILED;
 }
 
-export function SignInForm() {
+/** `appUrl` is the only address that the server accepts sign-ins from. */
+export function SignInForm({ appUrl }: { appUrl: string }) {
   const [state, formAction, isPending] = useActionState(signIn, {
     email: "",
     error: null,
@@ -69,6 +78,16 @@ export function SignInForm() {
       {state.error && (
         <p role="alert" className="text-sm text-destructive">
           {state.error}
+          {state.isWrongAddress && (
+            <>
+              {" "}
+              Go to{" "}
+              <a href={`${appUrl}/sign-in`} className="underline">
+                {appUrl}
+              </a>
+              .
+            </>
+          )}
         </p>
       )}
       <Button type="submit" disabled={isPending}>

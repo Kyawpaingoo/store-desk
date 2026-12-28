@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   CheckCheckIcon,
   CircleAlertIcon,
@@ -41,11 +42,43 @@ export function BatchLineStatus({ line }: { line: StockBatchLineView }) {
           Shopify has {formatCount(line.shopifyQuantity)}. It was not changed.
         </span>
       )}
+      {line.status === "resolved" && <ResolutionText line={line} />}
       {line.problem && (
         <span className="max-w-80 text-xs text-muted-foreground">
           {line.problem}
         </span>
       )}
+    </span>
+  );
+}
+
+function ResolutionText({
+  line: { replacement, shopifyQuantity },
+}: {
+  line: StockBatchLineView;
+}) {
+  const kept = formatCount(shopifyQuantity ?? 0);
+  if (!replacement) {
+    return (
+      <span className="text-xs text-muted-foreground">
+        Shopify’s {kept} was kept.
+      </span>
+    );
+  }
+
+  const { batchId, toQuantity, status } = replacement;
+  const isDone = status === "applied";
+  return (
+    <span className="text-xs text-muted-foreground">
+      {isDone
+        ? `Changed from ${kept} to ${formatCount(toQuantity)}. `
+        : `${formatCount(toQuantity)} is not saved yet. `}
+      <Link
+        href={`/batches/${batchId}`}
+        className="text-foreground underline underline-offset-4"
+      >
+        {isDone ? "See the save" : "Open the new save"}
+      </Link>
     </span>
   );
 }

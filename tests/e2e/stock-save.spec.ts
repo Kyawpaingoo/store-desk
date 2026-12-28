@@ -135,3 +135,41 @@ test("a refused save keeps the edits", async ({ page }) => {
   await expect(page.getByRole("alert").filter({ hasText: "Could not save" })).toBeVisible();
   await expect(page.getByRole("row").filter({ hasText: sku })).toBeVisible();
 });
+
+test("a conflict is resolved with each of the three choices", async ({
+  page,
+  request,
+}) => {
+  const indexes = [FIRST + 5, FIRST + 6, FIRST + 7];
+  const [kept, mine, other] = indexes.map(skuOf);
+  await editAndReview(page, [
+    [kept, 6001],
+    [mine, 6002],
+    [other, 6003],
+  ]);
+  for (const index of indexes) await changeInShopify(request, index, 3000 + index);
+  await saveButton(page).click();
+  await expect(status(page)).toHaveText("Finished: 3 in conflict");
+
+  const choice = (sku: string) =>
+    page.getByRole("group", { name: `Number for ${sku} at ${LOCATION}` });
+  await choice(kept).getByRole("button", { name: /^Keep Shopify/ }).click();
+  await expect(batchRow(page, kept)).toContainText("3,037 was kept");
+
+  await choice(mine).getByRole("button", { name: "Use my 6,002" }).click();
+  await expect(batchRow(page, mine)).toContainText("Changed from 3,038 to 6,002");
+
+  await choice(other).getByRole("textbox").fill("lots");
+  await choice(other).getByRole("button", { name: "Use this" }).click();
+  await expect(choice(other).getByRole("alert")).toBeVisible();
+  await choice(other).getByRole("textbox").fill("6100");
+  await choice(other).getByRole("textbox").press("Enter");
+  await expect(status(page)).toHaveText("Finished: 3 resolved");
+  await expect(page.getByRole("region", { name: "Conflicts" })).toBeHidden();
+
+  await page.getByRole("link", { name: "Back to stock" }).click();
+  await page.getByLabel("Search").fill("TRO-CAN-CED");
+  await expect(gridCell(page, kept)).toContainText("3,037");
+  await expect(gridCell(page, mine)).toContainText("6,002");
+  await expect(gridCell(page, other)).toContainText("6,100");
+});
