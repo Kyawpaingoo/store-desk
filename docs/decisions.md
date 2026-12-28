@@ -52,6 +52,7 @@ Made on 28 December 2026 while building, so the user has not confirmed them one 
 - **Activity feed:** supplier, setting, rate and sales changes are not recorded, because spec 5.6 does not list them.
 - **Supplier currency:** locked while the supplier has items. Accepted: a manager who has the item form open while another one changes the currency of a supplier without items saves the cost in the new currency.
 - **Creating orders:** one request holds one `client_request_id`. With the supplier it is unique, so a double click creates each order once.
+- **Open orders:** a draft or submitted order does not count as "on order", as the spec says. The reorder page warns when an item is already on one, and so does "Create orders". It stays a warning. Asked for by the user on 28 December 2026.
 - **Unit cost and suggestion:** copied to the order line when the draft is made. Later supplier changes do not alter an order.
 - **Exchange rates:** a rate works in the direction it was entered and is never inverted. The newest `effective_at` that is not in the future counts. A missing rate shows "No rate" and does not stop an order from being submitted.
 - **Order statuses:** the database type holds all of the Version 3 statuses from the start. Version 2 uses `draft` and `submitted`.
@@ -61,6 +62,8 @@ Made on 28 December 2026 while building, so the user has not confirmed them one 
 
 - **Theme:** the label is written for Dawn, Shopify's free reference theme. It is delivered as files with install steps. Nothing is installed in the store without the user's go-ahead.
 - **Label condition:** the snippet also checks `variant.available`, so it never appears beside Dawn's "Sold out" badge.
+- **Supplier link:** the token comes after a `#`, as in `/supplier#token`, and the page sends it in a request body. The browser never sends that part of an address to a server, so Vercel's request logs cannot hold it. This replaces `/api/supplier/:token` in the spec with `POST /api/supplier/order` and `POST /api/supplier/respond`.
+- **Exchange rates page:** at `/suppliers/exchange-rates`.
 - **Resubmitting:** a rejected order returns to `draft` with its rates cleared. The next submit saves new ones.
 
 ## Spec adjustments

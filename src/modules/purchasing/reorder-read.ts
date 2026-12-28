@@ -7,11 +7,12 @@ import {
   type ReorderResult,
 } from "@/modules/reorder";
 import { getSalesStatus } from "@/modules/sync/sales-read";
-import type { ReorderPage, ReorderRow } from "./reorder-row";
+import type { OpenOrder, ReorderPage, ReorderRow } from "./reorder-row";
 import { DEFAULT_REORDER_SETTING } from "./reorder-setting";
 import type { Currency, VariantLabel } from "./supplier";
 
 const MAX_ROWS = 5000;
+const MAX_OPEN_LINES = 5000;
 
 interface ReorderRecord extends VariantLabel {
   unitsSold: number;
@@ -29,14 +30,23 @@ interface ReorderRecord extends VariantLabel {
 }
 
 export async function getReorderPage(): Promise<ReorderPage> {
-  const [suggestions, sales] = await Promise.all([
+  const [suggestions, openOrders, sales] = await Promise.all([
     findSuggestions(prisma),
+    findOpenOrders(),
     getSalesStatus(),
   ]);
-  return { rows: suggestions.map(toRow), sales };
+  return {
+    rows: suggestions.map((suggestion) =>
+      toRow(suggestion, openOrders.get(suggestion.variant.id) ?? []),
+    ),
+    sales,
+  };
 }
 
-export interface ReorderSuggestion extends Omit<ReorderRow, "unitCost"> {
+export interface ReorderSuggestion extends Omit<
+  ReorderRow,
+  "unitCost" | "openOrders"
+> {
   unitCostMinor: bigint | null;
 }
 
@@ -113,9 +123,33 @@ function calculate(record: ReorderRecord): ReorderResult {
   });
 }
 
-function toRow({ unitCostMinor, ...suggestion }: ReorderSuggestion): ReorderRow {
+function toRow(
+  { unitCostMinor, ...suggestion }: ReorderSuggestion,
+  openOrders: OpenOrder[],
+): ReorderRow {
   return {
     ...suggestion,
     unitCost: unitCostMinor === null ? null : formatMoney(unitCostMinor),
+    openOrders,
   };
+}
+
+/** The orders that nobody has approved yet, by variant. */
+async function findOpenOrders() {
+  const lines = await prisma.$queryRaw<(OpenOrder & { variantId: string })[]>`
+    SELECT
+      l.variant_id AS "variantId", o.id, o.number, o.status, l.quantity
+    FROM purchase_orders o
+    JOIN purchase_order_lines l ON l.purchase_order_id = o.id
+    WHERE o.status IN ('draft', 'submitted')
+    ORDER BY o.created_at DESC, o.id DESC, l.id
+    LIMIT ${MAX_OPEN_LINES}`;
+
+  const byVariant = new Map<string, OpenOrder[]>();
+  for (const { variantId, ...order } of lines) {
+    const orders = byVariant.get(variantId);
+    if (orders) orders.push(order);
+    else byVariant.set(variantId, [order]);
+  }
+  return byVariant;
 }

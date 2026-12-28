@@ -6,7 +6,7 @@ import {
   ORDER_MAX_QUANTITY,
   type NewPurchaseOrdersBody,
 } from "@/modules/purchasing/purchase-order";
-import type { ReorderRow } from "@/modules/purchasing/reorder-row";
+import type { OpenOrder, ReorderRow } from "@/modules/purchasing/reorder-row";
 
 /** A row with one value for each column. Null means that the value is not known. */
 export interface ReorderListRow {
@@ -67,6 +67,11 @@ export function suggestionText({ suggested, isSalesKnown }: ReorderListRow) {
   return isSalesKnown
     ? formatCount(suggested)
     : `${formatCount(suggested)} or more`;
+}
+
+/** For example "On draft PO-0003 (120)". */
+export function openOrderText({ status, number, quantity }: OpenOrder) {
+  return `On ${status} ${number} (${formatCount(quantity)})`;
 }
 
 export const REORDER_SHOWS = ["all", "suggested", "setup"] as const;
@@ -149,6 +154,8 @@ export interface OrderPlan {
   orders: { supplierId: string; supplierName: string; lineCount: number }[];
   /** Selected rows without a quantity that can be ordered. */
   invalid: ReorderListRow[];
+  /** Rows in `lines` that are already on a draft or submitted order. */
+  alreadyOrdered: ReorderListRow[];
 }
 
 /** Keeps the order of `rows`, so the same choice always gives the same request. */
@@ -157,7 +164,7 @@ export function planOrders(
   selected: ReadonlySet<string>,
   typed: TypedQuantities,
 ): OrderPlan {
-  const plan: OrderPlan = { lines: [], orders: [], invalid: [] };
+  const plan: OrderPlan = { lines: [], orders: [], invalid: [], alreadyOrdered: [] };
 
   for (const entry of rows) {
     const { supplier } = entry.row;
@@ -168,6 +175,7 @@ export function planOrders(
       continue;
     }
     plan.lines.push({ variantId: entry.id, supplierId: supplier.id, quantity });
+    if (entry.row.openOrders.length > 0) plan.alreadyOrdered.push(entry);
     const order = plan.orders.find(({ supplierId }) => supplierId === supplier.id);
     if (order) order.lineCount += 1;
     else {

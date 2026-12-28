@@ -63,6 +63,10 @@ export function WhyButton({ variant, calculation, source }: WhyButtonProps) {
             </li>
           ))}
         </ol>
+        <p className="text-muted-foreground">
+          Drafts and submitted orders are not counted as on order. They count
+          once a manager approves them.
+        </p>
         <DialogFooter>
           <DialogClose asChild>
             <Button variant="outline">Close</Button>

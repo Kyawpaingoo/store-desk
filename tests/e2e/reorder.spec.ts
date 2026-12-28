@@ -157,6 +157,29 @@ test("from a suggestion to a submitted order", async ({ page }) => {
   await expect(page.getByRole("row").filter({ hasText: number })).toContainText("Submitted");
 });
 
+test("an item on an open order shows a warning", async ({ page }) => {
+  await openReorder(page);
+  await page.getByLabel(`Quantity of ${second.sku}`).fill("48");
+  await page.getByLabel(`Select ${second.sku}`).check();
+  await page.getByRole("button", { name: "Create orders" }).click();
+  await createButton(page).click();
+  const created = page.getByRole("region", { name: "Created orders" });
+  const number = await created.getByRole("link").innerText();
+  const warning = `On draft ${number} (48)`;
+  await expect(row(page, second).getByRole("link", { name: warning })).toBeVisible();
+
+  await page.getByLabel(`Select ${second.sku}`).check();
+  await page.getByRole("button", { name: "Create orders" }).click();
+  await expect(page.getByRole("dialog")).toContainText("1 item already on an open order");
+  await expect(page.getByRole("dialog")).toContainText(warning);
+  await createButton(page).click();
+  await expect(created.getByRole("link")).not.toHaveText(number);
+
+  await row(page, second).getByRole("button", { name: /more open orders/ }).click();
+  await page.getByRole("dialog").getByRole("link", { name: warning }).click();
+  await expect(page.getByRole("heading", { level: 1, name: number })).toBeVisible();
+});
+
 test("a lost answer does not create the orders twice", async ({ page }) => {
   const ids: string[] = [];
   await page.route("**/api/purchase-orders", async (route) => {

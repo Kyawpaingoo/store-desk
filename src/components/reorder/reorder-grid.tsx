@@ -35,6 +35,7 @@ import {
   type ReorderView,
   type TypedQuantities,
 } from "./reorder-list";
+import { OpenOrders } from "./open-orders";
 import { WhyButton } from "./why-button";
 
 const ROW_HEIGHT = 36;
@@ -205,7 +206,7 @@ function GridRow({
   onType,
 }: GridRowProps) {
   const { original } = row;
-  const { variant, calculation } = original.row;
+  const { variant, calculation, openOrders } = original.row;
   const name = variantName(variant);
   const canOrder = !needsSetup(original);
 
@@ -222,9 +223,14 @@ function GridRow({
           ) : (
             <span className="size-4 shrink-0" />
           )}
-          <span className="line-clamp-2 text-xs/4 break-all whitespace-normal">
-            {variant.sku || (
-              <span className="text-muted-foreground">No SKU</span>
+          <span className="flex min-w-0 flex-col gap-0.5">
+            <span className="line-clamp-2 text-xs/4 break-all whitespace-normal">
+              {variant.sku || (
+                <span className="text-muted-foreground">No SKU</span>
+              )}
+            </span>
+            {openOrders.length > 0 && (
+              <OpenOrders name={name} orders={openOrders} />
             )}
           </span>
         </span>
@@ -272,6 +278,7 @@ function GridRow({
               "truncate border-b px-3 py-0 text-left font-normal tabular-nums",
               cell.column.columnDef.meta?.numeric && "text-right",
               frozen && "sticky left-0 z-10 border-r font-medium",
+              frozen && openOrders.length > 0 && "py-1",
               id === "quantity" && "px-1.5",
               id === "suggested" && "pr-1.5",
             )}

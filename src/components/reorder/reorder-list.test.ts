@@ -4,6 +4,7 @@ import type { ReorderRow } from "@/modules/purchasing/reorder-row";
 import {
   arrangeRows,
   listSuppliers,
+  openOrderText,
   planOrders,
   suggestionText,
   toListRow,
@@ -25,6 +26,7 @@ function reorderRow(
     onOrder: 0,
     supplier,
     unitCost: supplier && "4.35",
+    openOrders: [],
     calculation: calculateReorder({
       unitsSold28Days: sold,
       safetyStock,
@@ -102,6 +104,22 @@ test("a plan has one order for each supplier and leaves out rows without setup",
     { supplierId: "mill", supplierName: "Mill", lineCount: 2 },
   ]);
   expect(plan.invalid).toEqual([]);
+});
+
+test("ordered items that are already on an open order are named", () => {
+  const openOrders: ReorderRow["openOrders"] = [
+    { id: "order", number: "PO-0003", status: "submitted", quantity: 1200 },
+  ];
+  const [a, b, c] = ["A", "B", "C"].map((sku) => reorderRow(sku, 84));
+  const list = [{ ...a, openOrders }, b, { ...c, openOrders }].map((row) =>
+    toListRow(row, true),
+  );
+
+  const plan = planOrders(list, new Set(["A", "B"]), new Map());
+
+  expect(plan.lines).toHaveLength(2);
+  expect(plan.alreadyOrdered.map(({ sku }) => sku)).toEqual(["A"]);
+  expect(openOrderText(openOrders[0])).toBe("On submitted PO-0003 (1,200)");
 });
 
 test.each(["", "0", "1.5", "two"])("%j cannot be ordered", (text) => {

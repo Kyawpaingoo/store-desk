@@ -1,10 +1,12 @@
 "use client";
 
+import { TriangleAlertIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { formatCount } from "@/components/format";
 import { describeCreateError } from "@/components/orders/order-error";
 import { OrderError } from "@/components/orders/order-error-message";
+import { variantName } from "@/components/suppliers/variant-text";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,7 +24,7 @@ import {
   type NewPurchaseOrdersAnswer,
 } from "@/modules/purchasing/purchase-order";
 import { countText } from "./count-text";
-import type { OrderPlan } from "./reorder-list";
+import { openOrderText, type OrderPlan } from "./reorder-list";
 
 interface CreateOrdersButtonProps {
   plan: OrderPlan;
@@ -37,11 +39,12 @@ export function CreateOrdersButton({
   onFocusCreated,
 }: CreateOrdersButtonProps) {
   const router = useRouter();
+  const warningId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const isCreated = useRef(false);
   const { create, clearError, isPending, error } = useCreateOrders();
 
-  const { lines, orders, invalid } = plan;
+  const { lines, orders, invalid, alreadyOrdered } = plan;
   const canCreate =
     lines.length > 0 && lines.length <= ORDER_MAX_LINES && invalid.length === 0;
   const orderCount = countText(orders.length, "order");
@@ -93,6 +96,33 @@ export function CreateOrdersButton({
             </li>
           ))}
         </ul>
+        {alreadyOrdered.length > 0 && (
+          <section
+            aria-labelledby={warningId}
+            className="flex flex-col gap-2 rounded-lg border p-3"
+          >
+            <h3 id={warningId} className="flex items-center gap-1.5 font-medium">
+              <TriangleAlertIcon aria-hidden="true" className="size-4 shrink-0" />
+              {countText(alreadyOrdered.length, "item")} already on an open order
+            </h3>
+            <p className="text-muted-foreground">
+              These orders are not approved yet, so the suggestions do not count
+              them. You can still go on.
+            </p>
+            <ul className="flex max-h-48 flex-col gap-1.5 overflow-y-auto tabular-nums">
+              {alreadyOrdered.map(({ id, row }) => (
+                <li key={id} className="wrap-anywhere">
+                  <span className="font-medium">{variantName(row.variant)}</span>
+                  {row.openOrders.map((order) => (
+                    <span key={order.id} className="block text-muted-foreground">
+                      {openOrderText(order)}
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {error && (
           <OrderError
             message={describeCreateError(error)}
@@ -105,7 +135,13 @@ export function CreateOrdersButton({
         )}
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">Cancel</Button>
+            <Button
+              variant="outline"
+              aria-disabled={isPending}
+              className="aria-disabled:cursor-default aria-disabled:opacity-50"
+            >
+              Cancel
+            </Button>
           </DialogClose>
           <Button
             aria-disabled={isPending}
