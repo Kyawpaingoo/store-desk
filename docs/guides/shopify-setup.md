@@ -148,7 +148,7 @@ There are three parts, and all three are needed.
 
 **Release a new version of the app**
 
-1. In the [Dev Dashboard](https://dev.shopify.com/dashboard), select **Apps**, then open `StockDesk`.
+1. In the [Dev Dashboard](https://dev.shopify.com/dashboard), select **Apps**, then open the app that StockDesk uses. For the staging store it is `StockDesk Staging`.
 2. Open **Versions**, then select **Create version**.
 3. In **Scopes**, keep the four scopes that are there and add `read_orders`. The full list is `read_products`, `read_inventory`, `write_inventory`, `read_locations`, `read_orders`.
 4. Leave the other fields as they are, then select **Release**.
@@ -173,7 +173,7 @@ Shopify counts every order as protected customer data, even when no customer det
 
 A released version does not change a store that already has the app. Someone must approve it there.
 
-1. Log in to the store admin and open the `StockDesk` app from **Apps**.
+1. Log in to the store admin and open the same app from **Apps**. Another app with a similar name does not count.
 2. Shopify asks you to approve the new access. Check that it is about orders, then approve it.
 3. If Shopify does not ask, go back to the app in the Dev Dashboard, select **Install app** on the **Installs** card and choose the same store.
 
